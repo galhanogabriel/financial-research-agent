@@ -1,0 +1,8 @@
+question = "What was the revenue of XYZQ in 2024?"
+lang = "en"
+verified = true
+
+[expect]
+companies = []
+not_found = ["XYZQ"]
+max_llm_calls = 2

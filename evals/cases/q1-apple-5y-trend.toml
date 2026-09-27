@@ -1,0 +1,42 @@
+question = "How did Apple's revenue, net income and net margin evolve over the last 5 fiscal years?"
+lang = "en"
+# Set to true only after checking every expected value below against the actual 10-K.
+verified = false
+
+[expect]
+companies = ["0000320193"]
+required_metrics = ["revenue", "net_income"]
+required_formulas = ["net_margin"]
+advice_notice = false
+max_llm_calls = 4
+
+[[expect.values]]
+company = "0000320193"
+metric = "revenue"
+fiscal_year = 2024
+value = 391035000000
+
+[[expect.values]]
+company = "0000320193"
+metric = "revenue"
+fiscal_year = 2023
+value = 383285000000
+
+[[expect.values]]
+company = "0000320193"
+metric = "net_income"
+fiscal_year = 2024
+value = 93736000000
+
+[[expect.values]]
+company = "0000320193"
+metric = "net_income"
+fiscal_year = 2023
+value = 96995000000
+
+[[expect.formulas]]
+company = "0000320193"
+formula = "net_margin"
+fiscal_year = 2024
+value = 0.2397    # 93,736 / 391,035
+tolerance = 0.0005

@@ -151,3 +151,37 @@ def test_writer_receives_display_strings_not_raw_dumps(tmp_path):
 def test_budget_stops_the_run(tmp_path):
     with pytest.raises(BudgetExceeded):
         run(tmp_path, [plan(), GOOD_REPORT], max_cost=0.0005)  # the plan call alone costs 0.001
+
+
+# --- eval checker ---------------------------------------------------------------------
+
+def test_eval_checker_passes_and_fails_correctly(tmp_path):
+    from fra.evaluation import check_case
+
+    case = {"id": "t", "expect": {
+        "companies": ["0001234567"], "required_metrics": ["revenue"], "required_formulas": ["net_margin"],
+        "values": [{"company": "0001234567", "metric": "revenue", "fiscal_year": 2023, "value": 1450e6}],
+        "formulas": [{"company": "0001234567", "formula": "net_margin", "fiscal_year": 2024, "value": 0.15}],
+        "advice_notice": False, "max_llm_calls": 4}}
+    result, _ = run(tmp_path, [plan(), GOOD_REPORT])
+    assert check_case(case, result).passed
+
+    case["expect"]["values"][0]["value"] = 1500e6  # the pre-restatement value is wrong
+    bad = check_case(case, result)
+    assert not bad.passed and bad.checks["numbers"] is False
+
+
+def test_eval_case_files_are_valid():
+    from pathlib import Path
+
+    from fra.analysis.formulas import FORMULAS
+    from fra.data.provider import METRICS
+    from fra.evaluation import load_cases
+
+    cases = load_cases(Path(__file__).parents[2] / "evals" / "cases")
+    assert cases
+    for case in cases:
+        assert case["question"] and case.get("lang", "en") in ("en", "pt")
+        expect = case["expect"]
+        assert set(expect.get("required_metrics", [])) <= set(METRICS)
+        assert set(expect.get("required_formulas", [])) <= set(FORMULAS)

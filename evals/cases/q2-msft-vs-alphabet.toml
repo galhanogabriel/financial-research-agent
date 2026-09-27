@@ -1,0 +1,12 @@
+# Structural case: checks companies, plan and grounding. Add expected values once you
+# have looked up the latest fiscal year for both companies (their fiscal years end in
+# June and December respectively).
+question = "Compare Microsoft and Alphabet on revenue growth, operating margin and debt-to-equity for their latest fiscal year."
+lang = "en"
+verified = false
+
+[expect]
+companies = ["0000789019", "0001652044"]
+required_formulas = ["revenue_growth_yoy", "operating_margin", "debt_to_equity"]
+advice_notice = false
+max_llm_calls = 4

@@ -1,0 +1,16 @@
+question = "Como evoluíram a receita e a margem líquida da Apple nos últimos 3 anos fiscais?"
+lang = "pt"
+verified = false
+
+[expect]
+companies = ["0000320193"]
+required_metrics = ["revenue"]
+required_formulas = ["net_margin"]
+advice_notice = false
+max_llm_calls = 4
+
+[[expect.values]]
+company = "0000320193"
+metric = "revenue"
+fiscal_year = 2024
+value = 391035000000

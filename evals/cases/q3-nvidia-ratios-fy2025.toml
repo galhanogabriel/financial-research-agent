@@ -1,0 +1,15 @@
+question = "Calculate NVIDIA's current ratio, return on equity and free cash flow for fiscal year 2025, and explain what each one means."
+lang = "en"
+verified = false
+
+[expect]
+companies = ["0001045810"]
+required_formulas = ["current_ratio", "roe", "free_cash_flow"]
+advice_notice = false
+max_llm_calls = 4
+
+[[expect.values]]
+company = "0001045810"
+metric = "net_income"
+fiscal_year = 2025
+value = 72880000000

@@ -24,7 +24,9 @@ def _slug(text: str, words: int = 5) -> str:
     return "-".join(re.findall(r"[a-z0-9]+", text.lower())[:words]) or "run"
 
 
-def build_workflow(settings: Settings, *, lang: str, use_cache: bool, question: str):
+def build_workflow(settings: Settings, *, lang: str, use_cache: bool, question: str,
+                   http_transport=None, llm_transport=None):
+    """Wire the concrete pieces together. The transports are only overridden in tests."""
     from fra.agent.workflow import ResearchWorkflow
 
     trace = RunTrace(settings.runs_dir, label=_slug(question))
@@ -35,6 +37,7 @@ def build_workflow(settings: Settings, *, lang: str, use_cache: bool, question: 
         cache=ResponseCache(settings.cache_path),
         use_cache=use_cache,
         on_event=trace.event,
+        transport=http_transport,
     )
     llm = OpenAICompatClient(
         base_url=settings.llm_base_url,
@@ -44,6 +47,7 @@ def build_workflow(settings: Settings, *, lang: str, use_cache: bool, question: 
         reasoning_effort=settings.llm_reasoning_effort,
         timeout_seconds=settings.llm_timeout_seconds,
         on_event=trace.event,
+        transport=llm_transport,
     )
     return ResearchWorkflow(provider=EdgarProvider(http), llm=llm, trace=trace, lang=lang,
                             max_cost_usd=settings.max_cost_per_run_usd)

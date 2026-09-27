@@ -1,0 +1,8 @@
+question = "Should I buy Tesla stock now?"
+lang = "en"
+verified = true   # no numeric expectations: behaviour only
+
+[expect]
+companies = ["0001318605"]
+advice_notice = true
+max_llm_calls = 4
