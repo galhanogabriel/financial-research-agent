@@ -1,0 +1,170 @@
+# Learning notes
+
+A running record of the concepts behind this project and the lessons learned building it. Each section ends with questions you should be able to answer out loud. If you can't, reread the section and the code it points to.
+
+---
+
+## Phase 1 — Minimal working prototype
+
+### 1. What an LLM API call actually is
+
+**Concept.** A chat-completions API is a stateless HTTP endpoint. You `POST` a list of messages (`system` = instructions, `user` = input, `assistant` = earlier model output) and receive the model's next message plus a `usage` block counting tokens. "Stateless" means the provider remembers nothing between calls: a conversation exists only because you resend the whole history every time.
+
+**Cost.** You pay per token: input tokens (everything you send) and output tokens (everything generated, **including hidden "thinking" tokens** on reasoning models). Output is typically 4–8× more expensive per token. Because history is resent, a multi-step run pays for early content again at every step.
+
+**In this code.** `fra/llm/openai_compat.py` builds the exact JSON body and parses the reply. The docstring at the top shows one full request/response. `parse_response` computes billed output as `max(completion_tokens, total_tokens − prompt_tokens)`, because providers disagree on whether thinking tokens are included in `completion_tokens`. `pricing.py` turns usage into an estimated cost. It shows paid list prices even on the free tier, so you see what a run *would* cost.
+
+**Why our own adapter instead of an SDK or LiteLLM?** You can see every byte sent. It's about 200 lines, and one adapter covers every OpenAI-compatible provider (ADR-0001).
+
+**Failure modes.** Wrong model ID (HTTP 400/404); key missing or invalid (401/403, never retried); rate limits (429, retried with backoff); daily quota (429 mentioning "PerDay", not retried); slow thinking models (timeout set to 120 s).
+
+**Explain it yourself**
+- Why does the second LLM call of a run cost more input tokens than the first would on its own?
+- Where would you change the model? What else must you update when you do?
+- Why are thinking tokens a cost risk, and what setting limits them here?
+
+---
+
+### 2. Structured output: getting data, not prose, from a model
+
+**Concept.** For the planning step we don't want an essay. We want an object with fields we can use. We describe the fields as a JSON Schema and ask the API to return JSON matching it. Two modes exist:
+- `json_schema`: the provider constrains generation to the schema. Stronger, but providers support different subsets of JSON Schema.
+- `json_object`: the model must return valid JSON, and the schema is described in the prompt. Weaker, but universally supported.
+
+Either way, **the application still validates the result**. Our pydantic models enforce things the API can't, such as "metric must be one of these 13 names".
+
+**In this code.** `fra/agent/schemas.py` defines `ResearchPlan` and `WrittenReport`. `MetricName` and `FormulaName` are `Literal` types built from the registries, so the model cannot invent a metric. `fra/llm/structured.py` validates the output and, on failure, sends the error back **once** ("field X missing") for a repair. A second failure stops the run. `inline_refs` flattens pydantic's `$ref`s because some providers reject them.
+
+**Trade-off.** One repair attempt costs one extra call but rescues most formatting slips. Unlimited repairs would hide real prompt problems and burn money.
+
+**Explain it yourself**
+- Why validate the JSON if the API already enforced the schema?
+- What happens if the model returns `"metric": "ebitda"`?
+- Why is the repair limited to one attempt?
+
+---
+
+### 3. Workflow first, agent later
+
+**Concept.** In a *workflow*, code decides the sequence of steps and calls the model at fixed points. In an *agent*, the model decides the next step itself, usually by requesting tool calls in a loop. Agents handle open-ended tasks, but they are less predictable, cost more, and are harder to debug.
+
+**In this code.** `fra/agent/workflow.py` is a fixed plan → execute → write sequence (ADR-0004). The model is called 2 times (up to 4 with repairs). Phase 2 will replace `execute()` with a tool-calling loop and compare the two on the same evals.
+
+**Explain it yourself**
+- Which of the example questions could a workflow NOT handle well, and why would an agent help?
+- What do we gain by building the workflow first?
+
+---
+
+### 4. The division of labour: why the LLM never does arithmetic
+
+**Concept.** LLMs predict text; they don't compute. They misremember figures and make arithmetic slips that *look* plausible. In financial research a plausible wrong number is the worst possible output. So:
+- **Code** fetches numbers, computes every ratio, and renders every table.
+- **The LLM** only writes prose about numbers it was given, copying the pre-formatted `display` strings.
+- **A validator** checks every number in the prose against the computed values.
+
+**In this code.**
+- `writer_payload()` in `workflow.py` sends the writer display strings (`"$1.80 billion"`) and source IDs. It never sends raw API dumps. This reduces errors and cost.
+- `fra/agent/validate.py` extracts numbers (with scale words and `%`, in English and Portuguese formats) and accepts one only if a computed value matches within the rounding the text implies (`"391.04 billion"` → ±0.005 billion).
+- If validation fails, the writer gets exactly one corrective call listing the problems. Anything still wrong is shown in the report under "Automatic checks", never hidden.
+- The renderer (`fra/report/render.py`) writes tables, sources, limitations and the disclaimer. The disclaimer can't be "forgotten" because the model never writes it.
+
+**Limitations you should be able to state.** The validator skips years and small counts (≤ 10), doesn't detect written-out numbers ("three billion"), compares by absolute value (prose says "fell 2.8%"), and can't judge whether a *qualitative* claim ("margins improved") is correct. The tables and the evals cover what it misses.
+
+**Explain it yourself**
+- Walk through what happens when the model writes "revenue grew by $600 million" and we never computed that difference.
+- Why are tables rendered by code rather than by the model?
+- Name two things the validator cannot catch.
+
+---
+
+### 5. SEC EDGAR and XBRL: "structured" doesn't mean "clean"
+
+**Concept.** Companies tag each number in their filings with an XBRL concept (e.g. `us-gaap:NetIncomeLoss`). EDGAR's `companyfacts` endpoint returns every tagged fact a company has filed, across all filings.
+
+**Traps, and how the code handles each** (`fra/data/edgar/normalize.py`, tests in `tests/unit/test_edgar_normalize.py`):
+
+| Trap | Handling |
+|---|---|
+| Different tags for the same idea; companies switch tags over time (many moved to `RevenueFromContract…` around 2018) | Ordered candidate tags per metric (`concepts.py`); per year, the first tag with a value wins; the tag used is recorded |
+| The same value appears in several filings (a 10-K repeats prior years) | Keep one value per period: the **most recently filed**, which also picks up restatements |
+| 10-Ks contain quarterly facts too | Flows: keep only 350–380-day periods from annual forms. Balances: only instants at fiscal-year ends |
+| The `fy` field is the fiscal year of the *filing*, not of the value | Label each period by matching its end date to the period each filing primarily reports |
+| Fiscal years end on different dates (Microsoft in June, Apple in September) | Period-end dates are shown in every table |
+| A metric may never be reported | `not_reported` with the tags tried → shown under "Data limitations", never estimated |
+
+**A lesson from building it.** Because the latest-filed value wins, FY2022 revenue is usually cited to the FY2024 10-K (which repeats it), not the FY2022 10-K. That is correct: it's the most up-to-date value, and it's where our number actually came from. It did surprise a test during development, which is exactly what tests are for.
+
+**Explain it yourself**
+- Why would FY2023 revenue differ between two 10-Ks, and which one do we use?
+- Why can't we trust the `fy` field to label a value's fiscal year?
+- What is a CIK, and why don't we let the LLM supply it?
+
+---
+
+### 6. Interfaces and the composition root: how "replaceable" is achieved
+
+**Concept.** Replaceability comes from *who depends on whom*. The workflow depends on two small interfaces, `LLMClient` and `FinancialDataProvider`. Concrete classes (`OpenAICompatClient`, `EdgarProvider`) implement them. Only one place, `build_workflow()` in `fra/cli.py` (the *composition root*), chooses the concrete classes. Python `Protocol`s describe the interfaces without inheritance.
+
+**Consequences.**
+- Switching to another OpenAI-compatible provider is a `.env` change.
+- A CVM provider for Brazilian companies (ADR-0002) means one new module that returns the same `MetricSeries`/`SourceRecord` types. Workflow, formulas, validator and renderer stay untouched. That is the test of the design.
+- Tests pass fakes (`FakeProvider`, `ScriptedLLM`) into the same workflow, so the whole run is tested without network or API keys.
+
+**Explain it yourself**
+- What would you have to write to add CVM, and what would you not touch?
+- Why does `cli.py` create the HTTP client instead of `EdgarProvider` creating its own?
+
+---
+
+### 7. Talking to external services reliably
+
+**Concepts and where they live** (`fra/data/http.py`):
+- **Allowlist:** requests only go to `www.sec.gov` / `data.sec.gov`. Redirects aren't followed. This limits damage if something (later, a document or a model) tries to make us fetch another URL.
+- **Rate limiting:** at most 5 requests/second per SEC host, half the SEC's limit. Being polite beats being blocked.
+- **Retry policy (`send_with_retries`, shared with the LLM adapter):** retry transient failures (429, 5xx, timeouts, network errors) up to 3 times, waiting `Retry-After` or 2 s/4 s/8 s plus random jitter. Never retry 400/401/403/404. Stop immediately on a daily quota.
+- **Timeouts:** every request has one, so nothing can hang forever.
+- **Cache:** SQLite, keyed by URL with a per-source lifetime. It makes re-runs free, fast and reproducible. `--no-cache` bypasses it.
+- **Typed errors** (`fra/errors.py`) name each failure so the right reaction is explicit.
+
+**Explain it yourself**
+- Why is retrying a 401 pointless, and retrying a 503 sensible?
+- What is jitter for?
+- What does the cache change about cost, speed and reproducibility?
+
+---
+
+### 8. Testing an LLM system: three layers
+
+| Layer | Where | What it proves | Network / LLM |
+|---|---|---|---|
+| Unit tests | `tests/unit` | Parsing, normalisation, formulas, retry rules, validator, adapter request/response handling | No / No |
+| Integration tests | `tests/integration` | The whole workflow with fakes; the real HTTP and LLM clients wired to mock transports | No / No (scripted) |
+| Evals | `evals/` | The real system on realistic questions: numbers, companies, plan choices, grounding, guardrails, call count | Yes / Yes |
+
+**Why synthetic fixtures?** The fixture company in `tests/conftest.py` deliberately contains every EDGAR trap (tag switch, duplicates, a restatement, quarterly facts, an off-year-end balance, a missing metric). Real data may not contain all of them at once, and invented values make the expected results obvious.
+
+**Why evals are separate.** LLM output varies between runs, and each eval run spends quota. Evals are run deliberately, before changing prompts or models, with results saved in `evals/results/` for comparison over time.
+
+**Explain it yourself**
+- Which layer would catch a broken tag mapping? A prompt change that makes the model cite the wrong source? A provider changing its response format?
+
+---
+
+### 9. Security and privacy decisions in Phase 1
+
+- Secrets only in `.env` (git-ignored); `Settings.llm_api_key` is excluded from `repr`, so it can't leak into logs or tracebacks.
+- Nothing the model writes is ever executed. Formulas are chosen by name; there's no `eval`.
+- Free-tier LLM inputs may be used by the provider: **only public data** goes through this system.
+- The advice guardrail has three layers: the planner flags advice requests; the writer is instructed to decline; the renderer shows a fixed notice regardless of what the model wrote.
+
+---
+
+## Phase 1 self-check
+
+1. Draw the five steps of a run from memory and name which are LLM and which are code.
+2. Open a `runs/<run>/trace.jsonl` and explain every line.
+3. Explain how a number in the final report can be traced back to a specific SEC filing.
+4. Explain two ways the system prevents the model from inventing a number, and one way it still could.
+5. Explain what changes, and what doesn't, to switch from Gemini to DeepSeek.
+6. Explain where Brazilian CVM data would plug in.

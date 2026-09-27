@@ -1,0 +1,84 @@
+# Architecture
+
+*Living document. Current as of Phase 1. The full Phase 0 analysis (alternatives, costs, roadmap) is in the project's design notes; decisions are recorded in `docs/decisions/`.*
+
+## One-paragraph summary
+
+A command-line tool answers a research question about SEC-registered companies. The LLM is called at two fixed points: to turn the question into a structured **plan**, and to **write** the narrative. Everything with a correct answer is deterministic Python: resolving the company, fetching annual XBRL facts from SEC EDGAR, choosing tags, deduplicating, computing indicators from a fixed formula registry, checking every number in the LLM's prose against computed values, and rendering tables, sources and the disclaimer. Each run leaves a trace with tokens and estimated cost.
+
+## Data flow of one run
+
+```
+question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, validated by pydantic)
+                │
+                ▼
+          [2 EXECUTE · code]
+            resolve_company ─► SEC ticker file (cached 7 days)
+            get_annual_metrics ─► EDGAR companyfacts (cached 1 day)
+                                    tag fallback · annual filter · dedupe (latest filed) · FY labels
+            formulas.compute ─► ratios with recorded inputs
+            assign source IDs (S1, S2 … one per filing)
+                │   ResearchData
+                ▼
+          [3 WRITE · LLM]   receives compact "display" strings + source IDs only
+                │   WrittenReport (title, summary, findings + source_ids)
+                ▼
+          [4 VALIDATE · code]  numbers grounded? citations real?
+                │   └─ if not: one corrective LLM call with the exact problems, then re-validate
+                ▼
+          [5 RENDER · code]  summary/findings (LLM) + tables, limitations, checks, sources,
+                              run cost, disclaimer (all code) ──► report.md / report.json
+```
+
+## Modules
+
+| Module | Responsibility | Knows about |
+|---|---|---|
+| `fra.cli` | Parse commands; **wire concrete implementations together** (the only place that does) | everything |
+| `fra.config` | Load settings and secrets from `.env` / environment | — |
+| `fra.errors` | Typed errors (retryable vs. not, missing vs. broken) | — |
+| `fra.agent.workflow` | The 3-step orchestration, budget checks, the correction loop | interfaces only |
+| `fra.agent.schemas` | `ResearchPlan`, `ResearchData`, `WrittenReport` | — |
+| `fra.agent.validate` | Numeric grounding + citation checks, en/pt number parsing | schemas |
+| `fra.agent.prompts/*.md` | Planner and writer prompts (versioned text) | — |
+| `fra.analysis.formulas` | Formula registry and computation | provider types |
+| `fra.data.provider` | `FinancialDataProvider` interface + source-neutral types + metric vocabulary | — |
+| `fra.data.edgar.*` | EDGAR implementation: tag mapping, normalisation, ticker resolution | HTTP layer |
+| `fra.data.http` | Allowlist, per-host rate limit, timeouts, retry policy, SQLite cache | httpx |
+| `fra.llm.types` | `Message`, `Usage`, `LLMResponse`, `LLMClient` interface | — |
+| `fra.llm.openai_compat` | The only code that knows the provider's wire format | httpx, retry policy |
+| `fra.llm.structured` | JSON output → pydantic object, one repair attempt | LLM interface |
+| `fra.llm.pricing` | Price table → estimated cost per call | — |
+| `fra.report.*` | Markdown rendering, number formatting, all fixed text in en/pt | schemas |
+| `fra.trace` | JSONL event log and run artifacts | — |
+| `fra.evaluation` + `evals/` | Eval cases (TOML), checks, runner | workflow |
+
+**Dependency direction:** `cli` → `workflow` → interfaces (`FinancialDataProvider`, `LLMClient`) ← implementations (`EdgarProvider`, `OpenAICompatClient`). The workflow never imports EDGAR or httpx; that is what makes the provider and the LLM replaceable and lets tests use fakes.
+
+## Where the extension points are
+
+| Future need | Where it goes | What should NOT change |
+|---|---|---|
+| Another LLM provider with an OpenAI-compatible API | `.env` only (+ a price row in `pricing.py`) | everything else |
+| A provider with a different format (e.g. Anthropic) | new adapter implementing `LLMClient` | workflow, prompts |
+| Brazilian companies (CVM) | `fra.data.cvm` implementing `FinancialDataProvider`; its own concept mapping | workflow, formulas, validator, renderer |
+| IFRS / 20-F filers | `ifrs-full` candidates + non-USD handling in the EDGAR provider | workflow |
+| Tool-calling agent (Phase 2) | `fra.agent.loop` + tool types in `fra.llm.types` | data layer, formulas, validator, renderer |
+| RAG over filing text (Phase 4) | new retrieval module + a tool | structured-data path |
+
+## Operational behaviour
+
+- **SEC fair access:** declared User-Agent (required setting), 5 requests/second per host (limit is 10).
+- **Retries:** 429/5xx/timeouts/network errors, up to 3 times with `Retry-After` or exponential backoff + jitter. Never 400/401/403/404. A 429 that names a daily quota is not retried.
+- **Cache:** SQLite at `.cache/http_cache.sqlite3`; ticker file 7 days, companyfacts 1 day; `--no-cache` and `fra cache clear`.
+- **Budget:** the run stops before an LLM call once estimated cost reaches `MAX_COST_PER_RUN_USD`.
+- **Graceful degradation (logged in the trace):** if the provider rejects `json_schema`, the adapter switches to `json_object`; if it rejects `reasoning_effort`, the parameter is dropped.
+- **No silent data fallback:** if EDGAR fails, the run fails with a clear error.
+
+## Known limitations (Phase 1)
+
+- US-GAAP facts in USD only; annual periods only.
+- Fiscal-year labels for the oldest years (not the primary period of any filing) fall back to the calendar year of the period end.
+- Tag fallback can join slightly different definitions across years (the tag used is recorded per value).
+- The grounding validator skips years, small counts (≤ 10) and written-out numbers, and compares signs by absolute value.
+- Up to 3 companies per question; no conversation memory.
