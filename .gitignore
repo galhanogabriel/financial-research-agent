@@ -1,0 +1,21 @@
+# Secrets — never commit real keys
+.env
+
+# Local runtime data
+.cache/
+runs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

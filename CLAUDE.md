@@ -1,0 +1,54 @@
+# CLAUDE.md — standing instructions for Claude Code
+
+Read this file, `docs/ARCHITECTURE.md` and `docs/PROGRESS.md` at the start of every session, then summarise the current state and propose a plan before changing anything.
+
+## Project
+
+An AI Financial Research Agent: it answers research questions about public companies with numbers that trace to official filings. It is a portfolio project **and a learning project**.
+
+- Current phase: **Phase 1 — minimal working prototype (fixed workflow)**. See `docs/PROGRESS.md`.
+- Roadmap: Phase 2 tool-calling agent · Phase 3 more data sources (FRED, IFRS/20-F, CVM path) · Phase 4 RAG for filing text · Phase 5 evals and reliability · Phase 6 UI · Phase 7 portfolio polish.
+
+## Learning-first requirement (explicit project requirement — not optional)
+
+The owner must be able to explain every important decision in this repository. Therefore:
+
+1. **Before** implementing a significant component, explain the concept and the proposed design, including the main alternative and why it was not chosen.
+2. **After** implementing it, explain what was built, how it works, how to verify it, and what the owner should be able to explain about it.
+3. Separate clearly "what I am doing" from "why".
+4. Point out trade-offs, limitations and failure modes.
+5. Record lasting lessons in `docs/LEARNING_NOTES.md` and decisions in `docs/decisions/ADR-*.md`.
+6. Do not explain trivial syntax; do not add documentation for its own sake.
+
+## Hard rules (change only through a new ADR)
+
+- **The LLM never does arithmetic and never supplies figures.** Numbers come from data providers and the formula registry; the validator checks every number in LLM prose.
+- **Tables, source lists and the disclaimer are rendered by code**, never written by the LLM.
+- **No frameworks:** no LangChain, LangGraph, LlamaIndex, vector databases, MCP servers or multi-agent designs unless an ADR shows a concrete problem they solve that simpler code can't.
+- **No new dependency without an ADR.** Current runtime deps: `httpx`, `pydantic`, `python-dotenv`. Dev: `pytest`.
+- **The rest of the app never imports a provider SDK** or knows a provider's JSON format; it uses `fra.llm` types only.
+- **Provider, base URL and exact model ID come from configuration**, never hard-coded. Switching model requires an eval comparison first.
+- **Data providers implement `fra.data.provider.FinancialDataProvider`.** EDGAR is the only one in the MVP; CVM is planned as another implementation.
+- **All HTTP goes through `fra.data.http.HttpClient`** (allowlist, rate limit, timeouts, retries, cache). No other module creates its own HTTP client, except the LLM adapter, which reuses its retry helper.
+- **No `eval`/`exec` of model output.** Formulas are chosen by name from the registry.
+- **Never send private or confidential data to a free-tier LLM API.**
+- **No investment advice:** no buy/sell/hold, price targets or personalised recommendations.
+- Keep tool schemas and structured-output schemas flat and simple (no `oneOf`, no recursion).
+
+## Commands (Windows PowerShell or any shell)
+
+```
+uv sync                                  # install dependencies into .venv
+uv run pytest                            # offline tests (no network, no LLM)
+uv run fra ask "question" [--lang pt]    # run a research question (needs .env)
+uv run fra trace runs/<run-folder>       # print a readable timeline of a run
+uv run fra cache clear                   # delete the HTTP cache
+uv run python evals/run_evals.py         # live eval suite (uses the LLM API)
+```
+
+## Code conventions
+
+- Python 3.12, type hints everywhere, pydantic models for data crossing module boundaries.
+- Errors are typed (`fra.errors`) and surfaced, never swallowed. Missing data is reported as missing, never estimated.
+- Tests: `tests/unit` (pure logic), `tests/integration` (whole workflow with fakes). No test may touch the network.
+- Small commits; update `docs/PROGRESS.md` at the end of every session.
