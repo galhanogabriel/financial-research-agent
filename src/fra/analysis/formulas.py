@@ -128,14 +128,14 @@ def compute(formula_name: str, metrics: dict[str, MetricSeries], fiscal_years: l
             needed = [(m, fy) for m in f.inputs]
 
         found = [lookup.get(m, {}).get(year) for m, year in needed]
-        missing = [f"{m} FY{year}" for (m, year), v in zip(needed, found) if v is None]
+        missing = [f"{m} FY{year}" for (m, year), v in zip(needed, found, strict=True) if v is None]
         if missing:
             results.append(FormulaValue(fiscal_year=fy, status="missing_input", note="missing: " + ", ".join(missing)))
             continue
 
         inputs = [
             FormulaInput(metric=m, fiscal_year=year, value=v.value, accession=v.source.accession)
-            for (m, year), v in zip(needed, found)
+            for (m, year), v in zip(needed, found, strict=True)
         ]
         args = [v.value for v in found]
         denominator = args[-1]

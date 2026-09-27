@@ -3,7 +3,6 @@ from datetime import date
 from fra.data.edgar import normalize
 from fra.data.edgar.provider import extract_annual_metrics
 from fra.data.provider import Company
-
 from tests.conftest import ACCN, M
 
 COMPANY = Company(source="sec_edgar", source_company_id="0001234567", name="Example Corp", tickers=["EXMP"])
