@@ -92,6 +92,19 @@ def cmd_cache(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_golden(args: argparse.Namespace) -> int:
+    """Freeze a validated run into an offline regression test (see fra/golden.py)."""
+    from fra import golden
+
+    settings = load_settings(require_llm=False)
+    http = HttpClient(user_agent=settings.sec_user_agent, allowed_hosts=ALLOWED_HOSTS,
+                      requests_per_second=REQUESTS_PER_SECOND, cache=ResponseCache(settings.cache_path))
+    # ttl_seconds=None: reuse the exact cached bytes the run used, if they are still cached.
+    out = golden.record(args.run_dir, args.name, lambda url: http.get_json(url, ttl_seconds=None))
+    print(f"Recorded and verified: {out}\nCommit this folder; `uv run pytest` now replays it offline.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     # Windows consoles may default to a legacy encoding; reports contain accents and symbols.
     for stream in (sys.stdout, sys.stderr):
@@ -114,6 +127,13 @@ def main(argv: list[str] | None = None) -> int:
     cache = sub.add_parser("cache", help="manage the HTTP cache")
     cache.add_argument("action", choices=["clear"])
     cache.set_defaults(func=cmd_cache)
+
+    golden = sub.add_parser("golden", help="developer tool: record a validated run as a regression test")
+    golden_sub = golden.add_subparsers(dest="golden_command", required=True)
+    rec = golden_sub.add_parser("record", help="record runs/<folder> into tests/fixtures/golden/<name>")
+    rec.add_argument("run_dir")
+    rec.add_argument("--name", required=True, help="short id, e.g. apple_revenue_margin_5y")
+    rec.set_defaults(func=cmd_golden)
 
     args = parser.parse_args(argv)
     try:

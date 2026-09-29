@@ -1,0 +1,10 @@
+# From the Phase 1 live validation (test 3): a follow-up question without its context.
+# Phase 1 must not guess a company. (Phase 2 may change the expected behaviour to a
+# clarification question — update this case deliberately if so.)
+question = "Which year had the largest decline in revenue?"
+lang = "en"
+verified = true
+
+[expect]
+companies = []
+max_llm_calls = 1
