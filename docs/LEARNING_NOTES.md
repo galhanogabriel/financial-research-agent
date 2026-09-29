@@ -168,3 +168,44 @@ Either way, **the application still validates the result**. Our pydantic models 
 4. Explain two ways the system prevents the model from inventing a number, and one way it still could.
 5. Explain what changes, and what doesn't, to switch from Gemini to DeepSeek.
 6. Explain where Brazilian CVM data would plug in.
+
+---
+
+## Phase 1 → Phase 2 transition (after live validation)
+
+### 10. Which filing does a number come from? ("value vintage", ADR-0006)
+
+**What you noticed.** Apple FY2021 revenue was cited to the FY2023 10-K, not the FY2021 one.
+
+**Why.** For each period we keep the most recently filed value. Later 10-Ks repeat earlier years, and sometimes change them:
+- **restatements** correct errors;
+- more often, routine **recasts** present prior years on the current accounting basis: a business moved to discontinued operations, a reclassified line item, a new accounting standard applied retrospectively.
+
+**The two defensible definitions:**
+- **"As most recently reported"** (ours): a consistent basis for trends.
+- **"As originally reported"** (point-in-time): what investors knew then; required to avoid look-ahead bias in backtests.
+
+Neither is "the correct one"; the mistake is not saying which one you use. Every report now states it. Flagging values that were revised is planned for Phase 3.
+
+**Explain it yourself**
+- Give two reasons a later 10-K can show a different number for the same year without any error having occurred.
+- For which kind of analysis would "as originally reported" be the right choice?
+
+### 11. Golden runs: turning a manual check into a permanent test
+
+**Concept.** You checked three live runs by hand. A *golden* (or *approval*, or *snapshot*) test freezes what those runs depended on and what they produced:
+- the real SEC data, trimmed to the tags we use;
+- the real LLM outputs, meaning the plan and the written report;
+- the resulting companies, values, indicators, sources and validation result.
+
+The test replays the run offline with a fake model that returns the recorded outputs. Any code change that alters a result on real data then fails a test and shows exactly what changed.
+
+**What it does and doesn't protect.** It protects every deterministic step on real data: normalisation, year selection, formulas, sources, validation, rendering. It cannot tell you whether the *model* would still produce the same plan; that is the job of the live evals. The two are complementary: golden tests are deterministic and free, evals are realistic and cost API calls.
+
+**A rule that matters.** Re-recording a golden run to make a failing test pass defeats its purpose. Re-record only when a change is *intended* (for example a new data policy), and note why in PROGRESS.md.
+
+**In this code:** `src/fra/golden.py`, `tests/regression/test_golden_runs.py`, `uv run fra golden record`.
+
+**Explain it yourself**
+- Why record the LLM's outputs instead of calling the model in the regression test?
+- A refactor changes FY2021 revenue in a golden replay. What are the two possible explanations, and how would you tell which one it is?

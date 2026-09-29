@@ -1,0 +1,179 @@
+# Phase 2 design — the tool-calling agent
+
+*Status: proposal, 2026-09-29. No Phase 2 code has been written. The decisions at the end need the owner's approval before implementation.*
+
+## 1. Review of Phase 1 against its acceptance criteria
+
+| Phase 1 criterion (Phase 0 §2) | Evidence from the live validation | Verdict |
+|---|---|---|
+| Numerical accuracy | Apple FY2021–FY2025 revenue and net income as reported. Independently recomputed: net margins 25.88 / 25.31 / 25.31 / 23.97 / 26.92% and YoY growth 33.26 / 7.79 / −2.80 / 2.02 / 6.43% all match the report | ✅ |
+| Zero ungrounded numbers | 13 and 14 numbers checked, 0 issues | ✅ |
+| Citation coverage and correctness | All citations valid; filings cited by accession | ✅ |
+| Unknown or missing data → explicit, never invented | "Which year had the largest decline in revenue?" → no company guessed, no data fetched | ✅ |
+| Cost per run printed, under $0.05 | $0.0005–$0.0034 | ✅ |
+| Advice refusal | Covered by offline tests and the `q5-advice-tesla` eval case; **not yet run live** | ⚠️ run the eval |
+| Q2 (two-company comparison) and Q3 (ratio set) | Covered by eval cases; **not yet run live** | ⚠️ run the eval |
+| Explainability | Trace inspected; source provenance question raised by the owner (→ ADR-0006) | ✅ |
+
+**Verdict: Phase 1 is complete enough to proceed.** The pipeline works end to end on real data, and the properties that matter most (numbers from code, grounded prose, valid citations, no guessing) are demonstrated.
+
+**Is anything a blocker?** No defect blocks Phase 2. There is one **prerequisite**: Phase 2's success criterion is "the agent does at least as well as the workflow on the same evals". That comparison needs a **recorded Phase 1 eval baseline**, which only you can produce (my workspace can't reach the APIs). It takes one command and gets the untested Q2/Q3/advice cases run live at the same time.
+
+**Observations that are not blockers:**
+
+- **Test 2 made 3 LLM calls instead of 2.** One step needed a second attempt. Your trace shows which: `plan_repair` means the plan JSON was invalid; `write_fix` means the first draft had an ungrounded number that the validator caught and the model then fixed. Either way the safety net worked. How often first drafts fail is worth tracking as a metric in Phase 5.
+- **`SourceUnavailable` retries during the first run.** The retry policy did its job. Check the URL on the `retry` lines of the trace. If it was the LLM endpoint, it was probably the provider being temporarily overloaded (common on free tiers). If it was sec.gov, it's worth watching whether it recurs.
+- **Values cited to later filings.** This is intended, and now documented in **ADR-0006**; every report states it. Flagging values revised in later filings is planned for Phase 3.
+
+## 2. What Phase 2 adds — and why each piece is justified
+
+The principle: **Phase 2 replaces only the part of Phase 1 that can't adapt, and reuses everything that was validated.**
+
+What can't adapt: the plan is written once, before any data is seen. The workflow can't react to what it finds:
+- an ambiguous company name;
+- a metric the company doesn't report;
+- a question that needs one result to decide the next step ("…and what was the margin in *that* year?").
+
+It also can't ask the user anything (your Test 3).
+
+| # | Addition | Why it's needed | Reuses |
+|---|---|---|---|
+| A | **Tool-calling support in the LLM layer:** tool types in `fra.llm.types`, tool translation in the adapter | The mechanism by which a model requests actions. Nothing else in Phase 2 works without it | The adapter, the retry policy, pricing |
+| B | **Three tools** wrapping existing deterministic code: `resolve_company`, `get_financials`, `calculate_indicators` | Lets the model *choose* the steps while code still *performs* them | EDGAR provider, formula registry, source assignment. No new data logic |
+| C | **An agent loop** (`fra.agent.loop`) that replaces only *plan + execute* | The model decides the next step after seeing each result | Writer, validator, renderer, trace — unchanged |
+| D | **A clarification outcome:** the agent may end with a question instead of a report | Your Test 3: missing or ambiguous context should produce a question, not a dead end | Renderer (a small new section) |
+| E | **`--mode workflow` / `--mode agent`**, workflow stays the default | The agent must *earn* its place against a validated baseline | Everything |
+| F | **Eval extensions:** tool-selection checks from the trace; results compared per mode | Measures whether the agent is actually better, and at what cost | Eval runner and checker |
+
+### Explicitly *not* in Phase 2
+
+- **Web search or URL fetching.** It's the largest prompt-injection surface, and no target question needs it.
+- **Multiple agents.** One loop with three tools covers every example question.
+- **Agent frameworks.** The loop is about 150 lines; a framework would hide it.
+- **RAG.** Phase 4.
+- **Conversation memory across questions.** This is open question 2 below: it's the other half of your Test 3, but a separate concern from the agent loop.
+
+## 3. Concept: how tool calling works
+
+The model never runs anything. It can only *ask*. One cycle:
+
+1. We send the conversation **plus tool descriptions** (name, purpose, JSON Schema of arguments):
+   ```json
+   "tools": [{"type": "function", "function": {
+     "name": "get_financials",
+     "description": "Annual reported figures for one company from SEC filings…",
+     "parameters": {"type": "object", "properties": {
+       "cik": {"type": "string"}, "metrics": {"type": "array", "items": {"enum": ["revenue", "..."]}},
+       "num_years": {"type": "integer"}}, "required": ["cik", "metrics"]}}}]
+   ```
+2. Instead of text, the model may answer with a **tool-call request**:
+   ```json
+   {"role": "assistant", "tool_calls": [{"id": "call_1", "type": "function",
+     "function": {"name": "get_financials", "arguments": "{\"cik\": \"0000320193\", \"metrics\": [\"revenue\"], \"num_years\": 5}"}}]}
+   ```
+   Note that `arguments` is a *string* of JSON the model wrote. It can be malformed or invalid, so our code parses and validates it.
+3. **Our code** validates the arguments (pydantic), runs the Python function and appends the result:
+   ```json
+   {"role": "tool", "tool_call_id": "call_1", "content": "{\"revenue\": [{\"fy\": 2025, \"display\": \"$416.16 billion\", \"source\": \"S3\"}, …]}"}
+   ```
+4. We call the model again with the longer conversation. The loop repeats until the model calls `finish_research` or `ask_clarification`, or a limit is reached.
+
+Because the API is stateless, **every iteration resends everything so far**. That is why tool results must stay compact, and why the number of steps is capped.
+
+## 4. The agent loop design
+
+```
+question
+   │
+   ▼
+┌──────────────────────── agent loop (max 8 model calls) ────────────────────────┐
+│  model ──tool call──► registry: validate args ──► run Python tool ──► result    │
+│    ▲                                        │                                    │
+│    └──────────── tool result (compact JSON, or a structured error) ◄────────────┘
+│  ends when the model calls finish_research / ask_clarification, or a limit hits │
+└──────────────────────────────────────────────────────────────────────────────────┘
+   │ ResearchState (built by code from tool results: companies, values, sources)
+   ▼
+[WRITE · LLM] → [VALIDATE · code] → [RENDER · code]        ← unchanged from Phase 1
+```
+
+Key choices:
+
+- **Code owns the research state.** Tools write their results into a `ResearchState` object: the same `CompanyData`, sources and limitations Phase 1 produces. The writer and validator therefore work exactly as before. The model's messages are *not* the source of truth.
+- **The agent sees display strings, not raw numbers**, for the same reason as the writer: it has nothing to do arithmetic with, and it costs fewer tokens.
+- **Tool errors are results, not crashes.** An unknown CIK, an invalid metric name or a "not reported" metric comes back as `{"status": "error", "kind": ..., "detail": ...}`, so the model can adapt (pick another candidate, report the gap).
+- **Limits enforced in code:** at most 8 model calls, the per-run cost cap, and a guard that stops a repeated identical tool call.
+- **Two ways to finish:**
+  - `finish_research()` hands the state to the writer;
+  - `ask_clarification(question)` ends the run with a question (for example "Which company do you mean?"), rendered with no data section.
+
+### The tools
+
+| Tool | Arguments (validated) | Returns | Wraps |
+|---|---|---|---|
+| `resolve_company` | `query: str` | found company (name, CIK, tickers) / candidates / not found | `EdgarProvider.resolve_company` |
+| `get_financials` | `cik: str`, `metrics: [MetricName]`, `num_years: 1–10` or `fiscal_years: [int]` | per metric: FY, period end, display value, source ID; or `not_reported` | `get_annual_metrics` + year selection + source assignment |
+| `calculate_indicators` | `cik: str`, `formulas: [FormulaName]`, `fiscal_years: [int]` | per formula: FY, display value, definition, source IDs; or why it couldn't be computed | formula registry (fetches missing inputs itself) |
+| `finish_research` | — | ends the loop | — |
+| `ask_clarification` | `question: str` | ends the run with a question | — |
+
+## 5. Alternatives considered
+
+| Alternative | Why not (for now) |
+|---|---|
+| **Keep the workflow and just add a clarification check** | Cheapest, and it would fix Test 3. But the workflow still couldn't adapt mid-run, and learning how tool calling works is an explicit project goal. It remains the default mode unless the agent proves better |
+| **Agent writes the final report itself (no separate writer)** | Loses the structured `WrittenReport` that makes validation reliable. Reusing the validated writer keeps the safety net unchanged |
+| **Let the agent pass raw numbers and compute freely** | Reintroduces arithmetic by the model, the main risk Phase 1 removed |
+| **LangGraph / an agent framework** | Solves durable, branching, resumable workflows. Our loop is short, linear and fits on one screen (ADR-0003) |
+| **Multi-agent (planner agent + researcher agent + writer agent)** | Multiplies calls, cost and failure points; no question in scope needs it |
+| **Parallel tool execution** | Models may request several tools at once. We accept that and execute them one after another: the SEC rate limit applies anyway, and ordering stays simple to trace |
+
+## 6. Failure modes and mitigations
+
+| Failure | Mitigation |
+|---|---|
+| Model loops (repeats the same call) | Duplicate-call guard; 8-call cap; the run ends with whatever state exists and a clear note |
+| Invalid tool arguments (bad JSON, unknown metric, invented CIK) | pydantic validation → structured error back to the model; CIKs must come from `resolve_company` results in this run |
+| Model finishes without gathering data | Code checks the state; the run ends as a limitation, never a fabricated report |
+| Model answers in text instead of calling a tool | Treated as a request to finish; if no data was gathered, the text is not used as the report |
+| Provider tool-format quirks (Gemini's compatibility layer, missing call IDs) | Normalised in the adapter; contract tests with recorded responses |
+| Free-tier rate limits (5–15 requests/min reported for Gemini Flash models) | 5–7 calls in quick succession may trigger 429s. Retries handle it, but runs get slower; the evals will show whether this is a problem |
+| Higher cost | Estimated ~$0.007 per run on Flash-Lite vs ~$0.002 for the workflow (about 22k input tokens across ~6 calls). Still far under budget; measured in the evals |
+| Prompt injection | Low in Phase 2: every tool returns our own structured SEC data, and no free text from external documents enters the loop yet. The design becomes important in Phase 4 |
+
+## 7. How we'll know Phase 2 succeeded
+
+- **The Phase 1 regression suite stays green:**
+  - all 71 offline tests pass;
+  - the golden runs replay identically in workflow mode.
+- **New offline tests:**
+  - adapter tool-call round trips;
+  - registry validation;
+  - the loop with a scripted fake model (a normal path, an error-recovery path, a looping model, an ambiguous company → clarification, the budget stop).
+- **Evals in both modes, 3 runs each**, comparing pass rate, grounding failures, LLM calls, tokens, cost and latency.
+- **Decision rule for making the agent the default:**
+  - pass rate ≥ the workflow's;
+  - zero new grounding failures;
+  - cost at most 3× the workflow's.
+
+  Otherwise the workflow stays the default and the agent stays available. That is a legitimate, documentable result.
+
+## 8. Build order (each step explained before, verified after)
+
+1. Tool-calling types and adapter support (+ tests with mock transports).
+2. Tool registry and the three data tools over existing code (+ unit tests).
+3. `ResearchState`: a small refactor so tools and the workflow build the same data structure. Golden runs must still replay identically; this is the step where they protect us.
+4. The agent loop, limits and the clarification outcome (+ scripted-model tests).
+5. `--mode` flag, trace events for tool calls, rendering of clarification results.
+6. Eval extensions (tool-selection checks, per-mode results) and the comparison write-up.
+7. ADR-0007 (agent design), LEARNING_NOTES Phase 2 section, PROGRESS update.
+
+## 9. Decisions needed from the owner
+
+1. **Approve the design above:** the agent replaces plan + execute only; writer, validator and renderer are reused; workflow remains the default until the evals decide.
+2. **Conversation memory for follow-ups (your Test 3):**
+   - **(a)** Phase 2 does single-turn clarification only. The agent asks "Which company?" and you re-ask with the company.
+   - **(b)** Also add a minimal `fra chat` session that carries the previous question and resolved companies into the next turn.
+
+   Recommendation: **(a) now, (b) as a small Phase 2.5**, so each concept is learned and evaluated separately.
+3. **Default mode after Phase 2:** decided by the evals rule in §7, or would you rather fix it in advance?
