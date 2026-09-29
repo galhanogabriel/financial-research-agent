@@ -117,7 +117,7 @@ def render_markdown(
         out.append("")
 
     if data.companies:
-        out += [f"## {t(lang, 'data')}", "", f"*{t(lang, 'fye_note')}*", ""]
+        out += [f"## {t(lang, 'data')}", "", f"*{t(lang, 'fye_note')} {t(lang, 'vintage_note')}*", ""]
         for c in data.companies:
             out.append(_company_section(c, plan, data, lang))
 
