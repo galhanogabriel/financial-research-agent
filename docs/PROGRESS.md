@@ -4,6 +4,44 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-09-29 — Phase 1 validated live; Phase 2 designed (not built)
+
+### Phase 1 validation evidence (owner, live SEC data + Gemini)
+| Test | Question | Result | Numbers checked | LLM calls | Est. cost |
+|---|---|---|---|---|---|
+| 1 | How did Apple's revenue and net margin evolve over the last 5 fiscal years? | PASS | 13, 0 issues | 2 | $0.0017 |
+| 2 | Compare Apple's revenue growth with net margin over the last five years. | PASS | 14, 0 issues | 3 | $0.0034 |
+| 3 | Which year had the largest decline in revenue? (no company) | PASS: no company guessed, no data fetched | — | 1 | $0.0005 |
+
+Apple FY2021–FY2025 values and the derived margins/growth rates were independently recomputed and match. Verdict: Phase 1 complete (see `docs/design/PHASE-2.md` §1).
+
+### Done this session
+- ADR-0006 (value vintage: "as most recently reported"); every report now states the policy (en/pt).
+- Regression protection:
+  - `fra golden record` freezes a validated live run (trimmed real SEC data + the real LLM outputs) into `tests/fixtures/golden/<name>/`; `tests/regression/test_golden_runs.py` replays it offline and requires identical companies, values, indicators, sources, validation result and call count.
+  - The machinery is itself tested on synthetic data.
+  - Live questions 2 and 3 added as eval cases.
+- Phase 2 design written: `docs/design/PHASE-2.md`.
+
+### Owner actions before Phase 2 code (≈10 minutes)
+1. **Freeze the three validated runs as golden tests** (use your actual run folder names):
+   ```
+   uv run fra golden record runs/<test-1-folder> --name apple_revenue_margin_5y
+   uv run fra golden record runs/<test-2-folder> --name apple_growth_vs_margin_5y
+   uv run fra golden record runs/<test-3-folder> --name no_company_followup
+   uv run pytest
+   git add tests/fixtures/golden && git commit -m "Golden runs from Phase 1 live validation"
+   ```
+2. **Record the Phase 1 eval baseline** (also runs Q2, Q3 and the advice case live for the first time):
+   ```
+   uv run python evals/run_evals.py --repeat 3
+   ```
+   Commit the file it writes in `evals/results/`.
+3. In the Test 2 trace, check whether the third LLM call was `plan_repair` or `write_fix`, and note it here. Check whether the `SourceUnavailable` retries were for sec.gov or the LLM endpoint.
+4. Decide the three questions in `docs/design/PHASE-2.md` §9.
+
+---
+
 ## 2026-09-27 — Phase 1 built (offline-verified)
 
 ### Done

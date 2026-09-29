@@ -1,0 +1,24 @@
+# From the Phase 1 live validation (2026-09-29, test 2). Values checked by the owner.
+question = "Compare Apple's revenue growth with net margin over the last five years."
+lang = "en"
+verified = true
+
+[expect]
+companies = ["0000320193"]
+required_formulas = ["revenue_growth_yoy", "net_margin"]
+advice_notice = false
+max_llm_calls = 4
+
+[[expect.formulas]]
+company = "0000320193"
+formula = "revenue_growth_yoy"
+fiscal_year = 2023
+value = -0.0280
+tolerance = 0.00005
+
+[[expect.formulas]]
+company = "0000320193"
+formula = "net_margin"
+fiscal_year = 2024
+value = 0.2397
+tolerance = 0.00005

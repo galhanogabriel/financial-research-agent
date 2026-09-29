@@ -185,3 +185,13 @@ def test_eval_case_files_are_valid():
         expect = case["expect"]
         assert set(expect.get("required_metrics", [])) <= set(METRICS)
         assert set(expect.get("required_formulas", [])) <= set(FORMULAS)
+
+
+def test_report_states_the_value_vintage_policy(tmp_path):
+    """ADR-0006: reports must say that values are 'as most recently reported'."""
+    result, _ = run(tmp_path, [plan(), GOOD_REPORT])
+    assert "Values are as most recently reported" in result.markdown
+    report_pt = {"title": "Example Corp", "summary": "A receita chegou a US$ 1,80 bilhões.",
+                 "findings": [{"text": "A receita foi de US$ 1,80 bilhões.", "source_ids": ["S2"]}]}
+    result_pt, _ = run(tmp_path, [plan(), report_pt], lang="pt")
+    assert "Os valores são os mais recentemente reportados" in result_pt.markdown

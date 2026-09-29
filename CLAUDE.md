@@ -6,7 +6,8 @@ Read this file, `docs/ARCHITECTURE.md` and `docs/PROGRESS.md` at the start of ev
 
 An AI Financial Research Agent: it answers research questions about public companies with numbers that trace to official filings. It is a portfolio project **and a learning project**.
 
-- Current phase: **Phase 1 — minimal working prototype (fixed workflow)**. See `docs/PROGRESS.md`.
+- Current phase: **Phase 1 validated live; Phase 2 (tool-calling agent) designed in `docs/design/PHASE-2.md`, awaiting approval.** See `docs/PROGRESS.md`.
+- Golden runs in `tests/fixtures/golden/` are hand-checked real runs: never re-record one to make a failing test pass without the owner's approval.
 - Roadmap: Phase 2 tool-calling agent · Phase 3 more data sources (FRED, IFRS/20-F, CVM path) · Phase 4 RAG for filing text · Phase 5 evals and reliability · Phase 6 UI · Phase 7 portfolio polish.
 
 ## Learning-first requirement (explicit project requirement — not optional)
@@ -44,6 +45,7 @@ uv run fra ask "question" [--lang pt]    # run a research question (needs .env)
 uv run fra trace runs/<run-folder>       # print a readable timeline of a run
 uv run fra cache clear                   # delete the HTTP cache
 uv run python evals/run_evals.py         # live eval suite (uses the LLM API)
+uv run fra golden record runs/<run> --name <id>   # freeze a hand-checked run as an offline regression test
 ```
 
 ## Code conventions

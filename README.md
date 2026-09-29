@@ -58,7 +58,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the decision records in [
    ```powershell
    cd financial-research-agent
    uv sync            # downloads Python 3.12 if needed and creates .venv
-   uv run pytest      # 68 offline tests; no keys or network needed
+   uv run pytest      # offline tests; no keys or network needed
    ```
 3. **Configure:**
    ```powershell
@@ -84,6 +84,7 @@ On macOS or Linux, the same steps work with `curl -LsSf https://astral.sh/uv/ins
 | `uv run fra cache clear` | Delete cached SEC responses |
 | `uv run pytest` | Offline test suite |
 | `uv run python evals/run_evals.py [--case ID] [--repeat N]` | Live evaluation suite; results saved in `evals/results/` |
+| `uv run fra golden record runs/<run-folder> --name <id>` | Freeze a hand-checked run into an offline regression test |
 
 Each run folder contains:
 
@@ -129,7 +130,7 @@ Add the model's price to `src/fra/llm/pricing.py` so costs are shown. Before ado
 | Phase | Goal |
 |---|---|
 | 0 ✅ | Architecture and decisions |
-| 1 ✅ | Minimal working prototype (this version) |
+| 1 ✅ | Minimal working prototype (this version), validated live |
 | 2 | Tool-calling agent, compared against the Phase 1 workflow on the same evals |
 | 3 | More data: FRED macro series, IFRS/20-F filers, a path to Brazilian CVM data |
 | 4 | RAG over filing text (for example risk factors), tested against a no-RAG baseline |
@@ -141,6 +142,7 @@ Add the model's price to `src/fra/llm/pricing.py` so costs are shown. Before ado
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): components, data flow, extension points
 - [`docs/decisions/`](docs/decisions/): architecture decision records (the "why")
+- [`docs/design/PHASE-2.md`](docs/design/PHASE-2.md): the Phase 2 (agent) design
 - [`docs/LEARNING_NOTES.md`](docs/LEARNING_NOTES.md): the concepts behind each part, with self-check questions
 - [`docs/PROGRESS.md`](docs/PROGRESS.md): what's done and what's next
 - [`CLAUDE.md`](CLAUDE.md): standing rules for AI-assisted development sessions

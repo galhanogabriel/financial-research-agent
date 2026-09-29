@@ -35,6 +35,10 @@ TEXT: dict[str, dict[str, str]] = {
         "not_available": "n/a",
         "not_meaningful": "n/m",
         "fye_note": "Fiscal years are labelled as the company labels them; see the period-end row for exact dates.",
+        "vintage_note": (
+            "Values are as most recently reported: when a later filing restates or reclassifies an earlier year, "
+            "the later figure is used and that filing is cited, so it may differ from the original filing for that year."
+        ),
         "advice_notice": (
             "**This tool does not give investment advice.** It cannot tell you whether to buy, sell or hold "
             "any security. Below is a factual summary of the company's reported financials, which may help you "
@@ -79,6 +83,10 @@ TEXT: dict[str, dict[str, str]] = {
         "not_available": "n/d",
         "not_meaningful": "n/s",
         "fye_note": "Os anos fiscais seguem a nomenclatura da própria empresa; veja a linha de fim do período para as datas exatas.",
+        "vintage_note": (
+            "Os valores são os mais recentemente reportados: quando um documento posterior reapresenta ou reclassifica um "
+            "ano anterior, usa-se o valor posterior e cita-se esse documento, que pode diferir do documento original daquele ano."
+        ),
         "advice_notice": (
             "**Esta ferramenta não oferece recomendação de investimento.** Ela não pode dizer se você deve comprar, "
             "vender ou manter qualquer ativo. Abaixo está um resumo factual das demonstrações financeiras reportadas "

@@ -52,6 +52,7 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | `fra.report.*` | Markdown rendering, number formatting, all fixed text in en/pt | schemas |
 | `fra.trace` | JSONL event log and run artifacts | — |
 | `fra.evaluation` + `evals/` | Eval cases (TOML), checks, runner | workflow |
+| `fra.golden` + `tests/regression/` | Record hand-checked live runs; replay them offline as regression tests | workflow, EDGAR normalisation |
 
 **Dependency direction:** `cli` → `workflow` → interfaces (`FinancialDataProvider`, `LLMClient`) ← implementations (`EdgarProvider`, `OpenAICompatClient`). The workflow never imports EDGAR or httpx; that is what makes the provider and the LLM replaceable and lets tests use fakes.
 
@@ -80,5 +81,6 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 - US-GAAP facts in USD only; annual periods only.
 - Fiscal-year labels for the oldest years (not the primary period of any filing) fall back to the calendar year of the period end.
 - Tag fallback can join slightly different definitions across years (the tag used is recorded per value).
+- Values are "as most recently reported" (ADR-0006): a prior year may be cited to a later filing, and revisions are not yet flagged.
 - The grounding validator skips years, small counts (≤ 10) and written-out numbers, and compares signs by absolute value.
 - Up to 3 companies per question; no conversation memory.
