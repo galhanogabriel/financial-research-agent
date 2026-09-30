@@ -1,0 +1,61 @@
+{
+ "question": "How did Apple's revenue and net margin evolve over the last 5 fiscal years?",
+ "lang": "en",
+ "answers": [
+  "{\"interpretation\": \"Analyze the trend of Apple's revenue and net profit margin over the past five fiscal years.\", \"companies\": [\"Apple\"], \"metrics\": [\"revenue\", \"net_income\"], \"formulas\": [\"net_margin\"], \"num_years\": 5, \"fiscal_years\": [], \"is_advice_request\": false, \"out_of_scope_parts\": []}",
+  "{\n  \"title\": \"Apple Inc. Revenue and Net Margin Performance\",\n  \"summary\": \"Over the five-year period from fiscal year 2021 to 2025, Apple Inc. experienced fluctuations in both its total revenue and net margin. Revenue grew from $365.82 billion in 2021 to $416.16 billion in 2025, while net margin saw variations, ending the period at 26.92%.\",\n  \"findings\": [\n    {\n      \"text\": \"Apple's revenue increased from $365.82 billion in fiscal year 2021 to $394.33 billion in 2022, before declining to $383.29 billion in 2023.\",\n      \"source_ids\": [\n        \"S1\",\n        \"S2\",\n        \"S3\"\n      ]\n    },\n    {\n      \"text\": \"In the most recent fiscal years, revenue rose to $391.04 billion in 2024 and reached $416.16 billion in 2025.\",\n      \"source_ids\": [\n        \"S3\"\n      ]\n    },\n    {\n      \"text\": \"The company's net margin was 25.88% in 2021 and 25.31% in 2022, remaining at 25.31% in 2023.\",\n      \"source_ids\": [\n        \"S1\",\n        \"S2\",\n        \"S3\"\n      ]\n    },\n    {\n      \"text\": \"Net margin declined to 23.97% in 2024 before increasing to 26.92% in 2025.\",\n      \"source_ids\": [\n        \"S3\"\n      ]\n    }\n  ]\n}"
+ ],
+ "expected": {
+  "companies": [
+   "0000320193"
+  ],
+  "fiscal_years": {
+   "0000320193": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  "metrics": {
+   "0000320193": {
+    "revenue": {
+     "2021": 365817000000.0,
+     "2022": 394328000000.0,
+     "2023": 383285000000.0,
+     "2024": 391035000000.0,
+     "2025": 416161000000.0
+    },
+    "net_income": {
+     "2021": 94680000000.0,
+     "2022": 99803000000.0,
+     "2023": 96995000000.0,
+     "2024": 93736000000.0,
+     "2025": 112010000000.0
+    }
+   }
+  },
+  "formulas": {
+   "0000320193": {
+    "net_margin": {
+     "2021": 0.2588179335569424,
+     "2022": 0.2530964070519973,
+     "2023": 0.2530623426432028,
+     "2024": 0.23971255769943867,
+     "2025": 0.2691506412181824
+    }
+   }
+  },
+  "sources": [
+   "0000320193-23-000106",
+   "0000320193-24-000123",
+   "0000320193-25-000079"
+  ],
+  "validation": {
+   "ok": true,
+   "numbers_checked": 13
+  },
+  "llm_calls": 2
+ }
+}

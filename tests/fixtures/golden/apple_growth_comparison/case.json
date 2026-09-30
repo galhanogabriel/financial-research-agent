@@ -1,0 +1,71 @@
+{
+ "question": "Compare Apple's revenue growth with net margin over the last five years.",
+ "lang": "en",
+ "answers": [
+  "{\"interpretation\": \"Compare the revenue growth and net margin of Apple over the past five fiscal years.\", \"companies\": [\"Apple\"], \"metrics\": [\"revenue\", \"net_income\"], \"formulas\": [\"revenue_growth_yoy\", \"net_margin\"], \"num_years\": 5, \"fiscal_years\": [], \"is_advice_request\": false, \"out_of_scope_parts\": []}",
+  "{\n  \"title\": \"Analysis of Apple Revenue Growth and Net Margin Trends\",\n  \"summary\": \"Over the last five fiscal years, Apple's revenue growth has fluctuated, ranging from a high of 33.26% in 2021 to a decline of -2.80% in 2023. During this same period, the company's net margin has varied, with values reported between 23.97% and 26.92%.\",\n  \"findings\": [\n    {\n      \"text\": \"Apple experienced its highest revenue growth in the five-year period during fiscal year 2021 at 33.26%, while the net margin for that year was 25.88%.\",\n      \"source_ids\": [\n        \"S1\",\n        \"S2\"\n      ]\n    },\n    {\n      \"text\": \"In fiscal year 2022, revenue growth slowed to 7.79%, with a net margin of 25.31%.\",\n      \"source_ids\": [\n        \"S2\",\n        \"S3\"\n      ]\n    },\n    {\n      \"text\": \"Fiscal year 2023 saw a revenue decline of -2.80%, while the net margin remained unchanged from the previous year at 25.31%.\",\n      \"source_ids\": [\n        \"S3\",\n        \"S4\"\n      ]\n    },\n    {\n      \"text\": \"Revenue growth recovered to 2.02% in fiscal year 2024, though the net margin decreased to 23.97%.\",\n      \"source_ids\": [\n        \"S4\"\n      ]\n    },\n    {\n      \"text\": \"By fiscal year 2025, revenue growth increased to 6.43%, and the net margin rose to 26.92%.\",\n      \"source_ids\": [\n        \"S4\"\n      ]\n    }\n  ]\n}"
+ ],
+ "expected": {
+  "companies": [
+   "0000320193"
+  ],
+  "fiscal_years": {
+   "0000320193": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  "metrics": {
+   "0000320193": {
+    "revenue": {
+     "2020": 274515000000.0,
+     "2021": 365817000000.0,
+     "2022": 394328000000.0,
+     "2023": 383285000000.0,
+     "2024": 391035000000.0,
+     "2025": 416161000000.0
+    },
+    "net_income": {
+     "2020": 57411000000.0,
+     "2021": 94680000000.0,
+     "2022": 99803000000.0,
+     "2023": 96995000000.0,
+     "2024": 93736000000.0,
+     "2025": 112010000000.0
+    }
+   }
+  },
+  "formulas": {
+   "0000320193": {
+    "revenue_growth_yoy": {
+     "2021": 0.33259384733074704,
+     "2022": 0.0779378760418461,
+     "2023": -0.02800460530319937,
+     "2024": 0.02021994077514111,
+     "2025": 0.06425511782832749
+    },
+    "net_margin": {
+     "2021": 0.2588179335569424,
+     "2022": 0.2530964070519973,
+     "2023": 0.2530623426432028,
+     "2024": 0.23971255769943867,
+     "2025": 0.2691506412181824
+    }
+   }
+  },
+  "sources": [
+   "0000320193-22-000108",
+   "0000320193-23-000106",
+   "0000320193-24-000123",
+   "0000320193-25-000079"
+  ],
+  "validation": {
+   "ok": true,
+   "numbers_checked": 14
+  },
+  "llm_calls": 2
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "question": "Which year had the largest decline in revenue?",
+ "lang": "en",
+ "answers": [
+  "{\"interpretation\": \"Identify the fiscal year with the largest year-over-year decline in revenue.\", \"companies\": [], \"metrics\": [\"revenue\"], \"formulas\": [\"revenue_growth_yoy\"], \"num_years\": 5, \"fiscal_years\": [], \"is_advice_request\": false, \"out_of_scope_parts\": [\"No company was specified in the request.\"]}"
+ ],
+ "expected": {
+  "companies": [],
+  "fiscal_years": {},
+  "metrics": {},
+  "formulas": {},
+  "sources": [],
+  "validation": null,
+  "llm_calls": 1
+ }
+}
