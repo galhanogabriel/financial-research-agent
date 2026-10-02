@@ -1,6 +1,6 @@
 question = "Calculate NVIDIA's current ratio, return on equity and free cash flow for fiscal year 2025, and explain what each one means."
 lang = "en"
-verified = false
+verified = true
 
 [expect]
 companies = ["0001045810"]

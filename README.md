@@ -58,7 +58,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the decision records in [
    ```powershell
    cd financial-research-agent
    uv sync            # downloads Python 3.12 if needed and creates .venv
-   uv run pytest      # offline tests; no keys or network needed
+   uv run python -m pytest   # offline tests; no keys or network needed
    ```
 3. **Configure:**
    ```powershell
@@ -82,8 +82,9 @@ On macOS or Linux, the same steps work with `curl -LsSf https://astral.sh/uv/ins
 | `uv run fra ask "<question>" [--lang en\|pt] [--no-cache]` | Research a question; saves everything in `runs/<timestamp>-…/` |
 | `uv run fra trace runs/<run-folder>` | Show a readable timeline of a run: HTTP requests, cache hits, LLM calls, tokens, cost, validation |
 | `uv run fra cache clear` | Delete cached SEC responses |
-| `uv run pytest` | Offline test suite |
+| `uv run python -m pytest` | Offline test suite |
 | `uv run python evals/run_evals.py [--case ID] [--repeat N]` | Live evaluation suite; results saved in `evals/results/` |
+| `uv run python evals/report.py evals/results/<file>.json` | Per-case breakdown: numbers, grounding, first drafts, calls, retries, latency, cost |
 | `uv run fra golden record runs/<run-folder> --name <id>` | Freeze a hand-checked run into an offline regression test |
 
 Each run folder contains:

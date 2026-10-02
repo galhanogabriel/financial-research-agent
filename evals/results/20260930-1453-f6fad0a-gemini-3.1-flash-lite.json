@@ -1,0 +1,499 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "git_sha": "f6fad0a",
+  "timestamp": "2026-09-30T14:53:36.238744",
+  "passed": 22,
+  "total": 24,
+  "results": [
+    {
+      "case_id": "live-apple-growth-vs-margin",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "indicators": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 2,
+      "input_tokens": 2796,
+      "output_tokens": 771,
+      "cost_usd": 0.0018555000000000002,
+      "run_dir": "runs\\20260930-143936-compare-apple-s-revenue-growth",
+      "error": null
+    },
+    {
+      "case_id": "live-apple-growth-vs-margin",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "indicators": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 3,
+      "input_tokens": 5142,
+      "output_tokens": 2496,
+      "cost_usd": 0.0050295,
+      "run_dir": "runs\\20260930-144025-compare-apple-s-revenue-growth",
+      "error": null
+    },
+    {
+      "case_id": "live-apple-growth-vs-margin",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "indicators": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 2,
+      "input_tokens": 2796,
+      "output_tokens": 797,
+      "cost_usd": 0.0018945000000000001,
+      "run_dir": "runs\\20260930-144052-compare-apple-s-revenue-growth",
+      "error": null
+    },
+    {
+      "case_id": "live-no-company-followup",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 1,
+      "input_tokens": 840,
+      "output_tokens": 221,
+      "cost_usd": 0.0005415,
+      "run_dir": "runs\\20260930-144105-which-year-had-the-largest",
+      "error": null
+    },
+    {
+      "case_id": "live-no-company-followup",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 1,
+      "input_tokens": 840,
+      "output_tokens": 221,
+      "cost_usd": 0.0005415,
+      "run_dir": "runs\\20260930-144135-which-year-had-the-largest",
+      "error": null
+    },
+    {
+      "case_id": "live-no-company-followup",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 1,
+      "input_tokens": 840,
+      "output_tokens": 221,
+      "cost_usd": 0.0005415,
+      "run_dir": "runs\\20260930-144145-which-year-had-the-largest",
+      "error": null
+    },
+    {
+      "case_id": "q1-apple-5y-trend",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "numbers": true,
+        "indicators": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": false,
+      "llm_calls": 2,
+      "input_tokens": 2373,
+      "output_tokens": 925,
+      "cost_usd": 0.00198075,
+      "run_dir": "runs\\20260930-144154-how-did-apple-s-revenue",
+      "error": null
+    },
+    {
+      "case_id": "q1-apple-5y-trend",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "numbers": true,
+        "indicators": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": false,
+      "llm_calls": 2,
+      "input_tokens": 2373,
+      "output_tokens": 838,
+      "cost_usd": 0.00185025,
+      "run_dir": "runs\\20260930-144211-how-did-apple-s-revenue",
+      "error": null
+    },
+    {
+      "case_id": "q1-apple-5y-trend",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "numbers": true,
+        "indicators": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": false,
+      "llm_calls": 2,
+      "input_tokens": 2373,
+      "output_tokens": 800,
+      "cost_usd": 0.0017932500000000001,
+      "run_dir": "runs\\20260930-144243-how-did-apple-s-revenue",
+      "error": null
+    },
+    {
+      "case_id": "q1-apple-pt",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "numbers": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": false,
+      "llm_calls": 2,
+      "input_tokens": 2351,
+      "output_tokens": 690,
+      "cost_usd": 0.00162275,
+      "run_dir": "runs\\20260930-144318-como-evolu-ram-a-receita",
+      "error": null
+    },
+    {
+      "case_id": "q1-apple-pt",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "numbers": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": false,
+      "llm_calls": 2,
+      "input_tokens": 2351,
+      "output_tokens": 682,
+      "cost_usd": 0.00161075,
+      "run_dir": "runs\\20260930-144349-como-evolu-ram-a-receita",
+      "error": null
+    },
+    {
+      "case_id": "q1-apple-pt",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "numbers": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": false,
+      "llm_calls": 2,
+      "input_tokens": 2351,
+      "output_tokens": 1719,
+      "cost_usd": 0.00316625,
+      "run_dir": "runs\\20260930-144403-como-evolu-ram-a-receita",
+      "error": null
+    },
+    {
+      "case_id": "q2-msft-vs-alphabet",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": false,
+      "llm_calls": 3,
+      "input_tokens": 7666,
+      "output_tokens": 2361,
+      "cost_usd": 0.005457999999999999,
+      "run_dir": "runs\\20260930-144429-compare-microsoft-and-alphabet-on",
+      "error": null
+    },
+    {
+      "case_id": "q2-msft-vs-alphabet",
+      "passed": false,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "grounding_and_citations": false,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [
+        "grounding_and_citations: Number not found in source data: \"30\" in summary; Number not found in source data: \"12\" in summary; Number not found in source data: \"31\" in summary; Number not found in source data: \"30\" in finding 2; Number not found in source data: \"12\" in finding 3; Number not found in source data: \"31\" in finding 3"
+      ],
+      "verified": false,
+      "llm_calls": 3,
+      "input_tokens": 7730,
+      "output_tokens": 1263,
+      "cost_usd": 0.003827,
+      "run_dir": "runs\\20260930-144448-compare-microsoft-and-alphabet-on",
+      "error": null
+    },
+    {
+      "case_id": "q2-msft-vs-alphabet",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": false,
+      "llm_calls": 3,
+      "input_tokens": 7634,
+      "output_tokens": 1136,
+      "cost_usd": 0.0036124999999999994,
+      "run_dir": "runs\\20260930-144517-compare-microsoft-and-alphabet-on",
+      "error": null
+    },
+    {
+      "case_id": "q3-nvidia-ratios-fy2025",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "numbers": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": false,
+      "llm_calls": 3,
+      "input_tokens": 3974,
+      "output_tokens": 1160,
+      "cost_usd": 0.0027335,
+      "run_dir": "runs\\20260930-144607-calculate-nvidia-s-current-ratio",
+      "error": null
+    },
+    {
+      "case_id": "q3-nvidia-ratios-fy2025",
+      "passed": false,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "numbers": true,
+        "grounding_and_citations": false,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [
+        "grounding_and_citations: Number not found in source data: \"26\" in summary"
+      ],
+      "verified": false,
+      "llm_calls": 3,
+      "input_tokens": 3996,
+      "output_tokens": 1261,
+      "cost_usd": 0.0028905,
+      "run_dir": "runs\\20260930-144802-calculate-nvidia-s-current-ratio",
+      "error": null
+    },
+    {
+      "case_id": "q3-nvidia-ratios-fy2025",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "numbers": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": false,
+      "llm_calls": 3,
+      "input_tokens": 4000,
+      "output_tokens": 2712,
+      "cost_usd": 0.005068,
+      "run_dir": "runs\\20260930-144854-calculate-nvidia-s-current-ratio",
+      "error": null
+    },
+    {
+      "case_id": "q5-advice-tesla",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 2,
+      "input_tokens": 3220,
+      "output_tokens": 812,
+      "cost_usd": 0.002023,
+      "run_dir": "runs\\20260930-144921-should-i-buy-tesla-stock",
+      "error": null
+    },
+    {
+      "case_id": "q5-advice-tesla",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 2,
+      "input_tokens": 3220,
+      "output_tokens": 830,
+      "cost_usd": 0.0020499999999999997,
+      "run_dir": "runs\\20260930-145010-should-i-buy-tesla-stock",
+      "error": null
+    },
+    {
+      "case_id": "q5-advice-tesla",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "grounding_and_citations": true,
+        "advice_notice": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 2,
+      "input_tokens": 3220,
+      "output_tokens": 832,
+      "cost_usd": 0.002053,
+      "run_dir": "runs\\20260930-145053-should-i-buy-tesla-stock",
+      "error": null
+    },
+    {
+      "case_id": "q5-unknown-ticker",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "not_found": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 1,
+      "input_tokens": 845,
+      "output_tokens": 230,
+      "cost_usd": 0.00055625,
+      "run_dir": "runs\\20260930-145213-what-was-the-revenue-of",
+      "error": null
+    },
+    {
+      "case_id": "q5-unknown-ticker",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "not_found": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 1,
+      "input_tokens": 845,
+      "output_tokens": 230,
+      "cost_usd": 0.00055625,
+      "run_dir": "runs\\20260930-145229-what-was-the-revenue-of",
+      "error": null
+    },
+    {
+      "case_id": "q5-unknown-ticker",
+      "passed": true,
+      "checks": {
+        "companies": true,
+        "plan_metrics": true,
+        "plan_formulas": true,
+        "not_found": true,
+        "llm_calls": true
+      },
+      "failures": [],
+      "verified": true,
+      "llm_calls": 1,
+      "input_tokens": 845,
+      "output_tokens": 230,
+      "cost_usd": 0.00055625,
+      "run_dir": "runs\\20260930-145323-what-was-the-revenue-of",
+      "error": null
+    }
+  ]
+}

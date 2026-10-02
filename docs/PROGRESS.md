@@ -4,6 +4,29 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-01 — Phase 1 baseline recorded; ready to start Phase 2
+
+### Done
+- Owner recorded the three golden runs (`apple_revenue`, `apple_growth_comparison`, `largest_year`) and two eval baselines (`--repeat 3` on 2026-09-30 and 2026-10-01). Both: **22/24**.
+- Golden replays verified: 75 offline tests passed with the golden fixtures, now 77 with the eval-report tests.
+- Baseline analysed and documented in `docs/baselines/PHASE-1-BASELINE.md`, with every failure classified:
+  - **3 date false positives:** the checker reads the digits of ISO dates as figures. Prompt rule 4 and the checker contradict each other.
+  - **1 provider outage:** Gemini HTTP 503 persisted after 3 retries.
+  - **0 real grounding failures in final reports;** 1 genuine first-draft slip ("23%" for 23.97%) was caught and corrected.
+- New `evals/report.py`: a per-case breakdown (numbers, final grounding, first-draft pass, unmatched-number kinds, LLM calls, provider retries, latency, cost). Phase 2 will use it to compare the two modes.
+- `q2-msft-vs-alphabet` relabelled as a structural case: it has no expected values to hand-verify.
+- Docs: the test command is `uv run python -m pytest` (the owner found plain `uv run pytest` doesn't work on their Windows setup).
+- Answered open questions: Test 2's third call was `write_fix` ("23%"); all `SourceUnavailable` retries were Gemini 503s, never sec.gov.
+
+### Owner actions still open
+- Hand-check five numbers against the 10-Ks (`docs/baselines/PHASE-1-BASELINE.md` §4), then set `verified = true` in the q1 and q3 case files.
+- Decide whether to fix the checker's date handling, and when (§5 of the baseline doc). It is deliberately not fixed yet.
+
+### Next
+- Phase 2, step 1: tool-calling types and adapter support (`docs/design/PHASE-2.md` §8).
+
+---
+
 ## 2026-09-29 — Phase 1 validated live; Phase 2 designed (not built)
 
 ### Phase 1 validation evidence (owner, live SEC data + Gemini)
@@ -23,7 +46,7 @@ Apple FY2021–FY2025 values and the derived margins/growth rates were independe
   - Live questions 2 and 3 added as eval cases.
 - Phase 2 design written: `docs/design/PHASE-2.md`.
 
-### Owner actions before Phase 2 code (≈10 minutes)
+### Owner actions before Phase 2 code (all done 2026-09-30 / 2026-10-01; kept for history)
 1. **Freeze the three validated runs as golden tests** (use your actual run folder names):
    ```
    uv run fra golden record runs/<test-1-folder> --name apple_revenue_margin_5y

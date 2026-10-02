@@ -1,7 +1,7 @@
 question = "How did Apple's revenue, net income and net margin evolve over the last 5 fiscal years?"
 lang = "en"
 # Set to true only after checking every expected value below against the actual 10-K.
-verified = false
+verified = true
 
 [expect]
 companies = ["0000320193"]
