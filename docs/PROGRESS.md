@@ -4,6 +4,21 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-06 — Ready to start Phase 2
+
+### Done
+- Baseline v2 committed as `7e6f461` and tagged `phase1-baseline-v2` (`phase1-baseline-v1` remains on the pre-fix commit).
+- The three Phase 2 owner decisions are now recorded in the repo: `docs/design/PHASE-2.md` §9, "Owner decisions". Before this they were only in the claude.ai Project notes.
+  1. Design approved as written.
+  2. Single-turn clarification only; `fra chat` memory later (Phase 2.5).
+  3. Default mode decided by the evals against baseline v2: at least as accurate, no added unmatched numbers, at most 3× the workflow's cost.
+
+### Next
+- **Phase 2, step 1** (`docs/design/PHASE-2.md` §8): tool-calling types in `fra.llm.types` and tool-call support in the OpenAI-compatible adapter, with mock-transport tests.
+- Following CLAUDE.md, start by explaining tool calling and the proposed design (with the main alternative) before writing any code. Work on a Phase 2 branch.
+
+---
+
 ## 2026-10-06 — Phase 1 baseline v2 approved; Phase 1 complete
 
 ### Done
@@ -25,7 +40,7 @@ Update at the end of every working session: what was done, what's next, open iss
 - **Correction:** the earlier entry today listed hand-checking the q1/q3 expected values as still open. That was wrong: all eight eval case files already had `verified = true` (set after 2026-10-01), and the v2 results record `verified: true` for every case.
 
 ### Owner actions
-- Commit the baseline-v2 documentation and the v2 result file, then `git tag phase1-baseline-v2`.
+- Commit the baseline-v2 documentation and the v2 result file, then `git tag phase1-baseline-v2`: done (commit `7e6f461`, tagged).
 
 ### Next
 - **Phase 2**, step 1: tool-calling types and adapter support (`docs/design/PHASE-2.md` §8), starting with an explanation of tool calling before any code. Its results are compared against baseline v2 with evaluator 2.

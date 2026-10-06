@@ -177,3 +177,9 @@ Key choices:
 
    Recommendation: **(a) now, (b) as a small Phase 2.5**, so each concept is learned and evaluated separately.
 3. **Default mode after Phase 2:** decided by the evals rule in §7, or would you rather fix it in advance?
+
+### Owner decisions (recorded 2026-10-06)
+
+1. **Design approved as written:** the agent replaces plan + execute only; writer, validator and renderer are reused; the workflow stays the default until the evals decide.
+2. **Conversation memory: option (a).** Phase 2 does single-turn clarification only. A `fra chat` session with memory comes later, as a separate small step (Phase 2.5).
+3. **Default mode: decided by the evals**, against the active Phase 1 baseline (`docs/baselines/PHASE-1-BASELINE-V2.md`, evaluator 2). The agent becomes the default only if it is at least as accurate as the workflow, adds no unmatched numbers, and costs at most 3× the workflow per run. The comparison reports every dimension, not only the pass rate.
