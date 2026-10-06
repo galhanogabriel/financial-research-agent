@@ -1,6 +1,6 @@
 # Number checker: dates read as financial figures
 
-*Status: implemented and verified (ADR-0007). Decided 2026-10-05: the owner chose option B. Implemented in commit `b2981cc` (`src/fra/agent/validate.py` only); 39 targeted and 106 full-suite tests passed; an offline re-score of baseline v1 changed exactly the 3 known date false positives (fail → pass) and nothing else. The design below is kept as written before implementation.*
+*Status: implemented and verified (ADR-0007). Decided 2026-10-05: the owner chose option B. Implemented in commit `b2981cc` (`src/fra/agent/validate.py` only); 39 targeted and 106 full-suite tests passed; an offline re-score of baseline v1 changed exactly the 3 known date false positives (fail → pass) and nothing else. Baseline v2 recorded 2026-10-06 on evaluator 2 (`docs/baselines/PHASE-1-BASELINE-V2.md`). The design below is kept as written before implementation.*
 
 ## 1. The bug
 

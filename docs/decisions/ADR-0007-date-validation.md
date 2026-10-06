@@ -63,7 +63,7 @@ The more faithfully the model follows the prompt, the likelier it fails. Only co
   - `evals/report.py` shows the version per file and has a "date not in source data" category.
 - **Baselines.**
   - Baseline v1 stays the historical pre-fix record and is never rewritten.
-  - Baseline v2 is recorded live with this checker.
+  - Baseline v2 was recorded live with this checker on 2026-10-06 (`docs/baselines/PHASE-1-BASELINE-V2.md`): 23/24, the one failure an HTTP 503 from the provider.
   - Baseline v2 and all Phase 2 comparisons use evaluator 2 only.
 - **New failure category, intended.** A correct date that is not in the data (a quarter end, say) is flagged, because the writer only receives period ends and filing dates.
 - **Known limitations.**

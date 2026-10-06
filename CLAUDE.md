@@ -6,7 +6,7 @@ Read this file, `docs/ARCHITECTURE.md` and `docs/PROGRESS.md` at the start of ev
 
 An AI Financial Research Agent: it answers research questions about public companies with numbers that trace to official filings. It is a portfolio project **and a learning project**.
 
-- Current phase: **Phase 1 baseline recorded (`docs/baselines/PHASE-1-BASELINE.md`); Phase 2 (tool-calling agent) approved per `docs/design/PHASE-2.md`, implementation not started.** See `docs/PROGRESS.md`.
+- Current phase: **Phase 1 complete. Active baseline: `docs/baselines/PHASE-1-BASELINE-V2.md` (evaluator 2, 23/24, the one failure a provider outage); Phase 2 is compared against it. `docs/baselines/PHASE-1-BASELINE.md` (v1) is the historical pre-fix baseline, kept unchanged. Phase 2 (tool-calling agent) approved per `docs/design/PHASE-2.md`, implementation not started.** See `docs/PROGRESS.md`.
 - Golden runs in `tests/fixtures/golden/` are hand-checked real runs: never re-record one to make a failing test pass without the owner's approval.
 - Roadmap: Phase 2 tool-calling agent · Phase 3 more data sources (FRED, IFRS/20-F, CVM path) · Phase 4 RAG for filing text · Phase 5 evals and reliability · Phase 6 UI · Phase 7 portfolio polish.
 

@@ -4,6 +4,34 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-06 — Phase 1 baseline v2 approved; Phase 1 complete
+
+### Done
+- **Baseline v2 recorded and approved:** `docs/baselines/PHASE-1-BASELINE-V2.md`, result file `evals/results/20261006-1117-d08766d-gemini-3.1-flash-lite.json` (commit `d08766d`, evaluator 2, `gemini-3.1-flash-lite`, `--repeat 3`).
+  - **23/24 raw; 23/23 excluding the provider outage.** The one failure is an HTTP 503 from the Gemini API (`q5-unknown-ticker`, run `20261006-111648`): three retries, no LLM call completed.
+  - 0 factual, numeric, date or citation failures; 0 workflow or tool failures.
+  - All 18 saved final reports pass evaluator 2. Every first draft passed, so there were 0 `write_fix` calls.
+  - `q2-msft-vs-alphabet` and `q3-nvidia-ratios-fy2025`: 3/3 each, all dates grounded, no date issues.
+  - Estimated cost: $0.0299 for the 24-run set, $0.00130 per completed run.
+  - Median latency 12.0 s, dominated by provider retries.
+- **v1 → v2:**
+  - accuracy unchanged (no number or citation failure in either);
+  - the 3 date false positives and the 9 correction calls they forced are gone;
+  - LLM calls per completed run 1.96 → 1.78; cost per completed run $0.00183 → $0.00130.
+  - Caveat: v2 is one 24-run set, v1 is two.
+- **Phase 1 corrected baseline is complete.**
+  - Baseline v2 is the active Phase 1 comparison baseline for Phase 2.
+  - Baseline v1 (`docs/baselines/PHASE-1-BASELINE.md` and its two result files) stays the historical pre-fix record, unchanged.
+- **Correction:** the earlier entry today listed hand-checking the q1/q3 expected values as still open. That was wrong: all eight eval case files already had `verified = true` (set after 2026-10-01), and the v2 results record `verified: true` for every case.
+
+### Owner actions
+- Commit the baseline-v2 documentation and the v2 result file, then `git tag phase1-baseline-v2`.
+
+### Next
+- **Phase 2**, step 1: tool-calling types and adapter support (`docs/design/PHASE-2.md` §8), starting with an explanation of tool calling before any code. Its results are compared against baseline v2 with evaluator 2.
+
+---
+
 ## 2026-10-06 — Number checker: dates validated as dates (ADR-0007)
 
 ### Done
@@ -30,9 +58,8 @@ Update at the end of every working session: what was done, what's next, open iss
   - 3 new tests (2 report, 1 trace); the full suite is now 109.
 - **Baseline v1 stays the historical pre-fix record.** `docs/baselines/PHASE-1-BASELINE.md` and both `evals/results/` files are unchanged.
 
-### Owner actions still open
-- Record baseline v2 live on the fixed commit: `uv run python evals/run_evals.py --repeat 3`. Then write the v2 report with a v1 → v2 comparison by dimension, and tag `phase1-baseline-v2`. Baseline v2 and all Phase 2 comparisons use evaluator 2.
-- Hand-check five numbers against the 10-Ks (`docs/baselines/PHASE-1-BASELINE.md` §4), then set `verified = true` in the q1 and q3 case files (still open from 2026-10-01).
+### Owner actions
+- Record baseline v2 live on the fixed commit: done later the same day (entry above).
 
 ### Next
 - Baseline v2, then Phase 2, step 1 (`docs/design/PHASE-2.md` §8). The agent-design ADR is now numbered ADR-0008 there, because ADR-0007 is the date decision.
