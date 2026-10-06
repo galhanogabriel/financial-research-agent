@@ -94,6 +94,17 @@ def test_writer_gets_one_correction(tmp_path):
     assert "600 million" in feedback  # the model was told exactly what was wrong
 
 
+def test_validation_events_record_dates_checked(tmp_path):
+    # FY2024 of the fixture company ends on 2024-06-30, so the date is grounded in the data.
+    dated = {**GOOD_REPORT, "summary": GOOD_REPORT["summary"] + " Fiscal year 2024 ended on 2024-06-30."}
+    result, _ = run(tmp_path, [plan(), {**dated, "findings": BAD_REPORT["findings"]}, dated])
+    events = [json.loads(line) for line in (result.run_dir / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
+    validations = [e for e in events if e["event"] == "validation"]
+    assert [(e["attempt"], e["ok"], e["dates_checked"]) for e in validations] == [(1, False, 1), (2, True, 1)]
+    assert validations[-1]["numbers_checked"] == result.validation.numbers_checked
+    assert '"dates_checked": 1' in format_trace(result.run_dir)
+
+
 def test_remaining_problems_are_shown_not_hidden(tmp_path):
     result, _ = run(tmp_path, [plan(), BAD_REPORT, BAD_REPORT])
     assert not result.validation.ok

@@ -218,7 +218,8 @@ class ResearchWorkflow:
                                       on_response=self._on_llm_response, step="write")
         result = validate(written, data, self.lang)
         self.trace.event({"event": "validation", "attempt": 1, "ok": result.ok,
-                          "numbers_checked": result.numbers_checked, "issues": result.issues()})
+                          "numbers_checked": result.numbers_checked, "dates_checked": result.dates_checked,
+                          "issues": result.issues()})
         if result.ok:
             return written, result
 
@@ -235,7 +236,8 @@ class ResearchWorkflow:
                                       on_response=self._on_llm_response, step="write_fix")
         result = validate(written, data, self.lang)
         self.trace.event({"event": "validation", "attempt": 2, "ok": result.ok,
-                          "numbers_checked": result.numbers_checked, "issues": result.issues()})
+                          "numbers_checked": result.numbers_checked, "dates_checked": result.dates_checked,
+                          "issues": result.issues()})
         return written, result
 
 

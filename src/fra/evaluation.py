@@ -19,6 +19,15 @@ from typing import Any
 
 from fra.agent.workflow import RunResult
 
+# Version of the scoring rules: the checks below plus the grounding validator they reuse
+# (fra.agent.validate). Written into every eval result file so a result set says which
+# rules scored it. Increase it whenever a change can alter whether a saved run passes.
+#   1  Phase 1 baseline v1. Not recorded in those files (the field did not exist yet).
+#      Date digits were checked as financial numbers.
+#   2  Dates are recognised and checked against the source data's dates, separately from
+#      financial numbers (ADR-0007, commit b2981cc).
+EVALUATOR_VERSION = 2
+
 
 @dataclass
 class CaseResult:

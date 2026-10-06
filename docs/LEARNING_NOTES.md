@@ -69,7 +69,7 @@ Either way, **the application still validates the result**. Our pydantic models 
 - If validation fails, the writer gets exactly one corrective call listing the problems. Anything still wrong is shown in the report under "Automatic checks", never hidden.
 - The renderer (`fra/report/render.py`) writes tables, sources, limitations and the disclaimer. The disclaimer can't be "forgotten" because the model never writes it.
 
-**Limitations you should be able to state.** The validator skips years and small counts (≤ 10), doesn't detect written-out numbers ("three billion"), compares by absolute value (prose says "fell 2.8%"), and can't judge whether a *qualitative* claim ("margins improved") is correct. The tables and the evals cover what it misses.
+**Limitations you should be able to state.** The validator skips years and small counts (≤ 10), doesn't detect written-out numbers ("three billion"), compares by absolute value (prose says "fell 2.8%"), and can't judge whether a *qualitative* claim ("margins improved") is correct. The tables and the evals cover what it misses. Since ADR-0007, dates are recognised and checked separately (§12).
 
 **Explain it yourself**
 - Walk through what happens when the model writes "revenue grew by $600 million" and we never computed that difference.
@@ -209,3 +209,40 @@ The test replays the run offline with a fake model that returns the recorded out
 **Explain it yourself**
 - Why record the LLM's outputs instead of calling the model in the regression test?
 - A refactor changes FY2021 revenue in a golden replay. What are the two possible explanations, and how would you tell which one it is?
+
+### 12. When the evaluator is wrong: dates read as numbers (ADR-0007)
+
+**What happened.** Three of the four baseline-v1 failures flagged `30`, `12`, `31` and `26` as invented figures. They were the day and month of "2026-06-30", "2025-12-31" and "2025-01-26". The model had made no error; the checker had. The number finder split each date into three numbers, and the skip rule only removed years and integers ≤ 10.
+
+**Why it is worth remembering.** The prompt asked the model to mention period-end dates, and the checker penalised it for doing so. Two parts of the same system disagreed, so the more obedient the model, the worse its score. Also, a measurement bug can look exactly like a model bug, so before blaming the model, read the text that failed.
+
+**The fix (option B).**
+- Dates are recognised in fixed formats, calendar-checked with `datetime`, and must equal a date in the data: a period start, a period end or a filing date. A date without a year must match one by month and day.
+- Recognised dates are blanked out before numbers are extracted, so their digits never reach the number check.
+- Anything that looks like a date but isn't recognised still goes to the number check (*fail safe*). A gap can cause a false alarm, never let an error through.
+- `numbers_checked` counts financial figures only; `dates_checked` counts dates.
+
+**Alternatives you should be able to argue against.**
+- *Drop dates:* turns dates into a blind spot, so a wrong fiscal year end would pass.
+- *Skip every integer from 11 to 31:* "a ratio of 26" would pass unchecked.
+- *Tell the model not to write dates:* changes the thing being measured, and fails again the first time the model writes one anyway.
+
+**How the fix was shown to be isolated.**
+- The new checker re-scored the saved baseline-v1 reports offline, with no API calls.
+- First, the old checker was replayed on the same files and reproduced every recorded verdict. That proves the replay is faithful.
+- Then the new checker changed exactly the 3 known date failures (fail → pass) and nothing else: no pass became a fail, and every non-date number and citation result was identical.
+- 13 of the 48 results had no report text (no company, an unknown ticker, or an API error), so they could not be re-scored.
+
+**Measurement versioning.** A score only means something together with the rules that produced it.
+- Baseline v1 (22/24) is kept unchanged as the pre-fix record.
+- Result files now carry `evaluator_version` (2 for this checker). Files without it, baseline v1, were scored by version 1.
+- Baseline v2 and every Phase 2 comparison use evaluator 2, so the workflow and the agent are measured by the same rules.
+
+**In this code.** `src/fra/agent/validate.py` (`parse_dates`, `_mask`, `allowed_dates`), `tests/unit/test_validate_dates.py`, `EVALUATOR_VERSION` in `src/fra/evaluation.py`, and the "date not in source data" category in `evals/report.py`.
+
+**Explain it yourself**
+- Why can't "2026-06-30" simply be skipped like a year?
+- "June 31, 2026" appears in a report. Walk through what the checker does with it, and why that outcome is the safe one.
+- Why does the re-score first replay the *old* checker before trusting the new one's results?
+- Why does the corrected checker's 24/24 not replace baseline v1's 22/24?
+

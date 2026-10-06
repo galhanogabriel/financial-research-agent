@@ -166,7 +166,7 @@ Key choices:
 4. The agent loop, limits and the clarification outcome (+ scripted-model tests).
 5. `--mode` flag, trace events for tool calls, rendering of clarification results.
 6. Eval extensions (tool-selection checks, per-mode results) and the comparison write-up.
-7. ADR-0007 (agent design), LEARNING_NOTES Phase 2 section, PROGRESS update.
+7. ADR-0008 (agent design), LEARNING_NOTES Phase 2 section, PROGRESS update.
 
 ## 9. Decisions needed from the owner
 

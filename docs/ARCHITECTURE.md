@@ -4,7 +4,7 @@
 
 ## One-paragraph summary
 
-A command-line tool answers a research question about SEC-registered companies. The LLM is called at two fixed points: to turn the question into a structured **plan**, and to **write** the narrative. Everything with a correct answer is deterministic Python: resolving the company, fetching annual XBRL facts from SEC EDGAR, choosing tags, deduplicating, computing indicators from a fixed formula registry, checking every number in the LLM's prose against computed values, and rendering tables, sources and the disclaimer. Each run leaves a trace with tokens and estimated cost.
+A command-line tool answers a research question about SEC-registered companies. The LLM is called at two fixed points: to turn the question into a structured **plan**, and to **write** the narrative. Everything with a correct answer is deterministic Python: resolving the company, fetching annual XBRL facts from SEC EDGAR, choosing tags, deduplicating, computing indicators from a fixed formula registry, checking every number and every date in the LLM's prose against the data, and rendering tables, sources and the disclaimer. Each run leaves a trace with tokens and estimated cost.
 
 ## Data flow of one run
 
@@ -23,7 +23,7 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
           [3 WRITE · LLM]   receives compact "display" strings + source IDs only
                 │   WrittenReport (title, summary, findings + source_ids)
                 ▼
-          [4 VALIDATE · code]  numbers grounded? citations real?
+          [4 VALIDATE · code]  numbers grounded? dates in the data? citations real?
                 │   └─ if not: one corrective LLM call with the exact problems, then re-validate
                 ▼
           [5 RENDER · code]  summary/findings (LLM) + tables, limitations, checks, sources,
@@ -39,7 +39,7 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | `fra.errors` | Typed errors (retryable vs. not, missing vs. broken) | — |
 | `fra.agent.workflow` | The 3-step orchestration, budget checks, the correction loop | interfaces only |
 | `fra.agent.schemas` | `ResearchPlan`, `ResearchData`, `WrittenReport` | — |
-| `fra.agent.validate` | Numeric grounding + citation checks, en/pt number parsing | schemas |
+| `fra.agent.validate` | Numeric grounding, date grounding (ADR-0007) and citation checks; en/pt number and date parsing | schemas |
 | `fra.agent.prompts/*.md` | Planner and writer prompts (versioned text) | — |
 | `fra.analysis.formulas` | Formula registry and computation | provider types |
 | `fra.data.provider` | `FinancialDataProvider` interface + source-neutral types + metric vocabulary | — |
@@ -51,7 +51,7 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | `fra.llm.pricing` | Price table → estimated cost per call | — |
 | `fra.report.*` | Markdown rendering, number formatting, all fixed text in en/pt | schemas |
 | `fra.trace` | JSONL event log and run artifacts | — |
-| `fra.evaluation` + `evals/` | Eval cases (TOML), checks, runner | workflow |
+| `fra.evaluation` + `evals/` | Eval cases (TOML), checks, runner, per-case report; `EVALUATOR_VERSION` is recorded in every result file | workflow |
 | `fra.golden` + `tests/regression/` | Record hand-checked live runs; replay them offline as regression tests | workflow, EDGAR normalisation |
 
 **Dependency direction:** `cli` → `workflow` → interfaces (`FinancialDataProvider`, `LLMClient`) ← implementations (`EdgarProvider`, `OpenAICompatClient`). The workflow never imports EDGAR or httpx; that is what makes the provider and the LLM replaceable and lets tests use fakes.
@@ -83,4 +83,8 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 - Tag fallback can join slightly different definitions across years (the tag used is recorded per value).
 - Values are "as most recently reported" (ADR-0006): a prior year may be cited to a later filing, and revisions are not yet flagged.
 - The grounding validator skips years, small counts (≤ 10) and written-out numbers, and compares signs by absolute value.
+- Dates (ADR-0007):
+  - Dates are recognised in a fixed set of formats (ISO in both languages; English and Portuguese month-name and slash formats) and must equal a period start, period end or filing date in the data.
+  - Unrecognised date formats (e.g. "6/30/25", "30.06.2026", "fiscal 2025-26") still go through the number checker and can be flagged as numbers. This fails safe: a false positive, never a missed error.
+  - Neither numbers nor dates are checked for attribution: a value or date that exists *anywhere* in the data passes.
 - Up to 3 companies per question; no conversation memory.

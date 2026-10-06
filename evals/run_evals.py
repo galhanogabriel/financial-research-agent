@@ -2,7 +2,8 @@
 
 Uses the real LLM and SEC data (cached), so it needs a working .env. On a free tier,
 keep --pause at a few seconds to stay under per-minute limits.
-Results are written to evals/results/<date>-<git sha>-<model>.json for comparison over time.
+Results are written to evals/results/<date>-<git sha>-<model>.json for comparison over time,
+with the evaluator version that scored them (`fra.evaluation.EVALUATOR_VERSION`, ADR-0007).
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from pathlib import Path
 from fra.cli import build_workflow
 from fra.config import load_settings
 from fra.errors import FraError
-from fra.evaluation import CaseResult, check_case, load_cases
+from fra.evaluation import EVALUATOR_VERSION, CaseResult, check_case, load_cases
 
 ROOT = Path(__file__).parent
 
@@ -72,7 +73,8 @@ def main() -> int:
     out = ROOT / "results" / f"{datetime.now():%Y%m%d-%H%M}-{git_sha()}-{settings.llm_model}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps({
-        "model": settings.llm_model, "git_sha": git_sha(), "timestamp": datetime.now().isoformat(),
+        "model": settings.llm_model, "git_sha": git_sha(), "evaluator_version": EVALUATOR_VERSION,
+        "timestamp": datetime.now().isoformat(),
         "passed": passed, "total": len(results), "results": [asdict(r) for r in results],
     }, indent=2), encoding="utf-8")
     print(f"Results saved to {out}")

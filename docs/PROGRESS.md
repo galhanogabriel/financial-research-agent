@@ -4,6 +4,41 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-06 — Number checker: dates validated as dates (ADR-0007)
+
+### Done
+- **Root cause of the baseline-v1 date failures.**
+  - The number checker split dates such as "2026-06-30" into `2026`, `06` and `30`; the skip rule removed only years and integers ≤ 10, so days and months above 10 were flagged as invented figures.
+  - Writer rule 4 asks the model to mention these dates.
+  - Analysis: `docs/design/NUMBER-CHECKER-DATES.md`.
+- **Fix: option B** (ADR-0007), commit `b2981cc`, `src/fra/agent/validate.py` only.
+  - Recognised dates are calendar-checked and must match a period start, period end or filing date in the data ("Date not found in source data" otherwise).
+  - They are kept out of the number check; unrecognised date-like text still goes through it (fail safe).
+  - `dates_checked` is a new counter; `numbers_checked` counts financial figures only.
+  - Tests at `b2981cc`: 39 passed in `test_validate_dates.py` + `test_validate.py`; full suite 106 passed. The golden replays are unchanged.
+- **Offline re-score of baseline v1** (saved artifacts only, no API calls):
+  - The old checker, replayed on the saved reports, reproduced every recorded verdict.
+  - 35 final reports re-scored. Exactly 3 changed, all fail → pass, all the known date false positives: q2 `20260930-144448`, q2 `20261001-154127`, q3 `20260930-144802`.
+  - No passing report became a failure. Non-date numbers, `numbers_checked` outside dates, and citation results were identical in every report.
+  - 13 of the 48 results had no report text and could not be re-scored: 12 by design (`live-no-company-followup`, `q5-unknown-ticker`) and 1 HTTP 503 error (`20261001-153639`).
+  - First drafts are not saved, so the "First draft ok" column cannot be re-scored.
+  - With the corrected checker, both baseline runs would score 24/24 instead of 22/24.
+- **Eval reporting and versioning.**
+  - Result files now record `evaluator_version` (`fra.evaluation.EVALUATOR_VERSION = 2`). Files without it, which are the two baseline-v1 files, were scored by evaluator 1.
+  - `evals/report.py` shows the version per file and adds a "date not in source data" category. Older result files still work.
+  - New run traces record `dates_checked` next to `numbers_checked` in each `validation` event (an added field; older traces without it still read normally).
+  - 3 new tests (2 report, 1 trace); the full suite is now 109.
+- **Baseline v1 stays the historical pre-fix record.** `docs/baselines/PHASE-1-BASELINE.md` and both `evals/results/` files are unchanged.
+
+### Owner actions still open
+- Record baseline v2 live on the fixed commit: `uv run python evals/run_evals.py --repeat 3`. Then write the v2 report with a v1 → v2 comparison by dimension, and tag `phase1-baseline-v2`. Baseline v2 and all Phase 2 comparisons use evaluator 2.
+- Hand-check five numbers against the 10-Ks (`docs/baselines/PHASE-1-BASELINE.md` §4), then set `verified = true` in the q1 and q3 case files (still open from 2026-10-01).
+
+### Next
+- Baseline v2, then Phase 2, step 1 (`docs/design/PHASE-2.md` §8). The agent-design ADR is now numbered ADR-0008 there, because ADR-0007 is the date decision.
+
+---
+
 ## 2026-10-01 — Phase 1 baseline recorded; ready to start Phase 2
 
 ### Done

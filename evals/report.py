@@ -8,6 +8,10 @@ workflow and the agent with this same report, so both are measured identically.
 
 Run folders are looked up under ./runs by folder name, so result files recorded on
 another machine still work if the runs/ folder is present.
+
+Each result file's evaluator version is shown next to its pass rate (ADR-0007). Files
+written before the version was recorded (the Phase 1 baseline v1) show "not recorded";
+they were all produced by evaluator 1, the checker that read date digits as numbers.
 """
 
 from __future__ import annotations
@@ -32,8 +36,15 @@ def load_trace(run_dir: str, runs_root: Path) -> list[dict]:
 
 
 def classify_unmatched(issue: str) -> str:
-    """Rough bucket for an unmatched number. Day-of-month-sized integers are flagged as
-    'possible date fragment'; confirming it requires reading the report text."""
+    """Rough bucket for a validation issue.
+
+    - A recognised date that matches no date in the data (evaluator 2+, ADR-0007).
+    - Day-of-month-sized integers are flagged as 'possible date fragment'; confirming it
+      requires reading the report text. Evaluator 1 produced these for every date; later
+      evaluators still can, for date formats they do not recognise (they fail safe).
+    """
+    if issue.startswith("Date not found in source data"):
+        return "date not in source data"
     m = DAY_LIKE.search(issue)
     if m and 1 <= int(m.group(1)) <= 31:
         return "integer 1–31 (possible date fragment)"
@@ -47,7 +58,10 @@ def summarize(result_files: list[Path], runs_root: Path) -> str:
     meta = []
     for f in result_files:
         data = json.loads(f.read_text(encoding="utf-8"))
-        meta.append(f"{f.name}: {data['passed']}/{data['total']} passed (model {data['model']}, commit {data['git_sha']})")
+        version = data.get("evaluator_version")
+        evaluator = f"evaluator {version}" if version is not None else "evaluator version not recorded"
+        meta.append(f"{f.name}: {data['passed']}/{data['total']} passed "
+                    f"(model {data['model']}, commit {data['git_sha']}, {evaluator})")
         for r in data["results"]:
             trace = load_trace(r["run_dir"], runs_root)
             validations = [e for e in trace if e["event"] == "validation"]
@@ -88,7 +102,7 @@ def summarize(result_files: list[Path], runs_root: Path) -> str:
             f"{frac(first)} | — | {sum(r['_retries'] for r in runs)} | — | — |"
         )
 
-    out += ["", "## Unmatched numbers and citation problems, by kind", "",
+    out += ["", "## Unmatched numbers, dates and citation problems, by kind", "",
             "| Case | Stage | Kind | Count |", "|---|---|---|---:|"]
     for case, runs in sorted(per_case.items()):
         counts: dict[tuple[str, str], int] = defaultdict(int)
