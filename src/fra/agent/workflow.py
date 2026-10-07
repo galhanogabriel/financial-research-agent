@@ -17,6 +17,7 @@ from pathlib import Path
 from fra.agent.schemas import CompanyData, ResearchData, ResearchPlan, WrittenReport
 from fra.agent.validate import ValidationResult, validate
 from fra.analysis import formulas as fx
+from fra.analysis.years import select_years
 from fra.data.provider import METRICS, FinancialDataProvider, MetricSeries
 from fra.errors import BudgetExceeded, NotFound
 from fra.llm.structured import complete_structured
@@ -188,12 +189,7 @@ class ResearchWorkflow:
 
     @staticmethod
     def _select_years(plan: ResearchPlan, series: dict[str, MetricSeries]) -> list[int]:
-        if plan.fiscal_years:
-            return sorted(set(plan.fiscal_years))
-        primary = [series[m] for m in plan.metrics if m in series and series[m].status == "ok"]
-        pool = primary or [s for s in series.values() if s.status == "ok"]
-        available = sorted({v.fiscal_year for s in pool for v in s.values})
-        return available[-plan.num_years:]
+        return select_years(plan.metrics, series, plan.num_years, plan.fiscal_years)
 
     # ------------------------------------------------------------------------------------
     # Step 3 — write (LLM) + validate (code), with one corrective retry
