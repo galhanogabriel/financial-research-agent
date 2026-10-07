@@ -1,6 +1,6 @@
 # Phase 2 design — the tool-calling agent
 
-*Status: proposal, 2026-09-29. No Phase 2 code has been written. The decisions at the end need the owner's approval before implementation.*
+*Status: approved 2026-10-06 (§9). Step 1 of §8 is implemented (2026-10-07). The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
 
 ## 1. Review of Phase 1 against its acceptance criteria
 
@@ -183,3 +183,91 @@ Key choices:
 1. **Design approved as written:** the agent replaces plan + execute only; writer, validator and renderer are reused; the workflow stays the default until the evals decide.
 2. **Conversation memory: option (a).** Phase 2 does single-turn clarification only. A `fra chat` session with memory comes later, as a separate small step (Phase 2.5).
 3. **Default mode: decided by the evals**, against the active Phase 1 baseline (`docs/baselines/PHASE-1-BASELINE-V2.md`, evaluator 2). The agent becomes the default only if it is at least as accurate as the workflow, adds no unmatched numbers, and costs at most 3× the workflow per run. The comparison reports every dimension, not only the pass rate.
+
+## 10. Amendments (2026-10-07)
+
+Written after reviewing this design against the code and baseline v2, and after step 1. Sections 1–9 are unchanged; where they disagree with this section, this section is right.
+
+### 10.1 Statements above that are out of date
+
+- **§1, "not yet run live".** Q2, Q3 and the advice case have been run live many times: twice in baseline v1 and once in baseline v2 (`docs/baselines/`). The baseline that §1 calls a prerequisite exists: **baseline v2** is the active one.
+- **§7, "all 71 offline tests".** The offline baseline at the start of Phase 2 was **109 passing tests**, including the three golden replays. That is the regression suite Phase 2 must keep green.
+- **§6, cost estimate.** "~$0.007 per run vs ~$0.002" predates baseline v2. The measured workflow cost is $0.00130 per completed run, so that estimate would be about 5.4×, over the limit in 10.2. It is an estimate and decides nothing: the agent is built minimal first, measured, and then compared.
+- **Date grounding and evaluator 2 (ADR-0007)** did not exist when this was written.
+  - The validator now checks dates against the data's period and filing dates, and every eval result records `evaluator_version`.
+  - Agent runs are scored by evaluator 2, the same rules as baseline v2.
+  - The agent must give the validator the same `ResearchData` (values with `period_start` and `period_end`, sources with `filed`), or date grounding would silently weaken.
+
+### 10.2 The decision rule, stated exactly
+
+The rule in §7 and §9 is unchanged. These are the definitions it is measured with.
+
+- **Cost: at most 3×.**
+  - Measure: mean estimated cost per **completed** run, at the list prices in `fra/llm/pricing.py`.
+  - Same eval cases, same model, `--repeat 3`, evaluator 2.
+  - Workflow reference: baseline v2, **$0.00130** per completed run. The limit for the agent is therefore **$0.0039**.
+  - Per-case ratios are reported next to it (one-call cases cost $0.0004, so they are the hardest to stay within), but the suite mean is the gate.
+- **Provider outages are excluded from quality comparisons.**
+  - A run in which the provider failed after all retries (HTTP 503, timeout) is reported separately and is not counted as passed or failed, as in both baselines (v2: 23/24 raw, 23/23 excluding the outage).
+  - The agent makes more calls per run, so it is more exposed to outages; that must not be read as lower accuracy.
+  - Outage counts are still reported, because reliability is a real cost of more calls.
+- **Accuracy and grounding** are compared on completed runs: pass rate at least the workflow's, and no added unmatched numbers, dates or citation problems.
+
+### 10.3 What the planner supplies today, and who supplies it in agent mode
+
+"Writer, validator, renderer unchanged" (§2, §4) holds only if agent mode provides everything those parts read from the plan. Today they read:
+
+| Read from the plan | Used by | Purpose |
+|---|---|---|
+| `is_advice_request` | `workflow.write`, `render.py`, `evaluation.py` | Advice instruction to the writer; the fixed notice in the report; the `advice_notice` eval check |
+| `interpretation` | `render.py` | Report title when no report was written |
+| `metrics` | `render.py`, `_select_years`, `_limitations_for`, `evaluation.py` | Table row order; which metrics define the available years; which gaps are reported; the `plan_metrics` eval check |
+| `formulas` | `execute`, `evaluation.py` | What is computed; the `plan_formulas` eval check |
+| `num_years`, `fiscal_years` | `_select_years` | Which fiscal years are shown |
+| `out_of_scope_parts` | `execute` | "Not covered by this version" limitations |
+
+`RunResult.plan` is also a required field, read by the evals and the golden recorder.
+
+**Direction: one compatibility boundary.**
+- Agent mode builds a `ResearchState` (step 3) that carries all of the above next to the data.
+- Code adapts it into the existing contract, a `ResearchPlan` and a `ResearchData`.
+- Writer, validator, renderer and evaluation keep reading exactly what they read today. No agent-specific branches are spread through them.
+- If a field cannot be adapted cleanly, that is decided then, with the evidence, and recorded in ADR-0008. Nothing downstream is redesigned in advance.
+
+**Ownership of `is_advice_request`.** It remains a judgement made by the model and enforced by code, as today.
+- Expected form: the model states it when it finishes (an argument of `finish_research`, validated by pydantic), and code stores it in `ResearchState`.
+- The renderer's fixed notice and the writer instruction then work as before.
+- The three-layer advice guardrail must not lose a layer. To be confirmed in step 4.
+
+**Year selection** must be one shared function used by both modes, so that "the last 5 years" means the same years in each.
+
+### 10.4 Eval expectations that must change deliberately for agent mode
+
+Workflow-mode expectations stay exactly as they are; otherwise baseline v2 stops being comparable. Agent mode needs its own values for:
+
+- **`live-no-company-followup`:** `max_llm_calls = 1` and `companies = []`. An agent that asks "Which company?" ends with a clarification, which is a new kind of outcome to check.
+- **`q5-unknown-ticker`:** `max_llm_calls = 2`. The agent calls `resolve_company`, sees the result, then finishes.
+- **`max_llm_calls` in every other case:** set for a two-call workflow.
+- **`plan_metrics` / `plan_formulas`:** in agent mode these are checked against what the tools were asked for, taken from the adapted plan or the trace.
+
+Each change is made in step 6, per mode, and noted in PROGRESS.md.
+
+### 10.5 Measured provider behaviour (step 1 probe)
+
+`evals/probe_tool_calling.py`, run on 2026-10-07 against `gemini-3.1-flash-lite` on the OpenAI-compatible endpoint. The exchange is recorded in `tests/fixtures/llm/tool_probe.json`.
+
+| Question | Observed |
+|---|---|
+| Tool-call IDs | Present and distinct (`call_917984`, `call_917985`). The adapter still generates one if a provider omits it |
+| Content next to tool calls | The `content` key is **absent**, not `null`. Replaying the turn with `content: null` was accepted |
+| Arguments | A JSON string, e.g. `"{\"colour\":\"teal\"}"` |
+| Parallel calls | **Yes**: two calls in one response. Results were returned as two `tool` messages, in order |
+| Provider metadata | `extra_content.google.thought_signature` on the **first** call only, and on the final text message |
+| Is it required? | **Yes.** Replaying the same tool calls without it: HTTP 400, "Function call is missing a thought_signature" |
+| `finish_reason` | `tool_calls`, then `stop` |
+| Cost | $0.00018 for the two calls (119 and 230 input tokens) |
+
+Consequences for the design:
+- `ToolCall.provider_extra` is necessary, not a precaution: without it the second request of every tool cycle fails on this provider.
+- §5 "parallel tool execution" is confirmed as a real case. It is also the main lever for staying inside the cost limit: two tools requested in one turn cost one model call, not two.
+- §6 "missing call IDs" did not occur with this model.

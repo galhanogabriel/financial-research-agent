@@ -45,8 +45,8 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | `fra.data.provider` | `FinancialDataProvider` interface + source-neutral types + metric vocabulary | — |
 | `fra.data.edgar.*` | EDGAR implementation: tag mapping, normalisation, ticker resolution | HTTP layer |
 | `fra.data.http` | Allowlist, per-host rate limit, timeouts, retry policy, SQLite cache | httpx |
-| `fra.llm.types` | `Message`, `Usage`, `LLMResponse`, `LLMClient` interface | — |
-| `fra.llm.openai_compat` | The only code that knows the provider's wire format | httpx, retry policy |
+| `fra.llm.types` | `Message`, `Usage`, `LLMResponse`, `LLMClient` interface; tool-calling types `ToolSpec` and `ToolCall` (Phase 2, step 1) | — |
+| `fra.llm.openai_compat` | The only code that knows the provider's wire format, including tool calls. It translates them; it never parses arguments or runs a tool | httpx, retry policy |
 | `fra.llm.structured` | JSON output → pydantic object, one repair attempt | LLM interface |
 | `fra.llm.pricing` | Price table → estimated cost per call | — |
 | `fra.report.*` | Markdown rendering, number formatting, all fixed text in en/pt | schemas |
@@ -64,7 +64,7 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | A provider with a different format (e.g. Anthropic) | new adapter implementing `LLMClient` | workflow, prompts |
 | Brazilian companies (CVM) | `fra.data.cvm` implementing `FinancialDataProvider`; its own concept mapping | workflow, formulas, validator, renderer |
 | IFRS / 20-F filers | `ifrs-full` candidates + non-USD handling in the EDGAR provider | workflow |
-| Tool-calling agent (Phase 2) | `fra.agent.loop` + tool types in `fra.llm.types` | data layer, formulas, validator, renderer |
+| Tool-calling agent (Phase 2) | Tool types in `fra.llm.types` (done); tool registry and `fra.agent.loop` (not built) | data layer, formulas, validator, renderer |
 | RAG over filing text (Phase 4) | new retrieval module + a tool | structured-data path |
 
 ## Operational behaviour
@@ -75,6 +75,9 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 - **Budget:** the run stops before an LLM call once estimated cost reaches `MAX_COST_PER_RUN_USD`.
 - **Graceful degradation (logged in the trace):** if the provider rejects `json_schema`, the adapter switches to `json_object`; if it rejects `reasoning_effort`, the parameter is dropped.
 - **No silent data fallback:** if EDGAR fails, the run fails with a clear error.
+- **Tool calling (not yet used by any run):** `complete(..., tools=[...])` may return `tool_calls`.
+  - Whatever the provider attaches to a call is kept in `ToolCall.provider_extra` and sent back unchanged; Gemini rejects the follow-up request without it.
+  - `evals/probe_tool_calling.py` checks this live; its recording is replayed offline by `tests/unit/test_llm_tool_contract.py`.
 
 ## Known limitations (Phase 1)
 

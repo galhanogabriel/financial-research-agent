@@ -4,6 +4,42 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-07 — Phase 2, step 1: tool-calling types and adapter support
+
+Branch `phase2/step1-tool-calling-adapter` (from `master` at `3d5dc79`). A private GitHub remote (`origin`) now holds `master` and both baseline tags.
+
+### Done
+- **Review before coding.** `docs/design/PHASE-2.md` was compared with the code and baseline v2. The findings are in its new **§10 Amendments**:
+  - stale statements, and the 109-test offline baseline;
+  - the exact definition of the 3× cost rule, and provider outages excluded from quality comparisons;
+  - evaluator 2 and date grounding;
+  - what the planner supplies downstream, and the eval expectations that must change for agent mode.
+- **Types** (`fra/llm/types.py`): `ToolSpec`, `ToolCall`; `Message` gains the `tool` role, `tool_calls` and `tool_call_id`; `LLMResponse` gains `tool_calls`; `LLMClient.complete` gains an optional `tools`.
+- **Adapter** (`fra/llm/openai_compat.py`):
+  - sends `tools`; replays assistant tool calls and `tool` results; reads `tool_calls` from the response;
+  - arguments stay raw text; a missing ID is replaced by a unique one;
+  - anything else on a tool call is kept in `provider_extra` and sent back unchanged;
+  - `tools` together with `json_schema` is rejected before anything is sent.
+- **Existing requests are unchanged.** A test pins the exact body of a request without tools. No workflow path changed, so no live eval run was needed.
+- **Tests:** 109 → **128 passing**. 16 in `test_llm_tools.py` (written first; they failed on the missing `ToolCall` import), 3 in `test_llm_tool_contract.py`.
+- **Live probe** (`evals/probe_tool_calling.py`, `gemini-3.1-flash-lite`, 2 calls, $0.00018): all five checks passed.
+  - Two parallel tool calls in one response, each with a provider ID; arguments as JSON text; no `content` key.
+  - Gemini attaches `extra_content.google.thought_signature` to the first call. A one-off replay **without** it was rejected with HTTP 400, so `provider_extra` is required.
+  - Two provider retries (503) happened during the probe, the same instability the baselines show.
+  - The exchange is recorded in `tests/fixtures/llm/tool_probe.json` and replayed offline by the contract test.
+- **Docs:** PHASE-2 §10, LEARNING_NOTES §13, ARCHITECTURE, CLAUDE.md (status line and the probe command).
+
+### Open issues
+- **Fallback risk, not changed here.** `complete()` drops `reasoning_effort` on any HTTP 400 whose text contains "reasoning". A tool-related 400 with that word would trigger it wrongly. The thought-signature error does not contain it. Revisit when the loop exists.
+- **Message-level signature.** The assistant's final text message also carries a `thought_signature`. We do not keep it: no design step replays a text turn to the model. If Phase 2.5 (`fra chat`) does, this needs another look.
+- **Owner to confirm:** the 3× definition in PHASE-2 §10.2 (suite mean per completed run, limit $0.0039) is Claude's reading of the owner's decision.
+
+### Next
+- **Step 2** (`docs/design/PHASE-2.md` §8): the tool registry and the three data tools over existing code, with unit tests. Explain the registry design and its main alternative before coding.
+- Before step 3, settle the `ResearchState` → `ResearchPlan` / `ResearchData` boundary described in PHASE-2 §10.3.
+
+---
+
 ## 2026-10-06 — Ready to start Phase 2
 
 ### Done

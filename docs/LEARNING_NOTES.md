@@ -246,3 +246,68 @@ The test replays the run offline with a fake model that returns the recorded out
 - Why does the re-score first replay the *old* checker before trusting the new one's results?
 - Why does the corrected checker's 24/24 not replace baseline v1's 22/24?
 
+---
+
+## Phase 2 — The tool-calling agent
+
+### 13. Tool calling: the model asks, the code acts
+
+**Concept.** Tool calling adds one thing to a chat API: the model's reply can be a *request* instead of text.
+- We describe tools in the request: name, purpose, and a JSON Schema of the arguments.
+- The model may answer "call `get_warehouse_code` with `{"colour": "teal"}`". It runs nothing.
+- Our code decides whether to run the tool, runs it, and sends the result back in the next request.
+
+One tool cycle is therefore **two** LLM calls, and the second resends everything from the first.
+
+**The four messages of one cycle.**
+1. `user`: the question (sent with the `tools` list).
+2. `assistant`: no text, a list of `tool_calls`, each with an `id`, a `name` and `arguments`.
+3. `tool`: our result, with `tool_call_id` naming the request it answers.
+4. `assistant`: the answer in text, or more tool calls.
+
+**Three details that matter.**
+- **`arguments` is a string of JSON the model wrote.** It can be cut off, misspelled or outside the allowed values. It is model output and gets the same distrust as any other model output.
+- **The `id` pairs a result with its request.** With two calls in one reply ("parallel tool calls"), it is the only thing saying which result belongs to which.
+- **The model can send several calls in one reply.** We run them one after another and return one `tool` message each.
+
+**In this code.**
+- `fra/llm/types.py`: `ToolSpec` (a tool on offer), `ToolCall` (one request), and the fields added to `Message` and `LLMResponse`. `complete()` gained one optional parameter, `tools`.
+- `fra/llm/openai_compat.py`: `_wire_message` and `_parse_tool_call` translate to and from the provider's format. The docstring at the top shows a cycle.
+- Tests: `tests/unit/test_llm_tools.py` (the documented format) and `tests/unit/test_llm_tool_contract.py` (a real recorded exchange).
+
+**Where the line is drawn, and why.** The adapter *translates*; it does not parse arguments and does not run tools.
+- A malformed argument is not an adapter failure. The useful reaction is to tell the model "invalid arguments, try again", and that is a decision for the agent loop.
+- Validation needs the tool's own rules (the 13 metric names, the 10 formulas), which the LLM layer must not know.
+- The same types then work for a provider with a different format: an Anthropic adapter would fill the same `ToolCall`.
+
+**Existing calls did not change.**
+- Before this step, a message was sent as `model_dump()`.
+- With the new optional fields, that would have added `tool_calls: []` and `tool_call_id: null` to every plan and write request: a silent change to the requests baseline v2 was measured with.
+- Messages are now serialised field by field, and `test_request_without_tools_is_unchanged` pins the exact request body.
+
+**The alternative we did not take.** Ask for a JSON object such as `{"action": "get_financials", ...}` through the structured output we already have, and loop on that. It needs no adapter change. We did not take it because:
+- one schema would have to describe every tool's arguments, which needs `oneOf` or a pile of optional fields, against our flat-schema rule;
+- it cannot express two actions in one reply, so it costs more model calls;
+- models are trained on the native format.
+
+It stays the fallback if a provider's tool calling proves unreliable.
+
+**A lesson from the live probe: test the provider, not only the specification.** `evals/probe_tool_calling.py` ran one real cycle with a toy tool. Three things came back that the OpenAI documentation would not have told us:
+- **A required opaque field.** Gemini attaches a `thought_signature` to the first tool call. Sending the calls back **without** it fails with HTTP 400. So `ToolCall.provider_extra`, a bag the application never looks inside and the adapter returns unchanged, is required. The neutral type stays neutral: it says "provider data", not "Gemini signature".
+- **No `content` key at all,** where OpenAI sends `null`. Reading it with `.get("content") or ""` covers both.
+- **Both tool calls in one reply.** Parallel calls are the normal case here, not a corner case.
+
+The recorded exchange is now a fixture. If a refactor changes how tool calls are read or replayed, a test fails offline, without an API call.
+
+**Limitations you should be able to state.**
+- Nothing uses this yet: there is no registry, no real tool and no loop. Runs behave exactly as in Phase 1.
+- The contract test proves we still build the request Gemini accepted on the day of the recording. It cannot notice Gemini changing its behaviour; re-running the probe does.
+- The probe covers one model. Changing model or provider means running it again.
+- `tools` and `json_schema` cannot be combined in one call. The design does not need it.
+
+**Explain it yourself**
+- Why is one tool cycle two LLM calls, and why does the second cost more input tokens than the first?
+- The model returns `arguments: "{\"colour\": \"te"`. Which part of the system notices, and what should happen next?
+- What is `provider_extra` for, and why is it not called `thought_signature`?
+- Why did adding two optional fields to `Message` threaten baseline v2, and which test protects against it?
+- What does the recorded-exchange test prove, and what can only the live probe tell you?
