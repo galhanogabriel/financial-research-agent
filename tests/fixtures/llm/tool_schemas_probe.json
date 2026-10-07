@@ -1,0 +1,229 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "host": "generativelanguage.googleapis.com",
+ "recorded": "2026-10-07T15:55:31",
+ "reasoning_effort": null,
+ "checks": {
+  "the provider accepted the three schemas": true,
+  "the model asked for a tool": true,
+  "every requested call passes the registry's validation": true
+ },
+ "error": null,
+ "events": [],
+ "request": {
+  "model": "gemini-3.1-flash-lite",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You research public companies using the tools provided. Never answer from memory: request the tools you need."
+   },
+   {
+    "role": "user",
+    "content": "How did Apple's revenue and net margin evolve over the last 3 fiscal years?"
+   }
+  ],
+  "temperature": 0.0,
+  "tools": [
+   {
+    "type": "function",
+    "function": {
+     "name": "resolve_company",
+     "description": "Identify a company from its name or ticker. Returns the company with its company_id, or a list of candidates if the name is ambiguous, or not_found. Other tools need the company_id it returns.",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "query": {
+        "description": "Company name or ticker as the user wrote it.",
+        "maxLength": 100,
+        "minLength": 1,
+        "title": "Query",
+        "type": "string"
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "title": "ResolveCompanyArgs",
+      "type": "object"
+     }
+    }
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "get_financials",
+     "description": "Annual reported figures for one company from its official filings, as display strings per fiscal year. Reports which metrics the company does not report and which years are missing.",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "company_id": {
+        "description": "The company_id returned by resolve_company.",
+        "title": "Company Id",
+        "type": "string"
+       },
+       "metrics": {
+        "description": "Reported figures to retrieve.",
+        "items": {
+         "enum": [
+          "revenue",
+          "gross_profit",
+          "operating_income",
+          "net_income",
+          "operating_cash_flow",
+          "capex",
+          "total_assets",
+          "total_liabilities",
+          "stockholders_equity",
+          "current_assets",
+          "current_liabilities",
+          "long_term_debt",
+          "cash"
+         ],
+         "type": "string"
+        },
+        "maxItems": 13,
+        "minItems": 1,
+        "title": "Metrics",
+        "type": "array"
+       },
+       "num_years": {
+        "default": 5,
+        "description": "How many of the most recent fiscal years.",
+        "maximum": 10,
+        "minimum": 1,
+        "title": "Num Years",
+        "type": "integer"
+       },
+       "fiscal_years": {
+        "description": "Specific fiscal years. If given, num_years is ignored.",
+        "items": {
+         "type": "integer"
+        },
+        "maxItems": 10,
+        "title": "Fiscal Years",
+        "type": "array"
+       }
+      },
+      "required": [
+       "company_id",
+       "metrics"
+      ],
+      "title": "GetFinancialsArgs",
+      "type": "object"
+     }
+    }
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "calculate_indicators",
+     "description": "Calculate indicators (margins, growth, ratios) for one company with fixed formulas. It fetches the figures it needs itself, so get_financials does not have to be called first.",
+     "parameters": {
+      "additionalProperties": false,
+      "properties": {
+       "company_id": {
+        "description": "The company_id returned by resolve_company.",
+        "title": "Company Id",
+        "type": "string"
+       },
+       "formulas": {
+        "description": "Indicators to calculate.",
+        "items": {
+         "enum": [
+          "gross_margin",
+          "operating_margin",
+          "net_margin",
+          "revenue_growth_yoy",
+          "net_income_growth_yoy",
+          "current_ratio",
+          "debt_to_equity",
+          "roe",
+          "roa",
+          "free_cash_flow"
+         ],
+         "type": "string"
+        },
+        "maxItems": 10,
+        "minItems": 1,
+        "title": "Formulas",
+        "type": "array"
+       },
+       "num_years": {
+        "default": 5,
+        "description": "How many of the most recent fiscal years.",
+        "maximum": 10,
+        "minimum": 1,
+        "title": "Num Years",
+        "type": "integer"
+       },
+       "fiscal_years": {
+        "description": "Specific fiscal years. If given, num_years is ignored.",
+        "items": {
+         "type": "integer"
+        },
+        "maxItems": 10,
+        "title": "Fiscal Years",
+        "type": "array"
+       }
+      },
+      "required": [
+       "company_id",
+       "formulas"
+      ],
+      "title": "CalculateIndicatorsArgs",
+      "type": "object"
+     }
+    }
+   }
+  ]
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "extra_content": {
+        "google": {
+         "thought_signature": "EnMKcQFpFH0TsZKkKqZC6fi0elMJJBbd+3UKPjDrUI7mniTv0jcZVO21ctFA5ACj80ijAXgWX6w5N2T794wk5ht9iG/CsxKXeyrJzD4b/9lwoAulX4kpoAS8iYij9kOc0rVDWow0HLPLyZyxsGFm1b/T3rr+"
+        }
+       },
+       "function": {
+        "arguments": "{\"query\":\"Apple\"}",
+        "name": "resolve_company"
+       },
+       "id": "call_185433",
+       "type": "function"
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1791399357,
+  "id": "uJXGatLfI_mIqtsPoLGjqAw",
+  "model": "gemini-3.1-flash-lite",
+  "object": "chat.completion",
+  "usage": {
+   "completion_tokens": 16,
+   "prompt_tokens": 818,
+   "total_tokens": 834
+  }
+ },
+ "calls": [
+  {
+   "name": "resolve_company",
+   "arguments": "{\"query\":\"Apple\"}",
+   "problem": null
+  }
+ ],
+ "usage": {
+  "input_tokens": 818,
+  "output_tokens": 16,
+  "reasoning_tokens": 0,
+  "cached_input_tokens": 0
+ },
+ "cost_usd": 0.00022850000000000002
+}
