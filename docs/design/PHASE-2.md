@@ -1,6 +1,6 @@
 # Phase 2 design — the tool-calling agent
 
-*Status: approved 2026-10-06 (§9). Step 1 of §8 is implemented (2026-10-07). The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
+*Status: approved 2026-10-06 (§9). Steps 1 and 2 of §8 are implemented (2026-10-07). The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
 
 ## 1. Review of Phase 1 against its acceptance criteria
 
@@ -271,3 +271,35 @@ Consequences for the design:
 - `ToolCall.provider_extra` is necessary, not a precaution: without it the second request of every tool cycle fails on this provider.
 - §5 "parallel tool execution" is confirmed as a real case. It is also the main lever for staying inside the cost limit: two tools requested in one turn cost one model call, not two.
 - §6 "missing call IDs" did not occur with this model.
+
+### 10.6 Step 2 as built: the registry and the three data tools
+
+Approved by the owner on 2026-10-07. Where the §4 tool table differs, this section is right.
+
+| Tool | Arguments | Wraps |
+|---|---|---|
+| `resolve_company` | `query` | `provider.resolve_company` |
+| `get_financials` | `company_id`, `metrics`, `num_years` (1–10, default 5), `fiscal_years` | `provider.get_annual_metrics`, `select_years`, `format_currency` |
+| `calculate_indicators` | `company_id`, `formulas`, `num_years` (1–10, default 5), `fiscal_years` | `fx.required_metrics`, `provider.get_annual_metrics`, `select_years`, `fx.compute`, `format_formula_value` |
+
+Differences from §4, each decided deliberately:
+
+- **`company_id`, not `cik`.** The provider interface is source-neutral, and a CVM provider is planned.
+- **`calculate_indicators` takes `num_years` / `fiscal_years` like `get_financials`.** Both can then be requested in one parallel turn, which costs one model call.
+- **Tool results carry no source IDs. Intentional and reversible.**
+  - The loop model never writes prose, so it has nothing to cite.
+  - Provenance is not discarded: every value keeps its `SourceRecord` in `ToolSession.series`. Citations are numbered once, at the end, by the existing `_assign_sources`, so numbering, citation validation and the sources list are the same in both modes.
+  - To reverse it: add the IDs to the result rows. Nothing else depends on their absence.
+- **`finish_research` and `ask_clarification` are not in the registry yet.** They end the loop, so they are designed with it in step 4.
+
+**Year selection.** `fra.analysis.years.select_years` is the Phase 1 rule, moved without change, and used by the workflow and both tools.
+
+**Decision owed by step 3: one company, several year sets.**
+- Each tool call selects years from the series it asked for. Two calls for the same company can therefore return different years (in the test fixture, revenue covers six years and operating income three).
+- `CompanyData` has a single `fiscal_years` list per company, and the tables are drawn across it.
+- `ResearchState` must define how the calls combine (for example the union, with gaps shown as missing) before the writer payload is built from it. Step 2 only reports the years of each call honestly.
+
+**Measured (live schema check, `evals/probe_tool_schemas.py`, 2026-10-07).**
+- `gemini-3.1-flash-lite` accepted the three pydantic-generated schemas unchanged, including `additionalProperties: false`, `enum` lists, `default`, `minItems` / `maxItems` and `minimum` / `maximum`.
+- It answered with `resolve_company({"query":"Apple"})`, which passes the registry's validation.
+- **The request was 818 input tokens** for a two-sentence prompt, a one-line question and the three schemas. Most of that is schema text, and it is paid again on every model call of the loop: about $0.0002 per call at list price, before any tool result is added. Against a limit of $0.0039 per run that is a fixed cost worth watching when the loop is measured.

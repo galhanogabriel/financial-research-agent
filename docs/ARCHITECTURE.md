@@ -39,6 +39,8 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | `fra.errors` | Typed errors (retryable vs. not, missing vs. broken) | — |
 | `fra.agent.workflow` | The 3-step orchestration, budget checks, the correction loop | interfaces only |
 | `fra.agent.schemas` | `ResearchPlan`, `ResearchData`, `WrittenReport` | — |
+| `fra.agent.tools` | Phase 2 tool registry and the three data tools (`resolve_company`, `get_financials`, `calculate_indicators`): argument validation, recoverable errors, duplicate detection. Handlers only call the provider, the formula registry and the formatters. Not used by any run yet | provider interface, formulas, formatters, `fra.llm` types |
+| `fra.analysis.years` | `select_years`: which fiscal years a request covers; one rule for the workflow and the tools | provider types |
 | `fra.agent.validate` | Numeric grounding, date grounding (ADR-0007) and citation checks; en/pt number and date parsing | schemas |
 | `fra.agent.prompts/*.md` | Planner and writer prompts (versioned text) | — |
 | `fra.analysis.formulas` | Formula registry and computation | provider types |
@@ -64,7 +66,7 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | A provider with a different format (e.g. Anthropic) | new adapter implementing `LLMClient` | workflow, prompts |
 | Brazilian companies (CVM) | `fra.data.cvm` implementing `FinancialDataProvider`; its own concept mapping | workflow, formulas, validator, renderer |
 | IFRS / 20-F filers | `ifrs-full` candidates + non-USD handling in the EDGAR provider | workflow |
-| Tool-calling agent (Phase 2) | Tool types in `fra.llm.types` (done); tool registry and `fra.agent.loop` (not built) | data layer, formulas, validator, renderer |
+| Tool-calling agent (Phase 2) | Tool types in `fra.llm.types` and the registry in `fra.agent.tools` (done); `ResearchState` and `fra.agent.loop` (not built) | data layer, formulas, validator, renderer |
 | RAG over filing text (Phase 4) | new retrieval module + a tool | structured-data path |
 
 ## Operational behaviour

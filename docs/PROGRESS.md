@@ -4,6 +4,37 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-07 — Phase 2, step 2: tool registry and the three data tools
+
+Branch `phase2/step2-tool-registry`, on top of `phase2/step1-tool-calling-adapter` (pushed, not merged). `master` and both baseline tags are untouched.
+
+### Done
+- **Owner decisions recorded** (PHASE-2 §10.6): three tools with `company_id`; year arguments on `calculate_indicators`; no source IDs in tool results, with provenance kept in the session; the year-selection extraction; a live schema check.
+- **`fra/agent/tools.py`** (new):
+  - `ToolRegistry.execute`: tool lookup, JSON parsing, pydantic validation, duplicate detection, error results the model can recover from.
+  - Three thin handlers over existing code: `resolve_company`, `get_financials`, `calculate_indicators`.
+  - `ToolSession`: resolved companies, every resolution attempt, fetched series with their sources, calls already made. Nothing more.
+- **`fra/analysis/years.py`** (new): `select_years`, the Phase 1 rule moved without change. `ResearchWorkflow._select_years` now calls it; that is the only change to `workflow.py`.
+- **Failure behaviour:** request mistakes come back as `{"status":"error","kind":...}`; SEC and network failures are raised and end the run.
+- **Tests:** 128 → **182 passing**. 52 in `test_tools.py` (written first; they failed on the missing module), 2 in `test_tool_schema_contract.py`.
+- **Live schema check** (`evals/probe_tool_schemas.py`, `gemini-3.1-flash-lite`, 1 call, 818 in / 16 out tokens, $0.00023): the provider accepted the three production schemas unchanged and asked for `resolve_company({"query":"Apple"})`. No tool was executed and no SEC request was made. Recorded in `tests/fixtures/llm/tool_schemas_probe.json`.
+- **Docs:** PHASE-2 §10.6, LEARNING_NOTES §14, ARCHITECTURE, CLAUDE.md.
+
+### Open issues
+- **Fixed schema cost.** The three schemas make every loop call about 800 input tokens before any result (about $0.0002). To watch when the loop is measured; not acted on now.
+- **`reasoning_effort` fallback** (from step 1): must be fixed in its own small commit before the step 4 loop. Owner-approved classification.
+- **Final text message's signature** (from step 1): deferred beyond Phase 2, on the condition that the step 4 loop ends when the model returns plain text and never replays that message. Revisit if that changes.
+
+### Decisions owed by step 3 (`ResearchState`)
+- How several calls for one company, each with its own selected years, combine into the single `fiscal_years` of `CompanyData`.
+- What the session must record about *what was asked for* (metrics, formulas, years) so that a `ResearchPlan` and a `ResearchData` can be built from it (PHASE-2 §10.3).
+- Whether formula results are stored or recomputed at the end, and how the prior year of a growth formula keeps its source, as `execute` does today.
+
+### Next
+- **Step 3:** design `ResearchState` and its adapter to the existing `ResearchPlan` / `ResearchData` contract. Design first; the golden replays are the safety net.
+
+---
+
 ## 2026-10-07 — Phase 2, step 1: tool-calling types and adapter support
 
 Branch `phase2/step1-tool-calling-adapter` (from `master` at `3d5dc79`). A private GitHub remote (`origin`) now holds `master` and both baseline tags.
@@ -32,7 +63,7 @@ Branch `phase2/step1-tool-calling-adapter` (from `master` at `3d5dc79`). A priva
 ### Open issues
 - **Fallback risk, not changed here.** `complete()` drops `reasoning_effort` on any HTTP 400 whose text contains "reasoning". A tool-related 400 with that word would trigger it wrongly. The thought-signature error does not contain it. Revisit when the loop exists.
 - **Message-level signature.** The assistant's final text message also carries a `thought_signature`. We do not keep it: no design step replays a text turn to the model. If Phase 2.5 (`fra chat`) does, this needs another look.
-- **Owner to confirm:** the 3× definition in PHASE-2 §10.2 (suite mean per completed run, limit $0.0039) is Claude's reading of the owner's decision.
+- **3× definition:** confirmed by the owner on 2026-10-07 as written in PHASE-2 §10.2. The toy probe's cost is not evidence about it.
 
 ### Next
 - **Step 2** (`docs/design/PHASE-2.md` §8): the tool registry and the three data tools over existing code, with unit tests. Explain the registry design and its main alternative before coding.

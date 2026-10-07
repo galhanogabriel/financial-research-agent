@@ -6,7 +6,7 @@ Read this file, `docs/ARCHITECTURE.md` and `docs/PROGRESS.md` at the start of ev
 
 An AI Financial Research Agent: it answers research questions about public companies with numbers that trace to official filings. It is a portfolio project **and a learning project**.
 
-- Current phase: **Phase 1 complete. Active baseline: `docs/baselines/PHASE-1-BASELINE-V2.md` (evaluator 2, 23/24, the one failure a provider outage); Phase 2 is compared against it. `docs/baselines/PHASE-1-BASELINE.md` (v1) is the historical pre-fix baseline, kept unchanged. Phase 2 (tool-calling agent) approved per `docs/design/PHASE-2.md` (its §10 Amendments takes precedence over older sections); step 1 of 7 done (tool-calling types and adapter), no agent yet.** See `docs/PROGRESS.md`.
+- Current phase: **Phase 1 complete. Active baseline: `docs/baselines/PHASE-1-BASELINE-V2.md` (evaluator 2, 23/24, the one failure a provider outage); Phase 2 is compared against it. `docs/baselines/PHASE-1-BASELINE.md` (v1) is the historical pre-fix baseline, kept unchanged. Phase 2 (tool-calling agent) approved per `docs/design/PHASE-2.md` (its §10 Amendments takes precedence over older sections); steps 1–2 of 7 done (tool-calling types and adapter; tool registry and three data tools), no agent loop yet.** See `docs/PROGRESS.md`.
 - Golden runs in `tests/fixtures/golden/` are hand-checked real runs: never re-record one to make a failing test pass without the owner's approval.
 - Roadmap: Phase 2 tool-calling agent · Phase 3 more data sources (FRED, IFRS/20-F, CVM path) · Phase 4 RAG for filing text · Phase 5 evals and reliability · Phase 6 UI · Phase 7 portfolio polish.
 
@@ -47,6 +47,7 @@ uv run fra cache clear                   # delete the HTTP cache
 uv run python evals/run_evals.py         # live eval suite (uses the LLM API)
 uv run python evals/report.py evals/results/<file>.json   # per-case breakdown of eval results
 uv run python evals/probe_tool_calling.py   # live check of the provider's tool calling (2 LLM calls, toy tool)
+uv run python evals/probe_tool_schemas.py   # live check that the provider accepts the real tool schemas (1 LLM call)
 uv run fra golden record runs/<run> --name <id>   # freeze a hand-checked run as an offline regression test
 ```
 

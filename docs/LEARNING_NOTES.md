@@ -311,3 +311,58 @@ The recorded exchange is now a fixture. If a refactor changes how tool calls are
 - What is `provider_extra` for, and why is it not called `thought_signature`?
 - Why did adding two optional fields to `Message` threaten baseline v2, and which test protects against it?
 - What does the recorded-exchange test prove, and what can only the live probe tell you?
+
+### 14. The tool registry: where a model's request becomes a Python call
+
+**Concept.** Step 1 gave us `ToolCall`: a name and a string of JSON the model wrote. A *registry* is the one place that turns that into a function call, or into a refusal. Every request passes the same four gates, in order:
+
+1. **Is there a tool with this name?**
+2. **Is the argument text valid JSON, and an object?**
+3. **Do the arguments satisfy the tool's pydantic model?** Closed vocabularies, ranges, no unknown fields.
+4. **Was this exact call already made in this run?**
+
+Only then does a handler run. A handler is a thin wrapper: it calls the same provider, formula registry and formatters as Phase 1 and shapes the answer.
+
+**The schema and the validation are one definition.** Each tool has a pydantic class for its arguments. The JSON Schema shown to the model is generated from that class (`tool_specs`), and the same class validates what comes back. They cannot drift apart, and a test compares them.
+
+**"The LLM never supplies figures", made structural.** In Phase 1 this was a prompt rule plus a validator. For tools it is also a property of the schemas:
+- the only numbers a tool accepts are a count of years and fiscal years;
+- `extra="forbid"` rejects any field we did not define, so `{"revenue": 1.8e9}` is an error, not something silently ignored;
+- a `company_id` is accepted only if `resolve_company` returned it as *found* in this run, so the model cannot use an identifier it remembers.
+
+`test_no_argument_can_carry_a_financial_figure` checks the schemas themselves, so a tool added later cannot quietly break the rule.
+
+**Two kinds of failure, deliberately kept apart.**
+
+| The model got the request wrong | The outside world failed |
+|---|---|
+| Unknown tool, bad JSON, unknown metric, unresolved company, repeated call | SEC unreachable, timeout, authentication error |
+| Returned to the model as `{"status": "error", "kind": ..., "detail": ...}` | Raised as a typed error; the run fails |
+| The model can correct itself on the next turn | Nothing the model says can fix it |
+
+If an outage were returned as a tool result, the model could carry on and write around the gap, and an error message would have become a substitute for data. "Not reported", "missing for these years" and "not meaningful" are different again: they are true facts about the data, so they are normal results.
+
+**Compact results, and no source IDs.** A result row is `{"fy": 2024, "period_end": "2024-06-30", "display": "$1.80 billion"}`, about 20 tokens. Every result is resent on every later model call, so size is cost.
+- The rows are the same display strings the writer will get; a test compares the two.
+- Source IDs are left out on purpose: the loop model writes no prose, so it cites nothing.
+- The provenance is not lost. `ToolSession.series` keeps every value with its `SourceRecord`, and citations are numbered at the end by the same Phase 1 code.
+
+**A behaviour-preserving refactor, and how it was shown to be one.** Year selection moved from `ResearchWorkflow._select_years` to `fra.analysis.years.select_years` so that the workflow and the tools share one rule. Three things show nothing changed: a test holds a frozen copy of the old function and compares both on seven plans; the golden replays still pass; the diff of `workflow.py` is one call.
+
+**The alternative we did not take.** One coarse tool, `research(companies, metrics, formulas, years)`: the Phase 1 plan as a single tool call. It needs the fewest model calls and maps straight onto `ResearchPlan`. But it is the planner under another name: the model could not react to an ambiguous company or a missing metric except by repeating the whole request. Handlers are kept thin so that this remains a cheap fallback if the measured cost of three tools exceeds the 3× limit.
+
+**From the live check.** Gemini accepted the pydantic-generated schemas unchanged. The request was 818 input tokens, mostly schema text. Tool descriptions are not free: they are resent on every call of the loop.
+
+**Limitations you should be able to state.**
+- Nothing calls the registry yet; there is no loop.
+- Two calls for one company can select different years. Combining them is a step 3 decision.
+- Duplicate detection compares validated arguments exactly: the same metrics in another order count as a new call.
+- The model can still *guess* between ambiguous candidates by resolving again with one candidate's ticker. Code cannot tell that from a legitimate retry; it is a matter for the loop's prompt and the evals.
+- Display strings in tool results are always English. The report language applies to the writer and the renderer.
+
+**Explain it yourself**
+- The model sends `{"company_id": "0000320193", "metrics": ["revenue"]}` as its first call, with the correct CIK for Apple. What happens, and why is refusing a correct identifier the right behaviour?
+- Why is "gross profit is not reported" a normal result, while "the SEC returned HTTP 503" ends the run?
+- Where is the source of FY2023 revenue kept if the tool result does not contain it, and when does it get its "S2"?
+- What would have to change to give the loop model source IDs after all?
+- How do you know the year-selection refactor did not change Phase 1?
