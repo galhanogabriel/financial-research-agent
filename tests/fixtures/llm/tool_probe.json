@@ -1,0 +1,291 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "host": "generativelanguage.googleapis.com",
+ "recorded": "2026-10-07T11:06:28",
+ "reasoning_effort": null,
+ "checks": {
+  "the model asked for the tool": true,
+  "every tool call had an id from the provider": true,
+  "arguments arrived as JSON text": true,
+  "the replayed tool calls and results were accepted": true,
+  "the final answer states both codes": true
+ },
+ "notes": {
+  "parallel tool calls in one response": true,
+  "provider attached extra data to tool calls": true,
+  "requests made": 2,
+  "fallbacks and retries": [
+   {
+    "event": "retry",
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "attempt": 1,
+    "reason": "SourceUnavailable",
+    "delay_s": 2.99
+   },
+   {
+    "event": "retry",
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "attempt": 2,
+    "reason": "SourceUnavailable",
+    "delay_s": 4.89
+   }
+  ]
+ },
+ "error": null,
+ "exchanges": [
+  {
+   "request": {
+    "model": "gemini-3.1-flash-lite",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You answer questions about warehouse codes. You do not know any code: get every code from the get_warehouse_code tool, then answer in one sentence that states each code exactly."
+     },
+     {
+      "role": "user",
+      "content": "What are the warehouse codes for teal and amber?"
+     }
+    ],
+    "temperature": 0.0,
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_warehouse_code",
+       "description": "Return the warehouse code for one paint colour. Call it once per colour.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "colour": {
+          "type": "string",
+          "description": "Colour name in lowercase, e.g. teal."
+         }
+        },
+        "required": [
+         "colour"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "response": {
+    "choices": [
+     {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "extra_content": {
+          "google": {
+           "thought_signature": "EnMKcQFpFH0T2cmcXHNu5kpExK8hfCwGxSvTQ6ZIXmoPrYGjvvjHkZ4nU5KlssQN7CSFeOHCZ35J8J3LWn2ejapKQXfbuSS8rbC64J3j+rMvQ+ynvQ8Bvw22Bz9YRWgjHV3pQXCp3DT6sFL9um6m2ZsF7+j9"
+          }
+         },
+         "function": {
+          "arguments": "{\"colour\":\"teal\"}",
+          "name": "get_warehouse_code"
+         },
+         "id": "call_917984",
+         "type": "function"
+        },
+        {
+         "function": {
+          "arguments": "{\"colour\":\"amber\"}",
+          "name": "get_warehouse_code"
+         },
+         "id": "call_917985",
+         "type": "function"
+        }
+       ]
+      }
+     }
+    ],
+    "created": 1791381972,
+    "id": "y1HGauzoBc7ZqtsP57Lc4As",
+    "model": "gemini-3.1-flash-lite",
+    "object": "chat.completion",
+    "usage": {
+     "completion_tokens": 36,
+     "prompt_tokens": 119,
+     "total_tokens": 155
+    }
+   },
+   "observed": {
+    "finish_reason": "tool_calls",
+    "content": "absent",
+    "message_keys": [
+     "role",
+     "tool_calls"
+    ],
+    "tool_calls": 2,
+    "ids_from_provider": [
+     "call_917984",
+     "call_917985"
+    ],
+    "ids_used": [
+     "call_917984",
+     "call_917985"
+    ],
+    "arguments_types": [
+     "str",
+     "str"
+    ],
+    "arguments": [
+     "{\"colour\":\"teal\"}",
+     "{\"colour\":\"amber\"}"
+    ],
+    "tool_call_keys": [
+     [
+      "extra_content",
+      "function",
+      "id",
+      "type"
+     ],
+     [
+      "function",
+      "id",
+      "type"
+     ]
+    ],
+    "provider_extra_keys": [
+     [
+      "extra_content"
+     ],
+     []
+    ],
+    "usage": {
+     "input_tokens": 119,
+     "output_tokens": 36,
+     "reasoning_tokens": 0,
+     "cached_input_tokens": 0
+    },
+    "cost_usd": 8.375e-05
+   }
+  },
+  {
+   "request": {
+    "model": "gemini-3.1-flash-lite",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You answer questions about warehouse codes. You do not know any code: get every code from the get_warehouse_code tool, then answer in one sentence that states each code exactly."
+     },
+     {
+      "role": "user",
+      "content": "What are the warehouse codes for teal and amber?"
+     },
+     {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+       {
+        "id": "call_917984",
+        "type": "function",
+        "function": {
+         "name": "get_warehouse_code",
+         "arguments": "{\"colour\":\"teal\"}"
+        },
+        "extra_content": {
+         "google": {
+          "thought_signature": "EnMKcQFpFH0T2cmcXHNu5kpExK8hfCwGxSvTQ6ZIXmoPrYGjvvjHkZ4nU5KlssQN7CSFeOHCZ35J8J3LWn2ejapKQXfbuSS8rbC64J3j+rMvQ+ynvQ8Bvw22Bz9YRWgjHV3pQXCp3DT6sFL9um6m2ZsF7+j9"
+         }
+        }
+       },
+       {
+        "id": "call_917985",
+        "type": "function",
+        "function": {
+         "name": "get_warehouse_code",
+         "arguments": "{\"colour\":\"amber\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "content": "{\"status\": \"ok\", \"colour\": \"teal\", \"code\": \"TK-4471\"}",
+      "tool_call_id": "call_917984"
+     },
+     {
+      "role": "tool",
+      "content": "{\"status\": \"ok\", \"colour\": \"amber\", \"code\": \"AM-9082\"}",
+      "tool_call_id": "call_917985"
+     }
+    ],
+    "temperature": 0.0,
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_warehouse_code",
+       "description": "Return the warehouse code for one paint colour. Call it once per colour.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "colour": {
+          "type": "string",
+          "description": "Colour name in lowercase, e.g. teal."
+         }
+        },
+        "required": [
+         "colour"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "response": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "The warehouse code for teal is TK-4471 and the warehouse code for amber is AM-9082.",
+       "extra_content": {
+        "google": {
+         "thought_signature": "EnMKcQFpFH0TAXdchj5dbyGUiPvvCay0CO+BGY8uvVctfsVbF5swTCWCYy/kn9vO82ujQ5QQ+NJb6WNV8mkOHp3vHYQuBpEhaAHv8zF47O9wl+VWmIh39HmdwiRLsUI0IuHfXNDS53pxcRabWpwnJyRmScl7"
+        }
+       },
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1791382013,
+    "id": "1FHGati0K_WfqtsPvNv1oAs",
+    "model": "gemini-3.1-flash-lite",
+    "object": "chat.completion",
+    "usage": {
+     "completion_tokens": 26,
+     "prompt_tokens": 230,
+     "total_tokens": 256
+    }
+   },
+   "observed": {
+    "finish_reason": "stop",
+    "content": "text",
+    "message_keys": [
+     "content",
+     "extra_content",
+     "role"
+    ],
+    "tool_calls": 0,
+    "ids_from_provider": [],
+    "ids_used": [],
+    "arguments_types": [],
+    "arguments": [],
+    "tool_call_keys": [],
+    "provider_extra_keys": [],
+    "usage": {
+     "input_tokens": 230,
+     "output_tokens": 26,
+     "reasoning_tokens": 0,
+     "cached_input_tokens": 0
+    },
+    "cost_usd": 9.65e-05
+   }
+  }
+ ]
+}
