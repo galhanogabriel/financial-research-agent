@@ -212,21 +212,21 @@ def test_resolve_found(h):
     assert result.status == "ok"
     assert payload == {"status": "found",
                        "company": {"company_id": EXMP, "name": "Example Corp", "tickers": ["EXMP"]}}
-    assert h.session.companies[EXMP].name == "Example Corp"
+    assert h.session.state.companies[EXMP].name == "Example Corp"
 
 
 def test_resolve_ambiguous(h):
     result, payload = h.call("resolve_company", {"query": "Acme"})
     assert result.status == "ok" and payload["status"] == "ambiguous"
     assert [c["name"] for c in payload["candidates"]] == ["Acme United Corp", "Acme Widgets Holdings Inc"]
-    assert h.session.companies == {}
+    assert h.session.state.companies == {}
 
 
 def test_resolve_not_found(h):
     result, payload = h.call("resolve_company", {"query": "XYZQ"})
     assert result.status == "ok" and payload == {"status": "not_found", "query": "XYZQ"}
     # Every attempt is kept: the report must be able to say what was looked for and not found.
-    assert [(r.query, r.status) for r in h.session.resolutions] == [("XYZQ", "not_found")]
+    assert [(r.query, r.status) for r in h.session.state.resolutions] == [("XYZQ", "not_found")]
 
 
 # --- get_financials ----------------------------------------------------------------------
@@ -365,7 +365,7 @@ def test_source_outage_propagates_from_data_tools(name, extra):
     with pytest.raises(SourceUnavailable):
         h.call(name, {"company_id": cid, **extra})
     # The failed call left nothing behind that a later call could mistake for data.
-    assert h.session.series.get(cid, {}) == {}
+    assert h.session.state.series.get(cid, {}) == {}
 
 
 # --- session -----------------------------------------------------------------------------
@@ -382,7 +382,7 @@ def test_session_keeps_every_value_with_its_source(h):
     """Tool results omit sources on purpose; the session must not. Citations are assigned from it later."""
     cid = h.resolved()
     h.call("get_financials", {"company_id": cid, "metrics": ["revenue"], "num_years": 1})
-    values = h.session.series[cid]["revenue"].values
+    values = h.session.state.series[cid]["revenue"].values
     assert [v.fiscal_year for v in values] == [2019, 2020, 2021, 2022, 2023, 2024]   # the full series, not the slice
     assert values[-1].value == 1800e6 and values[-1].source.accession == "0001234567-24-000010"
     assert values[-2].source.accession == "0001234567-24-000010"                     # FY2023 as restated

@@ -14,6 +14,14 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from fra.agent.assembly import (
+    ambiguous_limitation,
+    assemble_company,
+    assign_sources,
+    no_data_limitation,
+    not_found_limitation,
+    out_of_scope_limitation,
+)
 from fra.agent.schemas import CompanyData, ResearchData, ResearchPlan, WrittenReport
 from fra.agent.validate import ValidationResult, validate
 from fra.analysis import formulas as fx
@@ -140,7 +148,7 @@ class ResearchWorkflow:
     # ------------------------------------------------------------------------------------
 
     def execute(self, plan: ResearchPlan) -> ResearchData:
-        limitations: list[str] = [f"Not covered by this version: {p}" for p in plan.out_of_scope_parts]
+        limitations: list[str] = [out_of_scope_limitation(p) for p in plan.out_of_scope_parts]
         needed = list(dict.fromkeys([*plan.metrics, *sorted(fx.required_metrics(plan.formulas))]))
         resolutions = []
         companies: list[CompanyData] = []
@@ -152,35 +160,26 @@ class ResearchWorkflow:
                               "company": resolution.company.name if resolution.company else None,
                               "candidates": [c.name for c in resolution.candidates]})
             if resolution.status == "ambiguous":
-                names = "; ".join(f"{c.name} ({', '.join(c.tickers)})" for c in resolution.candidates)
-                limitations.append(f'"{query}" matches several companies ({names}). Ask again using the ticker.')
+                limitations.append(ambiguous_limitation(resolution))
                 continue
             if resolution.status == "not_found" or resolution.company is None:
-                limitations.append(f'"{query}" was not found among SEC-registered companies.')
+                limitations.append(not_found_limitation(query))
                 continue
 
             company = resolution.company
             try:
                 series = self.provider.get_annual_metrics(company, needed) if needed else {}
             except NotFound:
-                limitations.append(f"{company.name}: no XBRL financial data is available from the SEC.")
+                limitations.append(no_data_limitation(company))
                 continue
 
             years = self._select_years(plan, series)
-            computed = {name: fx.compute(name, series, years) for name in plan.formulas}
-            # Keep the previous year too when a growth formula used it, so its source is cited.
-            keep = set(years)
-            if any(fx.FORMULAS[n].uses_prior_year for n in plan.formulas):
-                keep |= {y - 1 for y in years}
-            companies.append(CompanyData(
-                company=company,
-                fiscal_years=years,
-                metrics={name: _only_years(s, keep) for name, s in series.items()},
-                formulas=computed,
-            ))
-            limitations += _limitations_for(company.name, plan, series, computed, years)
+            # From here on the agent mode does the same: see fra.agent.assembly.
+            data, notes = assemble_company(company, series, metrics=plan.metrics, formulas=plan.formulas, years=years)
+            companies.append(data)
+            limitations += notes
 
-        sources, source_facts = _assign_sources(companies)
+        sources, source_facts = assign_sources(companies)
         data = ResearchData(resolutions=resolutions, companies=companies, sources=sources,
                             source_facts=source_facts, limitations=limitations)
         self.trace.event({"event": "execute", "companies": [c.company.name for c in companies],
@@ -240,49 +239,6 @@ class ResearchWorkflow:
 # ----------------------------------------------------------------------------------------
 # Helpers (pure functions)
 # ----------------------------------------------------------------------------------------
-
-def _only_years(series: MetricSeries, years: set[int]) -> MetricSeries:
-    return series.model_copy(update={"values": [v for v in series.values if v.fiscal_year in years]})
-
-
-def _limitations_for(name: str, plan: ResearchPlan, series: dict[str, MetricSeries],
-                     computed: dict[str, fx.FormulaSeries], years: list[int]) -> list[str]:
-    notes = []
-    for metric, s in series.items():
-        if s.status == "not_reported":
-            notes.append(f"{name}: {metric} not found in SEC data (tags tried: {', '.join(s.concepts_tried)}).")
-        else:
-            missing = [y for y in years if y not in {v.fiscal_year for v in s.values}]
-            if missing and metric in plan.metrics:
-                notes.append(f"{name}: {metric} not available for FY{', FY'.join(map(str, missing))}.")
-    for fname, fs in computed.items():
-        for fv in fs.values:
-            if fv.status != "ok":
-                notes.append(f"{name}: {fname} FY{fv.fiscal_year} not calculated ({fv.note}).")
-    return notes
-
-
-def _assign_sources(companies: list[CompanyData]):
-    """Give each filing used a short ID (S1, S2, …): per company, oldest filing first."""
-    from fra.data.provider import SourceRecord
-
-    records: dict[str, SourceRecord] = {}
-    facts: dict[str, list[str]] = {}
-    order: list[str] = []
-    for c in companies:
-        values = [v for s in c.metrics.values() for v in s.values]
-        for v in sorted(values, key=lambda v: (v.source.filed, v.source.accession)):
-            acc = v.source.accession
-            if acc not in records:
-                records[acc] = v.source
-                order.append(acc)
-                facts[acc] = []
-            label = f"{v.concept} FY{v.fiscal_year}"
-            if label not in facts[acc]:
-                facts[acc].append(label)
-    ids = {acc: f"S{i}" for i, acc in enumerate(order, start=1)}
-    return ({ids[a]: records[a] for a in order}, {ids[a]: facts[a] for a in order})
-
 
 def writer_payload(data: ResearchData, lang: str) -> dict:
     """The compact view of the data sent to the writer: display strings and source IDs, no raw dumps.

@@ -366,3 +366,48 @@ If an outage were returned as a tool result, the model could carry on and write 
 - Where is the source of FY2023 revenue kept if the tool result does not contain it, and when does it get its "S2"?
 - What would have to change to give the loop model source IDs after all?
 - How do you know the year-selection refactor did not change Phase 1?
+
+### 15. Research state: remembering the work, not the conversation
+
+**Concept.** A workflow knows what it will do before it starts: the plan says so. An agent finds out as it goes, one tool call at a time. Something has to remember what was done, and there are two candidates:
+- the **message history**, which is text the model wrote and read;
+- a **state object** that code fills in as the tools run.
+
+We use the second. The messages are never the source of truth: the report is built from `ResearchState`, which holds provider data and a list of requests, and nothing the model wrote except names chosen from closed lists.
+
+**Cache and log are different things.**
+- `state.series` is a *cache*: whatever the source returned. It holds every year of a metric, and it can hold series fetched by a call that was then refused.
+- `state.requests` is a *log*: one line per call that succeeded.
+- The report is built by reading the log and looking up only what it names in the cache.
+
+That one rule is what makes a rejected call harmless. If the report were built from "everything in the cache", a refused call could still change it.
+
+**Record last.** Each data handler writes its log line as its final statement. Every earlier step can fail, and then nothing was recorded. This is the cheapest form of atomicity: no undo is needed because nothing was done.
+
+**Store requests, recompute results.** The tools show the loop model computed indicators. Those values are not kept. At the end `adapt` computes them again with `fx.compute` from the same series. There is then one calculation path, and the tool-time values cannot disagree with the report: a test compares them row by row.
+
+**An adapter instead of a redesign.** The writer, validator, renderer and evals read a `ResearchPlan` and a `ResearchData`. Rather than teach each of them about agent mode, one function (`adapt`) converts the state into that pair. The cost is honest to state: a plan is one rectangle (metrics × formulas × years for all companies), and an agent's work need not be. So in agent mode the plan's `num_years` and `fiscal_years` are a summary, and the exact years live per company in the data.
+
+**Requested vs assembled.** The report contains more than the agent asked for: the rectangle, formula inputs, and the prior year of growth formulas. This is Phase 1 behaviour, kept on purpose. What matters is that every extra value comes from the same deterministic pipeline with its own source, and that the difference can be computed (`requested_cells`).
+
+**How the refactor was shown to be safe.** A test that compares new code with new code proves little. So the old `execute` was copied, frozen, into the test file, and the new one is compared against it on 19 plans. The golden fixtures are a second check that shares no code with either, and they are also replayed through the tools and the adapter.
+
+**A lesson from writing the tests.** The expected source IDs for the two-company case were first written by hand, and were wrong: FY2021 net income is cited to the FY2022 filing, which was overlooked. The frozen Phase 1 copy was right. A hand-written expectation is also code, and can be the part that is wrong; check it against the fixture before changing the implementation.
+
+**When code refuses to guess.** After an ambiguous "Acme", a successful "ACU" settles it, because the provider itself listed that company as a candidate. After a not-found "XYZQ", a successful "EXMP" settles nothing: no data links the two. The report keeps the "not found" line. A rule that is sometimes unhelpful but never wrong was preferred to one that reads better and sometimes hides a real failure.
+
+**The alternative we did not take.** Build a `ResearchPlan` from the tool calls and simply run Phase 1 `execute` on it. No new assembly code, and parity for free. But it would resolve companies again from the query text (losing which company the agent actually used), ask the source again, and could not give two companies different years.
+
+**Limitations you should be able to state.**
+- Nothing runs this yet: there is no loop.
+- The synthesised plan is exact for one company and a summary for several.
+- The retained prior year is not a table column, but the writer does see it, as in Phase 1.
+- Three judgements about the question are passed in, not derived. Where they come from is a step 4 decision.
+
+**Explain it yourself**
+- A `get_financials` call is refused with `year_limit` after it fetched net income. Where is that net income now, and why is it not in the report?
+- Why are indicator values computed twice, and what would be lost by storing the first result?
+- The agent asked for net margin for FY2024 only, and the report shows it for FY2022 too. Where did the FY2022 value come from, and how could you list every such value?
+- Two companies show different fiscal years. What do `num_years` and `fiscal_years` in the plan mean then, and what reads them?
+- Why does "Acme → ACU" remove a limitation while "XYZQ → EXMP" does not?
+- What does the frozen copy of `execute` prove that a test using `assemble_company` on both sides could not?

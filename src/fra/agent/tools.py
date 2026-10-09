@@ -26,7 +26,9 @@ SEC is down, a timeout) is raised as a typed error and ends the run: an error me
 must never be mistaken for data.
 
 Results carry no source IDs on purpose. Every value keeps its `SourceRecord` in the
-`ToolSession`; citations are numbered once, at the end, by the same code as in Phase 1.
+session's `ResearchState`; citations are numbered once, at the end, by the same code as in
+Phase 1. A data call that succeeds is recorded there as a `DataRequest`; one that fails or is
+refused leaves no record, so it cannot reach the report (`fra.agent.state`).
 """
 
 from __future__ import annotations
@@ -40,8 +42,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from fra.agent.schemas import MAX_YEARS, FormulaName, MetricName
 from fra.analysis import formulas as fx
+from fra.agent.state import DataRequest, ResearchLimitError, ResearchState
 from fra.analysis.years import select_years
-from fra.data.provider import METRICS, Company, CompanyResolution, FinancialDataProvider, MetricSeries
+from fra.data.provider import METRICS, Company, FinancialDataProvider, MetricSeries
 from fra.errors import NotFound
 from fra.llm.types import Message, ToolCall, ToolSpec
 from fra.report.format import format_currency, format_formula_value
@@ -60,21 +63,23 @@ class ToolRequestError(Exception):
 
 
 # ----------------------------------------------------------------------------------------
-# Session: what the tools must remember within one run
+# Session: what the tools work with during one run
 # ----------------------------------------------------------------------------------------
 
 @dataclass
 class ToolSession:
-    """State the tools need, and no more. Step 3 decides how it becomes the agent's research state."""
+    """What the tools work with during one run.
+
+    `state` is the research itself (`fra.agent.state`): what was resolved, fetched and asked
+    for. `provider` and `seen_calls` are only needed while the tools are running.
+    """
 
     provider: FinancialDataProvider
-    companies: dict[str, Company] = field(default_factory=dict)                 # found in this run, by id
-    resolutions: list[CompanyResolution] = field(default_factory=list)          # every attempt, in order
-    series: dict[str, dict[str, MetricSeries]] = field(default_factory=dict)    # full series with their sources
+    state: ResearchState = field(default_factory=ResearchState)
     seen_calls: set[str] = field(default_factory=set)
 
     def company(self, company_id: str) -> Company:
-        company = self.companies.get(company_id)
+        company = self.state.companies.get(company_id)
         if company is None:
             raise ToolRequestError(
                 "unknown_company",
@@ -85,14 +90,19 @@ class ToolSession:
 
     def metrics(self, company: Company, names: list[str]) -> dict[str, MetricSeries]:
         """Series for these metrics, asking the provider only for those not fetched yet in this run."""
-        have = self.series.setdefault(company.source_company_id, {})
+        self.state.check_company_limit(company.source_company_id)   # before the source is asked for anything
+        have = self.state.series.get(company.source_company_id, {})
         missing = [n for n in names if n not in have]
         if missing:
             try:
-                have.update(self.provider.get_annual_metrics(company, missing))
+                fetched = self.provider.get_annual_metrics(company, missing)
             except NotFound as exc:  # the company exists but has no structured financial data
+                if company.source_company_id not in self.state.without_data:
+                    self.state.without_data.append(company.source_company_id)   # a fact the report must state
                 raise ToolRequestError("no_financial_data", f"{company.name}: no financial data is available "
                                                             f"from {self.provider.name}.") from exc
+            have = self.state.series.setdefault(company.source_company_id, {})
+            have.update(fetched)
         return {n: have[n] for n in names}
 
 
@@ -128,18 +138,18 @@ def _company_view(company: Company) -> dict[str, Any]:
     return {"company_id": company.source_company_id, "name": company.name, "tickers": company.tickers}
 
 
-def resolve_company(args: ResolveCompanyArgs, session: ToolSession) -> dict[str, Any]:
+def resolve_company(args: ResolveCompanyArgs, session: ToolSession, call_id: str) -> dict[str, Any]:
     resolution = session.provider.resolve_company(args.query)
-    session.resolutions.append(resolution)
+    session.state.resolutions.append(resolution)
     if resolution.status == "found" and resolution.company is not None:
-        session.companies[resolution.company.source_company_id] = resolution.company
+        session.state.companies[resolution.company.source_company_id] = resolution.company
         return {"status": "found", "company": _company_view(resolution.company)}
     if resolution.status == "ambiguous":
         return {"status": "ambiguous", "candidates": [_company_view(c) for c in resolution.candidates]}
     return {"status": "not_found", "query": args.query}
 
 
-def get_financials(args: GetFinancialsArgs, session: ToolSession) -> dict[str, Any]:
+def get_financials(args: GetFinancialsArgs, session: ToolSession, call_id: str) -> dict[str, Any]:
     company = session.company(args.company_id)
     series = session.metrics(company, list(args.metrics))
     years = select_years(args.metrics, series, args.num_years, args.fiscal_years)
@@ -155,12 +165,15 @@ def get_financials(args: GetFinancialsArgs, session: ToolSession) -> dict[str, A
         absent = [y for y in years if y not in by_year]
         if absent:
             missing_years[name] = absent
+    # Last step: only a call that got this far becomes part of the research (or is refused whole).
+    session.state.record(DataRequest(tool="get_financials", call_id=call_id, company_id=args.company_id,
+                                     metrics=list(args.metrics), fiscal_years=years))
     return {"status": "ok", "company": company.name, "fiscal_years": years, "metrics": metrics,
             "not_reported": [name for name, s in series.items() if s.status != "ok"],
             "missing_years": missing_years}
 
 
-def calculate_indicators(args: CalculateIndicatorsArgs, session: ToolSession) -> dict[str, Any]:
+def calculate_indicators(args: CalculateIndicatorsArgs, session: ToolSession, call_id: str) -> dict[str, Any]:
     company = session.company(args.company_id)
     inputs = session.metrics(company, sorted(fx.required_metrics(list(args.formulas))))
     years = select_years([], inputs, args.num_years, args.fiscal_years)
@@ -176,6 +189,10 @@ def calculate_indicators(args: CalculateIndicatorsArgs, session: ToolSession) ->
             else:
                 rows.append({"fy": fv.fiscal_year, "not_available": fv.note})
         indicators[name] = {"definition": formula.definition_en, "values": rows}
+    # The values above are for the loop model only and are not stored: the final data computes
+    # them again from the same series with the same function (fra.agent.state.adapt).
+    session.state.record(DataRequest(tool="calculate_indicators", call_id=call_id, company_id=args.company_id,
+                                     formulas=list(args.formulas), fiscal_years=years))
     return {"status": "ok", "company": company.name, "fiscal_years": years, "indicators": indicators}
 
 
@@ -184,7 +201,7 @@ class Tool:
     name: str
     description: str
     args_model: type[BaseModel]
-    handler: Callable[[Any, ToolSession], dict[str, Any]]
+    handler: Callable[[Any, ToolSession, str], dict[str, Any]]
 
 
 DATA_TOOLS: tuple[Tool, ...] = (
@@ -235,7 +252,7 @@ class ToolRegistry:
         try:
             payload = self._run(call)
             status: Literal["ok", "error"] = "ok"
-        except ToolRequestError as exc:
+        except (ToolRequestError, ResearchLimitError) as exc:   # both carry a kind and a detail
             payload = {"status": "error", "kind": exc.kind, "detail": exc.detail[:MAX_DETAIL]}
             status = "error"
         content = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
@@ -261,6 +278,6 @@ class ToolRegistry:
         if key in self.session.seen_calls:
             raise ToolRequestError("duplicate_call", "This exact call was already made in this run. "
                                                      "Use the result you already have.")
-        payload = tool.handler(args, self.session)
+        payload = tool.handler(args, self.session, call.id)
         self.session.seen_calls.add(key)   # only calls that ran: a rejected request may be corrected and retried
         return payload

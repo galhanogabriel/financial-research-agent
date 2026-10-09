@@ -4,6 +4,32 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-08 — Phase 2, step 3: `ResearchState` and the adapter to the Phase 1 contract
+
+Branch `phase2/step3-research-state`, on top of `phase2/step2-tool-registry`. Approved by the owner on 2026-10-09; pushed, not merged. `master` and both baseline tags are untouched.
+
+### Done
+- **Owner decisions recorded** (PHASE-2 §10.7): union of selected years; rectangular output; prior year kept but not visible; indicators recomputed at the end; limits of 3 companies and 10 visible years enforced in the state; planner-only fields passed in; ambiguous attempts reconciled by candidate list only.
+- **`fra/agent/assembly.py`** (new): `assemble_company`, `assign_sources` and four limitation texts, moved out of `workflow.py` without change. `execute` now calls them.
+- **`fra/agent/state.py`** (new): `ResearchState`, `DataRequest`, `ResearchLimitError`, `adapt`, `requested_cells`.
+- **`fra/agent/tools.py`:** `ToolSession` holds a `ResearchState`; handlers take the call ID and record a `DataRequest` as their last step; two new recoverable errors, `company_limit` and `year_limit`. Tool schemas are unchanged.
+- **Tests:** 182 → **250 passing**: `test_assembly.py` and `test_research_state.py`, both written first (they failed on the missing modules). Five lines of `test_tools.py` now read `session.state`.
+- **Phase 1 unchanged:** a frozen copy of the old `execute` matches the new one on 19 plans; the three golden replays pass; the same goldens replayed through the tools and `adapt` meet the recorded expectations.
+- **Not touched:** schemas, validator, renderer, evaluation, golden recorder and fixtures, prompts, CLI, LLM layer. No live call was made.
+- **Docs:** PHASE-2 §10.7, LEARNING_NOTES §15, ARCHITECTURE, CLAUDE.md.
+
+### Open issues
+- **`reasoning_effort` fallback** (from step 1): still to be fixed in its own commit before step 4.
+- **New error kinds** `company_limit` and `year_limit` must be explained in the step 4 prompt.
+- **A not-found query stays a limitation** even when a differently spelled query then succeeds: code cannot link the two. To watch in the agent evals.
+- **Carried from step 2, unchanged:** fixed schema token cost; metric and formula descriptions adding prompt tokens; order-sensitive duplicate detection; ambiguous-candidate re-resolution.
+
+### Next
+- The `reasoning_effort` fix.
+- **Step 4:** the agent loop, `finish_research` (which supplies `interpretation`, `is_advice_request`, `out_of_scope_parts` to `adapt`), `ask_clarification`, limits. Design first.
+
+---
+
 ## 2026-10-07 — Phase 2, step 2: tool registry and the three data tools
 
 Branch `phase2/step2-tool-registry`, on top of `phase2/step1-tool-calling-adapter` (pushed, not merged). `master` and both baseline tags are untouched.

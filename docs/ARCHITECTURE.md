@@ -40,6 +40,8 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | `fra.agent.workflow` | The 3-step orchestration, budget checks, the correction loop | interfaces only |
 | `fra.agent.schemas` | `ResearchPlan`, `ResearchData`, `WrittenReport` | — |
 | `fra.agent.tools` | Phase 2 tool registry and the three data tools (`resolve_company`, `get_financials`, `calculate_indicators`): argument validation, recoverable errors, duplicate detection. Handlers only call the provider, the formula registry and the formatters. Not used by any run yet | provider interface, formulas, formatters, `fra.llm` types |
+| `fra.agent.state` | Phase 2 `ResearchState`: resolutions, fetched series with their sources, and a log of successful data calls. Enforces the limits (3 companies, 10 visible years per company). `adapt` turns it into the Phase 1 `(ResearchPlan, ResearchData)` pair. Not used by any run yet | schemas, assembly, formulas |
+| `fra.agent.assembly` | Per-company assembly shared by `workflow.execute` and `state.adapt`: `fx.compute`, prior-year retention, limitations, source IDs. Pure functions | schemas, formulas, provider types |
 | `fra.analysis.years` | `select_years`: which fiscal years a request covers; one rule for the workflow and the tools | provider types |
 | `fra.agent.validate` | Numeric grounding, date grounding (ADR-0007) and citation checks; en/pt number and date parsing | schemas |
 | `fra.agent.prompts/*.md` | Planner and writer prompts (versioned text) | — |
@@ -66,7 +68,7 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | A provider with a different format (e.g. Anthropic) | new adapter implementing `LLMClient` | workflow, prompts |
 | Brazilian companies (CVM) | `fra.data.cvm` implementing `FinancialDataProvider`; its own concept mapping | workflow, formulas, validator, renderer |
 | IFRS / 20-F filers | `ifrs-full` candidates + non-USD handling in the EDGAR provider | workflow |
-| Tool-calling agent (Phase 2) | Tool types in `fra.llm.types` and the registry in `fra.agent.tools` (done); `ResearchState` and `fra.agent.loop` (not built) | data layer, formulas, validator, renderer |
+| Tool-calling agent (Phase 2) | Tool types in `fra.llm.types` and the registry in `fra.agent.tools`, `ResearchState` and its adapter in `fra.agent.state` (done); `fra.agent.loop` (not built) | data layer, formulas, validator, renderer |
 | RAG over filing text (Phase 4) | new retrieval module + a tool | structured-data path |
 
 ## Operational behaviour
@@ -93,3 +95,4 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
   - Unrecognised date formats (e.g. "6/30/25", "30.06.2026", "fiscal 2025-26") still go through the number checker and can be flagged as numbers. This fails safe: a false positive, never a missed error.
   - Neither numbers nor dates are checked for attribution: a value or date that exists *anywhere* in the data passes.
 - Up to 3 companies per question; no conversation memory.
+- The report covers more than was literally asked for, in both modes: every requested metric and indicator is shown for every visible year of its company, formula inputs are included, and the year before is kept (and cited) for growth indicators. In agent mode `fra.agent.state.requested_cells` gives the narrower requested set.

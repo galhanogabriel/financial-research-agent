@@ -1,6 +1,6 @@
 # Phase 2 design — the tool-calling agent
 
-*Status: approved 2026-10-06 (§9). Steps 1 and 2 of §8 are implemented (2026-10-07). The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
+*Status: approved 2026-10-06 (§9). Steps 1 and 2 of §8 are implemented (2026-10-07), step 3 on 2026-10-08. The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
 
 ## 1. Review of Phase 1 against its acceptance criteria
 
@@ -303,3 +303,81 @@ Differences from §4, each decided deliberately:
 - `gemini-3.1-flash-lite` accepted the three pydantic-generated schemas unchanged, including `additionalProperties: false`, `enum` lists, `default`, `minItems` / `maxItems` and `minimum` / `maximum`.
 - It answered with `resolve_company({"query":"Apple"})`, which passes the registry's validation.
 - **The request was 818 input tokens** for a two-sentence prompt, a one-line question and the three schemas. Most of that is schema text, and it is paid again on every model call of the loop: about $0.0002 per call at list price, before any tool result is added. Against a limit of $0.0039 per run that is a fixed cost worth watching when the loop is measured.
+
+### 10.7 Step 3 as built: `ResearchState` and the adapter
+
+Approved by the owner on 2026-10-08. This settles the three decisions §10.6 and PROGRESS left to step 3.
+
+**What exists.**
+- `fra/agent/state.py`: `ResearchState`, `DataRequest`, the two limits, `adapt`, `requested_cells`.
+- `fra/agent/assembly.py`: the per-company part of the Phase 1 `execute`, moved so both modes call it.
+- `ToolSession` is now `provider` + `state` + `seen_calls`. Handlers receive the tool call ID.
+
+**`ResearchState` fields.**
+
+| Field | Holds | Role |
+|---|---|---|
+| `companies` | Companies found in this run, by ID | Which `company_id` values are usable |
+| `resolutions` | Every resolution attempt, in order | Audit trail; `ResearchData.resolutions` |
+| `series` | Full fetched series, each value with its `SourceRecord` | A **cache** of the source |
+| `without_data` | Found companies for which the source has no figures | The Phase 1 "no XBRL data" limitation |
+| `requests` | One `DataRequest` per successful data call | The **research**: what the report is built from |
+
+A `DataRequest` is `tool`, `call_id`, `company_id`, `metrics`, `formulas`, `fiscal_years` (the years that call selected). It holds no figure, no tool result and no message.
+
+**Decisions.**
+
+| Question | Decision |
+|---|---|
+| One company, several year sets | Visible years are the union of the years its accepted calls selected |
+| Metrics × formulas × years | Rectangular, as in Phase 1: everything requested for a company is shown for all its visible years |
+| Prior year of a growth formula | Kept in `CompanyData.metrics` and cited, as in Phase 1. Not a visible year, not a plan year, not counted towards the year limit |
+| Formula results | Not stored. `adapt` calls `fx.compute` again on the same series. One calculation path |
+| Company limit | 3 distinct companies with a successful data call. Resolutions never count. A fourth gets `company_limit` before the source is asked |
+| Year limit | 10 visible years per company. A call that would exceed it gets `year_limit` and is refused whole, never truncated |
+| Planner-only fields | `interpretation`, `is_advice_request`, `out_of_scope_parts` are arguments of `adapt`. Step 3 infers none of them; step 4 decides where they come from |
+| Source IDs | Assigned by `assign_sources` inside `adapt`, as at the end of `execute`. The loop never sees them |
+
+**Requested coverage and assembled coverage.** The final data is wider than what the agent asked for, in three named ways:
+1. the rectangle (a formula asked for FY2024 is also computed for the other visible years);
+2. formula inputs (net income, for a net margin the agent asked for without asking for net income);
+3. the retained prior year.
+
+Every such value comes from the provider's series or `fx.compute`, with its own `SourceRecord`. `requested_cells(state)` gives the requested set from the log, so the difference is always computable without storing anything extra. No model call is made to approve the wider coverage. A test lists the difference cell by cell.
+
+**The synthesised plan.**
+
+| Field | Rule |
+|---|---|
+| `companies` | The query that first resolved each company present in the data, in resolution order |
+| `metrics`, `formulas` | Union over the log, in first-request order |
+| `num_years` | The most visible years of any one company; 1 for an empty state |
+| `fiscal_years` | Every year visible for at least one company |
+
+`num_years` and `fiscal_years` are a summary. After `execute` nothing downstream reads them: the renderer and writer use `CompanyData.fiscal_years`, which is exact per company. For one company, running Phase 1 `execute` on the synthesised plan rebuilds the same data (tested). With differing companies it does not, and is not meant to.
+
+**Resolution attempts and limitations.** All attempts stay in `resolutions`. A limitation is written for each attempt that is still unresolved:
+- *not found*: always. A "not found" query has no candidates, so code cannot tell that a later, successful query meant the same company. It does not guess.
+- *ambiguous*: unless a **later** resolution found one of that attempt's own candidates **and** that company is in the report (it has an accepted data call, or is listed as having no data). The link is the provider's candidate list, nothing else.
+- The wording of the remaining limitations is the Phase 1 wording, from the same functions.
+
+Known consequence: after "XYZQ" (not found) and then a successful "EXMP", the report still says "XYZQ" was not found. That is true, and safer than assuming the two were the same company.
+
+**Atomicity.** A data handler records its `DataRequest` as its last statement. A call rejected at any gate, including the two limits, leaves no entry. The cache may still hold series such a call fetched; `adapt` reads the cache only for the metrics the log names, so those series never reach the report. Tests compare the full output before and after rejected calls.
+
+**The extraction.** `assemble_company(company, series, metrics, formulas, years)` is lines 170–181 of the old `execute`: compute, prior-year keep, `CompanyData`, limitations. `assign_sources` and four limitation texts moved with it. Year selection, fetching, `NotFound` handling and trace events stayed in `execute`.
+
+**Evidence that Phase 1 is unchanged.**
+- `tests/unit/test_assembly.py` holds a frozen copy of `execute` as of `dcabc63` and compares it with the new `execute` on 19 plans (one company, two companies with different fiscal years, not found, ambiguous, no data, no company).
+- The three golden replays pass unchanged.
+- The same golden fixtures are also replayed through the tools and `adapt`, and satisfy the recorded expectations (companies, years, values, indicators, sources, validation).
+- No change to schemas, validator, renderer, evaluation, golden recorder, prompts, tool schemas or fixtures.
+
+**Deviation from the reviewed design.** None in behaviour. One addition: the company-limit check also runs inside `ToolSession.metrics`, so a fourth company is refused before any request to the source.
+
+**Limitations and failure modes.**
+- `without_data` is written by a failed call. It is a fact reported by the source, used only for a limitation line, never for a figure.
+- A company that was found but never used leaves no trace in the report except in `resolutions`.
+- The limits add two error kinds (`company_limit`, `year_limit`) that the step 4 prompt must explain.
+- Agent mode now depends on the shape of `ResearchPlan`: a planner schema change must be checked against `adapt`.
+- Carried forward, untouched: fixed schema token cost; metric and formula descriptions in the step 4 prompt; order-sensitive duplicate detection; re-resolution of ambiguous candidates (the reconciliation rule above records it, it does not prevent it); the `reasoning_effort` fallback, still to be fixed before step 4.
