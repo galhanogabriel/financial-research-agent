@@ -439,7 +439,13 @@ Everything else is raised as it came. One retry, and the retry is identical apar
 
 **A small design point: carrying the evidence.** The adapter could not read the provider's error because the exception only held a formatted string. `HttpError` now has an optional `body`. The message text did not change, so nothing that prints or matches it is affected.
 
-**What is not known.** No live request with `reasoning_effort` has been recorded: the two tool-calling probes ran with it unset. `evals/probe_reasoning_effort.py` sends one plain and one tool request with it set and records what the provider does. Until it is run, the rule rests on documentation, not observation.
+**What the live probe showed (2026-10-12).** `evals/probe_reasoning_effort.py` sent one plain and one tool request with `reasoning_effort="low"`. Both were accepted on the first attempt; no fallback fired. So the rejection path is still unobserved: the rule rests on documented formats, and the probe only proves it is not needed for this model today.
+
+**Compatible is not the same as cheaper.** The surprise was in the token counts.
+- The plain request answered "ok" and was billed **124** output tokens. The tool request was billed 77.
+- The earlier recordings, made with the parameter unset, show output equal to the visible completion (16, 36 and 26 tokens): no hidden thinking at all.
+
+The likely reading: this model does not think by default, and `reasoning_effort="low"` turns thinking **on** at a low level. A setting we described as a cap on thinking tokens would then raise the cost of every call. It is a likely reading, not a measurement: the prompts differ and there is one sample of each. The lesson is general, though: a parameter's name tells you what it is for on the provider that invented it, not what it does on the one you are calling. Measure it.
 
 **Why this matters for the step 4 benchmark.** Thinking tokens are output tokens, the expensive kind. The agent is judged against a limit of 3× the workflow's cost, so both modes must run with the same `reasoning_effort` setting, and the trace of every benchmark run must be checked for `llm_fallback`. A run in which the parameter was dropped part-way is not comparable with one in which it was kept.
 

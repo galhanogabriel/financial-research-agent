@@ -1,0 +1,114 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "host": "generativelanguage.googleapis.com",
+ "recorded": "2026-10-12T15:32:26",
+ "reasoning_effort_sent": "low",
+ "reasoning_effort_in_env": null,
+ "results": {
+  "plain": {
+   "outcome": "accepted",
+   "error": null,
+   "events": [],
+   "wire": [
+    {
+     "request": {
+      "model": "gemini-3.1-flash-lite",
+      "messages": [
+       {
+        "role": "user",
+        "content": "Reply with the single word: ok"
+       }
+      ],
+      "temperature": 0.0,
+      "reasoning_effort": "low"
+     },
+     "status": 200,
+     "error_body": null
+    }
+   ],
+   "checks": {
+    "the first request carried reasoning_effort": true,
+    "the answered request carried reasoning_effort": true,
+    "a fallback changed nothing but reasoning_effort": true
+   },
+   "tool_calls": [],
+   "text": "ok",
+   "usage": {
+    "input_tokens": 8,
+    "output_tokens": 124,
+    "reasoning_tokens": 0,
+    "cached_input_tokens": 0
+   },
+   "cost_usd": 0.000188
+  },
+  "tools": {
+   "outcome": "accepted",
+   "error": null,
+   "events": [],
+   "wire": [
+    {
+     "request": {
+      "model": "gemini-3.1-flash-lite",
+      "messages": [
+       {
+        "role": "system",
+        "content": "Use the tool to answer. Never answer from memory."
+       },
+       {
+        "role": "user",
+        "content": "What is the warehouse code for teal?"
+       }
+      ],
+      "temperature": 0.0,
+      "reasoning_effort": "low",
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "get_warehouse_code",
+         "description": "Look up the warehouse code of a paint colour.",
+         "parameters": {
+          "type": "object",
+          "properties": {
+           "colour": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "colour"
+          ],
+          "additionalProperties": false
+         }
+        }
+       }
+      ]
+     },
+     "status": 200,
+     "error_body": null
+    }
+   ],
+   "checks": {
+    "the first request carried reasoning_effort": true,
+    "the answered request carried reasoning_effort": true,
+    "a fallback changed nothing but reasoning_effort": true
+   },
+   "tool_calls": [
+    {
+     "name": "get_warehouse_code",
+     "arguments": "{\"colour\":\"teal\"}",
+     "provider_extra_keys": [
+      "extra_content"
+     ]
+    }
+   ],
+   "text": "",
+   "usage": {
+    "input_tokens": 70,
+    "output_tokens": 77,
+    "reasoning_tokens": 0,
+    "cached_input_tokens": 0
+   },
+   "cost_usd": 0.000133
+  }
+ }
+}

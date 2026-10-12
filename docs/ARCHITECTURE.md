@@ -84,7 +84,8 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
     - Any other 400 is raised and the request is not changed. A provider that rejects the parameter in other words fails loudly; the remedy is to unset `LLM_REASONING_EFFORT`.
     - The retry differs from the first request only by the missing `reasoning_effort` key: tools, messages, tool-call IDs and `provider_extra` are identical.
   - **`json_schema`:** on any HTTP 400 while a schema is requested, the adapter switches to `json_object`. Known risk: this match is broad (it does not read the error). It cannot fire on tool calls, because tools and `json_schema` are never combined, but it can on the plan and write calls.
-  - `evals/probe_reasoning_effort.py` checks the first one live. It has not been run yet: the rule is based on documented error formats.
+  - `evals/probe_reasoning_effort.py` checks the first one live. Run on 2026-10-12 (`tests/fixtures/llm/reasoning_effort_probe.json`): `gemini-3.1-flash-lite` **accepted** `reasoning_effort="low"` on a plain request and on a tool request, one HTTP attempt each, no fallback. The rejection path has therefore still never been observed live; it rests on documented error formats.
+  - Accepted is not the same as cheaper. In that probe a one-word answer was billed 124 output tokens, where earlier recordings without the parameter show no hidden tokens. On this model `low` appears to switch thinking on. Not a controlled comparison; see `docs/PROGRESS.md`.
 - **No silent data fallback:** if EDGAR fails, the run fails with a clear error.
 - **Tool calling (not yet used by any run):** `complete(..., tools=[...])` may return `tool_calls`.
   - Whatever the provider attaches to a call is kept in `ToolCall.provider_extra` and sent back unchanged; Gemini rejects the follow-up request without it.

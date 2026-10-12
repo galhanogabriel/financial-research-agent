@@ -14,12 +14,17 @@ Branch `phase2/pre-step4-reasoning-fallback`, on top of `phase2/step3-research-s
 - **`HttpError.body`** (optional): the full response text, set where `InvalidRequest` is raised. Exception messages are unchanged.
 - **Unchanged on purpose:** one retry; the `llm_fallback` event and its wording; the parameter stays dropped after a clear rejection; the `json_schema` fallback.
 - **Tests:** 250 → **308 passing**. 56 in `test_llm_reasoning_fallback.py` (written first), 2 in `test_http.py`. They cover seven explicit rejections, 17 unrelated or malformed bodies with and without tools, statuses 413 and 422, a failed retry, an outage during the retry, a tool conversation with a thought signature compared key by key, and both paths into the `json_schema` fallback. The golden replays pass unchanged.
-- **Live probe prepared, not run:** `evals/probe_reasoning_effort.py` (2 calls; it records request bodies and error bodies, never headers). Its logic was dry-run offline against a mock provider.
+- **Live probe** (`evals/probe_reasoning_effort.py`, run 2026-10-12 after commit `89808cc`, `gemini-3.1-flash-lite`, 2 calls, 2 HTTP attempts, $0.00032):
+  - plain request: **accepted**, HTTP 200, 8 in / 124 out;
+  - tool request: **accepted**, HTTP 200, 70 in / 77 out, asked for `get_warehouse_code({"colour":"teal"})` with provider data attached;
+  - no fallback, no retry, no error body. Recorded in `tests/fixtures/llm/reasoning_effort_probe.json` (request bodies only; checked to contain no key or header).
+  - `.env` has `LLM_REASONING_EFFORT` unset, as the earlier probes suggested.
 - **Docs:** ARCHITECTURE (graceful degradation), LEARNING_NOTES §16, CLAUDE.md (the probe command).
 
 ### Open issues
-- **No live evidence about `reasoning_effort`.** Both earlier probes recorded it as unset, and no result file contains an `llm_fallback` event. The rule is built from documented error formats. Run the probe (owner approval needed) before the step 4 measurements.
-- **Is `LLM_REASONING_EFFORT` set in `.env`?** The probe recordings suggest it is not, although `.env.example` sets `low`. Baseline v2 may therefore have run without a thinking cap. Whatever the answer, workflow and agent must be benchmarked with the same setting.
+- **The rejection path is still unobserved live.** Gemini accepts the parameter, so the detection rule has only been exercised offline, against documented error formats.
+- **`low` looks more expensive than unset on this model.** A one-word answer cost 124 output tokens with `low`; three earlier recordings with the parameter unset show no hidden tokens (16, 36, 26 output). Different prompts, one sample each: an indication, not a measurement. A controlled pair (same prompt, with and without) would settle it for two more calls.
+- **Benchmark configuration for step 4:** keep `LLM_REASONING_EFFORT` unset. That is how `.env` is today and, as far as the recordings show, how baseline v2 was measured, so the two modes stay comparable. `.env.example` and the `Settings` default still say `low`; not changed here, owner decision.
 - **A stricter rule can miss a real rejection** worded without the parameter's name. The run then fails with the provider's message; unset `LLM_REASONING_EFFORT` or extend the phrase list with evidence.
 - **The `json_schema` fallback is still broad** (any HTTP 400 while a schema is requested). Not changed here. It cannot fire on tool calls; it can on the plan and write calls.
 - **HTTP 422 is not covered,** by decision, until a provider is seen to use it.
