@@ -31,6 +31,7 @@ it translates messages, it never parses arguments and never runs a tool.
 from __future__ import annotations
 
 import json
+import re
 import time
 from typing import Any
 
@@ -62,6 +63,48 @@ def inline_refs(schema: dict[str, Any]) -> dict[str, Any]:
         return node
 
     return resolve(schema)
+
+
+# How a provider says "I do not take this parameter". Used only next to the parameter's exact name.
+_REJECTION_PHRASES = ("unsupported", "not supported", "unknown", "unrecognized", "unrecognised", "unexpected",
+                      "not permitted", "not allowed", "invalid", "cannot find field")
+_REASONING_EFFORT = re.compile(r"(?<![a-z0-9_])reasoning_effort(?![a-z0-9_])")
+
+
+def rejects_reasoning_effort(exc: InvalidRequest) -> bool:
+    """Did the provider say that `reasoning_effort` itself is what it will not accept?
+
+    Deliberately narrow. It reads the provider's own error object, never the raw text:
+    - HTTP 400 only, and the body must be JSON holding an `error` (object or text), or a
+      one-element list holding that, as Google's compatibility layer sends;
+    - either `error.param` is exactly `reasoning_effort`,
+    - or `error.message` names `reasoning_effort` as a whole word together with a phrase
+      that rejects it, and `error.param` does not blame something else.
+
+    Anything else (the word "reasoning" alone, plain text, HTML, a cut-off body) is not a
+    clear rejection: the caller raises the error instead of changing the request on a guess.
+    """
+    if exc.status != 400 or not exc.body:
+        return False
+    try:
+        data = json.loads(exc.body)
+    except ValueError:
+        return False
+    if isinstance(data, list) and len(data) == 1:
+        data = data[0]
+    error = data.get("error") if isinstance(data, dict) else None
+    if isinstance(error, str):
+        param, message = None, error
+    elif isinstance(error, dict):
+        param, message = error.get("param"), error.get("message")
+    else:
+        return False
+    if param == "reasoning_effort":
+        return True
+    if param or not isinstance(message, str):
+        return False
+    text = message.lower()
+    return bool(_REASONING_EFFORT.search(text)) and any(phrase in text for phrase in _REJECTION_PHRASES)
 
 
 class OpenAICompatClient:
@@ -142,11 +185,11 @@ class OpenAICompatClient:
         try:
             return self._complete_once(messages, json_schema, schema_name, temperature, tools)
         except InvalidRequest as exc:
-            # Graceful degradation for two known provider differences (logged, never silent):
-            text = str(exc).lower()
-            if self.reasoning_effort and "reasoning" in text:
+            # Graceful degradation for two known provider differences (logged, never silent).
+            # Each retries once, outside this `try`: if the retry fails, that error is raised.
+            if self.reasoning_effort and rejects_reasoning_effort(exc):
                 self.on_event({"event": "llm_fallback", "reason": "provider rejected reasoning_effort; dropping it"})
-                self.reasoning_effort = None
+                self.reasoning_effort = None    # for the rest of the run: the provider said it does not take it
                 return self._complete_once(messages, json_schema, schema_name, temperature, tools)
             if json_schema is not None and self.structured_output == "json_schema":
                 self.on_event({"event": "llm_fallback", "reason": "provider rejected json_schema; using json_object"})

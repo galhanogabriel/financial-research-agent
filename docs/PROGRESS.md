@@ -4,6 +4,33 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-12 — Before step 4: the `reasoning_effort` fallback made precise
+
+Branch `phase2/pre-step4-reasoning-fallback`, on top of `phase2/step3-research-state` (`909a9e7`). Offline results approved by the owner on 2026-10-12; pushed, not merged. `master` and both baseline tags are untouched.
+
+### Done
+- **Root cause.** `complete()` dropped `reasoning_effort`, permanently, on any HTTP 400 whose text contained "reasoning". The text searched was our own exception string (URL and a body cut at 500 characters). The branch had no test.
+- **Fix** (`fra/llm/openai_compat.py`, `rejects_reasoning_effort`): the fallback needs HTTP 400, a JSON error object, and either `error.param == "reasoning_effort"` or the exact identifier in `error.message` with a rejection phrase and no other `param`. Anything else is raised unchanged.
+- **`HttpError.body`** (optional): the full response text, set where `InvalidRequest` is raised. Exception messages are unchanged.
+- **Unchanged on purpose:** one retry; the `llm_fallback` event and its wording; the parameter stays dropped after a clear rejection; the `json_schema` fallback.
+- **Tests:** 250 → **308 passing**. 56 in `test_llm_reasoning_fallback.py` (written first), 2 in `test_http.py`. They cover seven explicit rejections, 17 unrelated or malformed bodies with and without tools, statuses 413 and 422, a failed retry, an outage during the retry, a tool conversation with a thought signature compared key by key, and both paths into the `json_schema` fallback. The golden replays pass unchanged.
+- **Live probe prepared, not run:** `evals/probe_reasoning_effort.py` (2 calls; it records request bodies and error bodies, never headers). Its logic was dry-run offline against a mock provider.
+- **Docs:** ARCHITECTURE (graceful degradation), LEARNING_NOTES §16, CLAUDE.md (the probe command).
+
+### Open issues
+- **No live evidence about `reasoning_effort`.** Both earlier probes recorded it as unset, and no result file contains an `llm_fallback` event. The rule is built from documented error formats. Run the probe (owner approval needed) before the step 4 measurements.
+- **Is `LLM_REASONING_EFFORT` set in `.env`?** The probe recordings suggest it is not, although `.env.example` sets `low`. Baseline v2 may therefore have run without a thinking cap. Whatever the answer, workflow and agent must be benchmarked with the same setting.
+- **A stricter rule can miss a real rejection** worded without the parameter's name. The run then fails with the provider's message; unset `LLM_REASONING_EFFORT` or extend the phrase list with evidence.
+- **The `json_schema` fallback is still broad** (any HTTP 400 while a schema is requested). Not changed here. It cannot fire on tool calls; it can on the plan and write calls.
+- **HTTP 422 is not covered,** by decision, until a provider is seen to use it.
+- **Carried from step 2, unchanged:** fixed schema token cost; metric and formula descriptions adding prompt tokens; order-sensitive duplicate detection; ambiguous-candidate re-resolution. The step 4 prompt must also explain `company_limit` and `year_limit`.
+
+### Next
+- Owner review, then commit. Then, with approval, the live probe.
+- **Step 4:** the agent loop. Design first. Every benchmark trace is checked for `llm_fallback` before its cost is compared.
+
+---
+
 ## 2026-10-08 — Phase 2, step 3: `ResearchState` and the adapter to the Phase 1 contract
 
 Branch `phase2/step3-research-state`, on top of `phase2/step2-tool-registry`. Approved by the owner on 2026-10-09; pushed, not merged. `master` and both baseline tags are untouched.
@@ -25,7 +52,7 @@ Branch `phase2/step3-research-state`, on top of `phase2/step2-tool-registry`. Ap
 - **Carried from step 2, unchanged:** fixed schema token cost; metric and formula descriptions adding prompt tokens; order-sensitive duplicate detection; ambiguous-candidate re-resolution.
 
 ### Next
-- The `reasoning_effort` fix.
+- The `reasoning_effort` fix (done on 2026-10-12, entry above).
 - **Step 4:** the agent loop, `finish_research` (which supplies `interpretation`, `is_advice_request`, `out_of_scope_parts` to `adapt`), `ask_clarification`, limits. Design first.
 
 ---

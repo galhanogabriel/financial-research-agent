@@ -411,3 +411,43 @@ That one rule is what makes a rejected call harmless. If the report were built f
 - Two companies show different fiscal years. What do `num_years` and `fiscal_years` in the plan mean then, and what reads them?
 - Why does "Acme → ACU" remove a limitation while "XYZQ → EXMP" does not?
 - What does the frozen copy of `execute` prove that a test using `assemble_company` on both sides could not?
+
+### 16. A fallback must know what it is falling back from
+
+**What was wrong.** The adapter had a kindness built in: if the provider refused `reasoning_effort`, drop it and try again. The test for "refused `reasoning_effort`" was: the request failed with HTTP 400 and the error text contains the word "reasoning".
+
+That is a guess, and a guess that changes a request is dangerous:
+- A 400 about a tool call can contain "reasoning" ("required for reasoning models"). The adapter would drop the parameter and resend. The real error would come back, now attributed to a request we had altered.
+- The drop was permanent. Every later call of the run would lose its cap on thinking tokens, which are billed as output. In a loop of six calls that is a silent cost increase with one misleading trace line.
+- The text searched was not even the provider's message: it was our own string, URL included, with the body cut at 500 characters.
+- It ran before the `json_schema` fallback, so a schema error mentioning "reasoning" never reached the fallback meant for it.
+
+Nothing had gone wrong yet, for an unglamorous reason: no test covered this branch, and no recorded run ever triggered it.
+
+**The rule now.** Change the request only when the provider says, in its own error object, that this parameter is the problem.
+1. HTTP 400, and the body is JSON with an `error` (the usual object, a one-element list as Google sends, or plain text under `error`).
+2. `error.param` is exactly `reasoning_effort`; **or** `error.message` contains `reasoning_effort` as a whole word and a phrase that rejects it, and `error.param` does not name something else.
+
+Everything else is raised as it came. One retry, and the retry is identical apart from the missing key.
+
+**Why two conditions and not one.**
+- `param` alone would be the strictest rule, but Google-style errors have no `param`; they say `Unknown name "reasoning_effort": Cannot find field.` in the message.
+- The identifier alone would fire on a message that merely quotes the request.
+- "Whole word" matters: `max_reasoning_effort_tokens` is a different field.
+
+**The trade-off, stated plainly.** The rule can now miss a real rejection worded differently ("thinking is not supported for this model"). Then the run fails with the provider's message instead of degrading. That is the chosen direction of error: a loud failure costs one config line (`LLM_REASONING_EFFORT=`); a silent wrong fallback costs money and hides a bug. The list of phrases is a judgement, not a specification.
+
+**A small design point: carrying the evidence.** The adapter could not read the provider's error because the exception only held a formatted string. `HttpError` now has an optional `body`. The message text did not change, so nothing that prints or matches it is affected.
+
+**What is not known.** No live request with `reasoning_effort` has been recorded: the two tool-calling probes ran with it unset. `evals/probe_reasoning_effort.py` sends one plain and one tool request with it set and records what the provider does. Until it is run, the rule rests on documentation, not observation.
+
+**Why this matters for the step 4 benchmark.** Thinking tokens are output tokens, the expensive kind. The agent is judged against a limit of 3× the workflow's cost, so both modes must run with the same `reasoning_effort` setting, and the trace of every benchmark run must be checked for `llm_fallback`. A run in which the parameter was dropped part-way is not comparable with one in which it was kept.
+
+**The same weakness, left in place on purpose.** The `json_schema` fallback fires on any 400 while a schema is requested. It was not changed here: it is Phase 1 behaviour, it cannot fire on tool calls, and fixing two things in one commit would blur what each fix did. It is recorded as a known risk.
+
+**Explain it yourself**
+- The provider answers 400 with "Function call is missing a thought_signature; required for reasoning models". What did the adapter do before, and what does it do now?
+- Why is dropping the parameter for the rest of the run acceptable after a clear rejection, and harmful after a guess?
+- Why not simply match the text `reasoning_effort` anywhere in the response?
+- A new provider rejects the parameter with "thinking is disabled for this model". What happens, and what are the two ways to deal with it?
+- What must be true of `reasoning_effort` for the workflow-versus-agent cost comparison to be fair?

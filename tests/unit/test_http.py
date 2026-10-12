@@ -79,6 +79,21 @@ def test_client_errors_are_not_retried(status, error):
     assert len(calls) == 1
 
 
+def test_a_rejected_request_keeps_the_whole_response_body():
+    """The message shows the first 500 characters, as before; `body` holds all of it for callers that parse it."""
+    long_body = '{"error": {"message": "' + "x" * 900 + '"}}'
+    client = make_client(lambda request: httpx.Response(400, text=long_body))
+    with pytest.raises(InvalidRequest) as raised:
+        client.get_json("https://data.sec.gov/x.json", ttl_seconds=60)
+    assert raised.value.body == long_body
+    assert str(raised.value) == f"HTTP 400 from https://data.sec.gov/x.json: {long_body[:500]}"
+
+
+def test_body_is_optional_on_every_http_error():
+    assert InvalidRequest("m").body is None and NotFound("m", url="u", status=404).body is None
+    assert InvalidRequest("m", url="u", status=400, body="b").body == "b"
+
+
 def test_retry_after_header_is_honoured():
     delays = []
     responses = iter([httpx.Response(429, headers={"Retry-After": "7"}), httpx.Response(200, json={})])

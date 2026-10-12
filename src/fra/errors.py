@@ -20,10 +20,12 @@ class ConfigError(FraError):
 class HttpError(FraError):
     """Base class for failures talking to an external service."""
 
-    def __init__(self, message: str, *, url: str | None = None, status: int | None = None):
+    def __init__(self, message: str, *, url: str | None = None, status: int | None = None,
+                 body: str | None = None):
         super().__init__(message)
         self.url = url
         self.status = status
+        self.body = body      # the response text, when a caller needs to read the service's own error
 
 
 class HostNotAllowed(HttpError):

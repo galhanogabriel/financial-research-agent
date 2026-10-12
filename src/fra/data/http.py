@@ -113,7 +113,8 @@ def send_with_retries(
             if status == 404:
                 raise NotFound(f"Not found: {url}", url=url, status=status)
             if status not in RETRYABLE_STATUS:
-                raise InvalidRequest(f"HTTP {status} from {url}: {response.text[:500]}", url=url, status=status)
+                raise InvalidRequest(f"HTTP {status} from {url}: {response.text[:500]}", url=url, status=status,
+                                     body=response.text)
             if status == 429:
                 failure = RateLimited(f"Rate limited by {urlparse(url).hostname}", url=url, status=status)
             else:
