@@ -1,0 +1,90 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "host": "generativelanguage.googleapis.com",
+ "recorded": "2026-10-12T15:50:29",
+ "note": "One sample of each. An observation, not a measurement.",
+ "checks": {
+  "A was sent without reasoning_effort": true,
+  "B was sent with reasoning_effort": true,
+  "the two requests differ only by reasoning_effort": true,
+  "both calls were answered": true,
+  "no fallback occurred": true
+ },
+ "results": {
+  "A": {
+   "reasoning_effort_sent": null,
+   "http_attempts": [
+    200
+   ],
+   "requests": [
+    {
+     "model": "gemini-3.1-flash-lite",
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with the single word: ok"
+      }
+     ],
+     "temperature": 0.0
+    }
+   ],
+   "error_bodies": [],
+   "fallback": false,
+   "events": [],
+   "error": null,
+   "text": "ok",
+   "finish_reason": "stop",
+   "provider_usage": {
+    "completion_tokens": 1,
+    "prompt_tokens": 8,
+    "total_tokens": 9
+   },
+   "billed": {
+    "input_tokens": 8,
+    "output_tokens": 1,
+    "reasoning_tokens": 0,
+    "cached_input_tokens": 0
+   },
+   "cost_usd": 3.5e-06,
+   "latency_ms": 11766
+  },
+  "B": {
+   "reasoning_effort_sent": "low",
+   "http_attempts": [
+    200
+   ],
+   "requests": [
+    {
+     "model": "gemini-3.1-flash-lite",
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with the single word: ok"
+      }
+     ],
+     "temperature": 0.0,
+     "reasoning_effort": "low"
+    }
+   ],
+   "error_bodies": [],
+   "fallback": false,
+   "events": [],
+   "error": null,
+   "text": "ok",
+   "finish_reason": "stop",
+   "provider_usage": {
+    "completion_tokens": 1,
+    "prompt_tokens": 8,
+    "total_tokens": 132
+   },
+   "billed": {
+    "input_tokens": 8,
+    "output_tokens": 124,
+    "reasoning_tokens": 0,
+    "cached_input_tokens": 0
+   },
+   "cost_usd": 0.000188,
+   "latency_ms": 14109
+  }
+ }
+}

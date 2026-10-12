@@ -445,7 +445,29 @@ Everything else is raised as it came. One retry, and the retry is identical apar
 - The plain request answered "ok" and was billed **124** output tokens. The tool request was billed 77.
 - The earlier recordings, made with the parameter unset, show output equal to the visible completion (16, 36 and 26 tokens): no hidden thinking at all.
 
-The likely reading: this model does not think by default, and `reasoning_effort="low"` turns thinking **on** at a low level. A setting we described as a cap on thinking tokens would then raise the cost of every call. It is a likely reading, not a measurement: the prompts differ and there is one sample of each. The lesson is general, though: a parameter's name tells you what it is for on the provider that invented it, not what it does on the one you are calling. Measure it.
+That comparison had different prompts on each side, so it was followed by a controlled pair (`evals/probe_reasoning_ab.py`): the same one-line request, two fresh clients, the only difference being the parameter.
+
+| | A: omitted | B: `"low"` |
+|---|---|---|
+| HTTP attempts | 1 (200) | 1 (200) |
+| Provider `usage` | prompt 8, completion 1, total 9 | prompt 8, completion 1, total 132 |
+| Billed as we count it | 8 in / 1 out | 8 in / 124 out |
+| Reasoning tokens reported | none | none |
+| Estimated cost | $0.000003 | $0.000188 |
+| Latency | 11.8 s | 14.1 s |
+| Fallback | no | no |
+
+**Observed:** with the parameter, `total_tokens` exceeds prompt plus completion by 123, and the visible answer is the same single token. The earlier probe gave the same 124 for the same prompt.
+
+**Interpretation (a hypothesis):** this model does not think by default, and `reasoning_effort="low"` turns thinking on at a low level. A setting we had described as a cap would then add about 120 output tokens to a call.
+
+**What this does not establish:**
+- how the extra scales with a real prompt (a plan, a tool turn, a report): it may be far from 120;
+- whether answers get better with it, which is the reason one might pay for it;
+- anything about latency: both calls took over 11 seconds for one word, which is provider load, not the parameter;
+- that it is stable: two samples of B, one of A.
+
+Two things did hold up. The provider does not label these tokens (`reasoning_tokens` is absent), so only the adapter's rule of billing `total − prompt` as output made them visible. And the general lesson: a parameter's name tells you what it is for on the provider that invented it, not what it does on the one you are calling. Measure it.
 
 **Why this matters for the step 4 benchmark.** Thinking tokens are output tokens, the expensive kind. The agent is judged against a limit of 3× the workflow's cost, so both modes must run with the same `reasoning_effort` setting, and the trace of every benchmark run must be checked for `llm_fallback`. A run in which the parameter was dropped part-way is not comparable with one in which it was kept.
 

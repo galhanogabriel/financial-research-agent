@@ -85,7 +85,12 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
     - The retry differs from the first request only by the missing `reasoning_effort` key: tools, messages, tool-call IDs and `provider_extra` are identical.
   - **`json_schema`:** on any HTTP 400 while a schema is requested, the adapter switches to `json_object`. Known risk: this match is broad (it does not read the error). It cannot fire on tool calls, because tools and `json_schema` are never combined, but it can on the plan and write calls.
   - `evals/probe_reasoning_effort.py` checks the first one live. Run on 2026-10-12 (`tests/fixtures/llm/reasoning_effort_probe.json`): `gemini-3.1-flash-lite` **accepted** `reasoning_effort="low"` on a plain request and on a tool request, one HTTP attempt each, no fallback. The rejection path has therefore still never been observed live; it rests on documented error formats.
-  - Accepted is not the same as cheaper. In that probe a one-word answer was billed 124 output tokens, where earlier recordings without the parameter show no hidden tokens. On this model `low` appears to switch thinking on. Not a controlled comparison; see `docs/PROGRESS.md`.
+  - Accepted is not the same as cheaper. A controlled pair (`evals/probe_reasoning_ab.py`, 2026-10-12, `tests/fixtures/llm/reasoning_effort_ab.json`) sent the same one-line request without and with `reasoning_effort="low"`:
+    - **observed:** without it, 8 in / 1 out; with it, 8 in / 124 out. The provider's `usage` shows `completion_tokens: 1` in both and `total_tokens` of 9 and 132. It reports no reasoning-token count.
+    - **interpretation, not confirmed:** on this model `low` switches hidden thinking on rather than capping it. One sample of each.
+    - **unknown:** whether it changes answer quality, and how the extra scales with larger requests.
+    - The adapter counts `total − prompt` as billed output, so these tokens are included in every cost estimate.
+  - **Default:** `reasoning_effort` is not sent unless `LLM_REASONING_EFFORT` is set (`Settings` default `None`; `.env.example` leaves it empty).
 - **No silent data fallback:** if EDGAR fails, the run fails with a clear error.
 - **Tool calling (not yet used by any run):** `complete(..., tools=[...])` may return `tool_calls`.
   - Whatever the provider attaches to a call is kept in `ToolCall.provider_extra` and sent back unchanged; Gemini rejects the follow-up request without it.

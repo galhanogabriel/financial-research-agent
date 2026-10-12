@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import httpx
+import pytest
 
 from fra.cli import build_workflow
 from fra.config import Settings
@@ -13,7 +14,7 @@ from tests.conftest import TICKERS_JSON, build_example_companyfacts
 from tests.integration.test_workflow import GOOD_REPORT, plan
 
 
-def test_full_stack_offline(tmp_path):
+def run_stack(tmp_path, **settings):
     requested = []
 
     def sec(request: httpx.Request):
@@ -36,10 +37,14 @@ def test_full_stack_offline(tmp_path):
 
     settings = Settings(sec_user_agent="Test test@example.com", llm_base_url="https://llm.example.com/v1",
                         llm_model="gemini-3.1-flash-lite", llm_api_key="k", cache_path=tmp_path / "c.sqlite3",
-                        runs_dir=tmp_path / "runs")
+                        runs_dir=tmp_path / "runs", **settings)
     wf = build_workflow(settings, lang="en", use_cache=True, question="Example Corp revenue?",
                         http_transport=httpx.MockTransport(sec), llm_transport=httpx.MockTransport(llm))
-    result = wf.run("How did Example Corp's revenue and margin evolve?")
+    return wf.run("How did Example Corp's revenue and margin evolve?"), requested, llm_bodies
+
+
+def test_full_stack_offline(tmp_path):
+    result, requested, llm_bodies = run_stack(tmp_path)
 
     assert result.validation.ok
     assert requested == ["https://www.sec.gov/files/company_tickers.json",
@@ -47,3 +52,16 @@ def test_full_stack_offline(tmp_path):
     assert [b["response_format"]["json_schema"]["name"] for b in llm_bodies] == ["research_plan", "written_report"]
     assert result.trace.cost_usd > 0
     assert Path(result.run_dir, "report.md").read_text(encoding="utf-8").startswith("# Example Corp")
+
+
+def test_reasoning_effort_is_not_sent_unless_configured(tmp_path):
+    """Settings built without it: neither the plan nor the write request carries the key."""
+    _, _, llm_bodies = run_stack(tmp_path)
+    assert len(llm_bodies) == 2 and all("reasoning_effort" not in body for body in llm_bodies)
+
+
+@pytest.mark.parametrize("effort", ["low", "high"])
+def test_a_configured_reasoning_effort_reaches_every_request(tmp_path, effort):
+    result, _, llm_bodies = run_stack(tmp_path, llm_reasoning_effort=effort)
+    assert result.validation.ok
+    assert [body["reasoning_effort"] for body in llm_bodies] == [effort, effort]

@@ -25,7 +25,7 @@ class Settings:
     llm_model: str
     llm_api_key: str = field(repr=False)  # repr=False keeps the key out of logs and tracebacks
     llm_structured_output: str = "json_schema"
-    llm_reasoning_effort: str | None = "low"
+    llm_reasoning_effort: str | None = None   # not sent unless LLM_REASONING_EFFORT is set
     llm_timeout_seconds: float = 120.0
     max_cost_per_run_usd: float = 0.10
     report_language: str = "en"

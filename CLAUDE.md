@@ -49,6 +49,7 @@ uv run python evals/report.py evals/results/<file>.json   # per-case breakdown o
 uv run python evals/probe_tool_calling.py   # live check of the provider's tool calling (2 LLM calls, toy tool)
 uv run python evals/probe_tool_schemas.py   # live check that the provider accepts the real tool schemas (1 LLM call)
 uv run python evals/probe_reasoning_effort.py   # live check of how the provider treats reasoning_effort (2 LLM calls, toy tool)
+uv run python evals/probe_reasoning_ab.py       # live A/B: the same request without and with reasoning_effort (2 LLM calls)
 uv run fra golden record runs/<run> --name <id>   # freeze a hand-checked run as an offline regression test
 ```
 
