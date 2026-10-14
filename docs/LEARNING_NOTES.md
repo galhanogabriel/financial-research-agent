@@ -537,3 +537,26 @@ Each has a different outcome on purpose. A model that stops early still leaves r
 - The model sends `resolve_company("Apple")` and `get_financials("0000320193", ...)` in one turn. What happens, what does it cost, and which rule would have been broken otherwise?
 - A question names two companies and the report shows one. Which two situations does code flag, and which one can it not see?
 - The design estimated 1,600 input tokens per loop call and the probe measured 2,123. What changed in the conclusion, and what did not?
+
+### 18. Adding a second mode without changing the first
+
+**The problem.** The agent must show its outcomes (a question back to the user, a cut-short run) on the same pages, through the same code, that the validated workflow uses. Every change to shared code is a chance to change Phase 1 output by accident, and Phase 1 output is what the agent is compared against.
+
+**Three techniques, used together.**
+1. **Freeze the old output before touching the code.** The golden replays check data, not pages. So six workflow pages and two real traces were rendered by the unchanged code and saved; the new code must reproduce them byte for byte. The only field normalised is the timestamp, because it is a clock reading, not logic. A snapshot written after the change would only prove that the code agrees with itself.
+2. **Make every change additive, with a default that means "as before".** `RunResult.loop` is a new last field defaulting to None. `report.json` gains an `agent` key only in agent mode. `run_start` gains `mode`, and a reader treats its absence as workflow. Old consumers and old traces keep working because nothing they read changed shape.
+3. **Put the difference behind a neutral hook.** `report()` asks `writes_report(data)` and `loop_summary()`. The workflow answers "if there is data" and "none"; the agent answers differently. The shared pipeline stays one piece of code, and the rule "a clarification calls no writer" lives with the agent.
+
+**When a fix is allowed to change old output.** "No company could be identified" was printed whenever no report was written, including when a company *was* found but had no data. Changing it alters workflow output, so the rule was narrow and stated in advance: change the sentence only where it was false, show by test that exactly one sentence changed, and confirm that no golden or baseline case reaches that path. Preserving a false sentence for the sake of stability would have been the wrong kind of compatibility.
+
+**Distinct outcomes need distinct pages.** A report, a partial report, no data, and a question back to the user are four different answers. The alternative for a clarification after some data had been gathered (show that data plus the question) was rejected: half a report with a question attached reads as an answer.
+
+**What the smoke runs added.** Both pages were right; one wording slip ("1 model calls") showed up only when a run actually made one call. The writer's input in agent mode was a third smaller than in workflow mode for the same question, because the agent asked for fewer series: cost depends on what the model chooses, not only on how many calls it makes.
+
+**Explain it yourself**
+- Why do the golden replays not protect the workflow's Markdown, and what does?
+- Why must the snapshots be captured before the renderer changes, and why is only the timestamp normalised?
+- A script reads `report.json` from an old workflow run and a new one. What differs, and why does the script not break?
+- Where does the rule "a clarification calls no writer" live, and why not in `report()`?
+- The agent retrieved Example Corp's data and then asked which Acme was meant. What does the user see, and where is the data?
+- Which workflow page changed in step 5, by how much, and why was that acceptable?

@@ -4,6 +4,31 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-14 — Phase 2, step 5: `--mode`, trace and rendering of agent outcomes
+
+Branch `phase2/step5-cli-rendering`, on top of `phase2/step4-agent-loop` (`c7acf18`). Design approved by the owner on 2026-10-14 (D1–D4); results approved for closure the same day, committed and pushed, not merged. `master` and both baseline tags are untouched.
+
+### Done
+- **Snapshots first.** Six workflow pages, one "found without data" page and two real Phase 1 traces with their `fra trace` output were captured from the unchanged `c7acf18` code, before the renderer was edited (`tests/fixtures/render/`, `tests/fixtures/trace/`, `tests/regression/test_render_snapshots.py`).
+- **`fra ask --mode workflow|agent`**, default `workflow`; `build_workflow(..., mode=)`.
+- **Rendering** (`LoopSummary`): clarification page with "Possible matches" from the provider's resolutions; incomplete-research banner; the corrected no-data sentence (D2); a mode line in agent mode; no writer and no data on a clarification (D1).
+- **Compatibility:** `RunResult.loop` (default None); `report.json["agent"]` in agent mode only; `run_start.mode` in both modes (D3); readable trace lines for the four agent events, all other events unchanged.
+- **Tests:** 374 → **409 passing**: 9 in `test_render_snapshots.py`, 26 in `tests/integration/test_modes_and_rendering.py` (written first; 22 of 26 failed before the implementation; 4 checked behaviour that already held). The three golden replays and all six workflow snapshots pass byte for byte.
+- **Live smoke runs** (D4, after the offline suite passed): Apple 5-year question, 4 calls, $0.00309, validation passed (12 numbers), citations valid; no-company question, 1 call, $0.00058, clarification page. A first attempt of the second failed with HTTP 503 after three retries ($0, no call completed) and was retried once. Total $0.00367; no `llm_fallback`; 7 provider retries (503), 3 of them in the failed attempt.
+- **Fixed from the smoke runs:** "1 model calls" / "1 loop calls".
+- **Docs:** PHASE-2 §10.9, LEARNING_NOTES §18, ARCHITECTURE, CLAUDE.md.
+
+### Open issues
+- Ending codes are untranslated on Portuguese pages; "A company was identified (…)" is singular for several names; a clarification page may repeat the candidates in the limitations.
+- Not observed live: a clarification with candidates, an incomplete ending, two companies.
+- **Carried to step 6:** per-mode eval expectations (§10.4), `plan.metrics` in agent mode, the cost comparison. The agent's Apple run: 1.76× the workflow (one sample).
+
+### Next
+- Step 5 closed (2026-10-14): diff, fixtures and smoke figures re-verified against the traces, committed and pushed.
+- **Step 6:** eval extensions and the workflow-versus-agent comparison. Not started.
+
+---
+
 ## 2026-10-13 — Phase 2, step 4: the agent loop
 
 Branch `phase2/step4-agent-loop`, on top of `phase2/pre-step4-reasoning-fallback` (`922b714`). Design approved by the owner on 2026-10-13 with six conditions. Results approved for closure by the owner on 2026-10-14; committed and pushed, not merged. `master` and both baseline tags are untouched.

@@ -24,10 +24,22 @@ def _slug(text: str, words: int = 5) -> str:
     return "-".join(re.findall(r"[a-z0-9]+", text.lower())[:words]) or "run"
 
 
-def build_workflow(settings: Settings, *, lang: str, use_cache: bool, question: str,
+MODES = ("workflow", "agent")
+
+
+def build_workflow(settings: Settings, *, lang: str, use_cache: bool, question: str, mode: str = "workflow",
                    http_transport=None, llm_transport=None):
-    """Wire the concrete pieces together. The transports are only overridden in tests."""
+    """Wire the concrete pieces together. The transports are only overridden in tests.
+
+    `mode` picks the research step: the Phase 1 plan + execute, or the Phase 2 agent loop.
+    Everything else is the same object graph. The default stays "workflow" until the evals
+    decide otherwise (PHASE-2 §9).
+    """
+    from fra.agent.loop import AgentResearch
     from fra.agent.workflow import ResearchWorkflow
+
+    if mode not in MODES:
+        raise ValueError(f"Unknown mode {mode!r}; expected one of {MODES}.")
 
     trace = RunTrace(settings.runs_dir, label=_slug(question))
     http = HttpClient(
@@ -49,14 +61,16 @@ def build_workflow(settings: Settings, *, lang: str, use_cache: bool, question: 
         on_event=trace.event,
         transport=llm_transport,
     )
-    return ResearchWorkflow(provider=EdgarProvider(http), llm=llm, trace=trace, lang=lang,
-                            max_cost_usd=settings.max_cost_per_run_usd)
+    research = AgentResearch if mode == "agent" else ResearchWorkflow
+    return research(provider=EdgarProvider(http), llm=llm, trace=trace, lang=lang,
+                    max_cost_usd=settings.max_cost_per_run_usd)
 
 
 def cmd_ask(args: argparse.Namespace) -> int:
     settings = load_settings()
     lang = args.lang or settings.report_language
-    workflow = build_workflow(settings, lang=lang, use_cache=not args.no_cache, question=args.question)
+    workflow = build_workflow(settings, lang=lang, use_cache=not args.no_cache, question=args.question,
+                              mode=args.mode)
     print(f"Researching with {settings.llm_model} … (trace: {workflow.trace.dir})", file=sys.stderr)
     try:
         result = workflow.run(args.question)
@@ -73,6 +87,10 @@ def cmd_ask(args: argparse.Namespace) -> int:
         f"est. {cost} at paid prices · validation {status}]\n[saved to {result.run_dir}]",
         file=sys.stderr,
     )
+    if result.loop is not None:   # agent mode only; the workflow summary is unchanged
+        n = result.loop.model_calls
+        print(f"[mode agent · research ended: {result.loop.ending} after {n} loop call{'' if n == 1 else 's'}]",
+              file=sys.stderr)
     return 0 if result.validation is None or result.validation.ok else 2
 
 
@@ -118,6 +136,8 @@ def main(argv: list[str] | None = None) -> int:
     ask.add_argument("question")
     ask.add_argument("--lang", choices=SUPPORTED_LANGUAGES, help="report language (default from REPORT_LANGUAGE)")
     ask.add_argument("--no-cache", action="store_true", help="ignore cached SEC data and fetch fresh copies")
+    ask.add_argument("--mode", choices=MODES, default="workflow",
+                     help="research step: the fixed plan (workflow, default) or the tool-calling agent")
     ask.set_defaults(func=cmd_ask)
 
     trace = sub.add_parser("trace", help="print the timeline of a run")

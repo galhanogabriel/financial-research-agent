@@ -1,0 +1,13 @@
+   1079 ms  run_start    {"question": "Compare Microsoft and Alphabet on revenue growth, operating margin and debt-to-equity for their latest fiscal year.", "lang": "en", "model": "gemini-3.1-flash-lite", "provider": "sec_edgar"}
+  24000 ms  llm_call     plan           gemini-3.1-flash-lite  in=853 out=138 (thinking=0)  22921 ms  $0.00042
+  24000 ms  plan         {"interpretation": "Compare the revenue growth, operating margin, and debt-to-equity ratio of Microsoft and Alphabet for the most recent fiscal year.", "companies": ["Microsoft", "Alphabet"], "metrics": ["revenue", "operating_income", "long_term_debt", "stockholders_equity"], "formulas": ["revenue_growth_yoy", "operating_margin", "debt_to_equity"], "num_years": 2, "fiscal_years": [], "is_advice_request": false, "out_of_scope_parts": []}
+  24016 ms  http_get     hit   https://www.sec.gov/files/company_tickers.json
+  24172 ms  resolve_company {"query": "Microsoft", "status": "found", "company": "MICROSOFT CORP", "candidates": []}
+  25125 ms  http_get     miss  https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json  4,881,196 bytes
+  25735 ms  resolve_company {"query": "Alphabet", "status": "found", "company": "Alphabet Inc.", "candidates": []}
+  26032 ms  http_get     miss  https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json  3,164,517 bytes
+  26672 ms  execute      {"companies": ["MICROSOFT CORP", "Alphabet Inc."], "sources": 4, "limitations": []}
+  51938 ms  retry        {"url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.78}
+  63344 ms  llm_call     write          gemini-3.1-flash-lite  in=3227 out=335 (thinking=0)  36672 ms  $0.00131
+  63360 ms  validation   {"attempt": 1, "ok": true, "numbers_checked": 6, "dates_checked": 2, "issues": []}
+  63360 ms  run_end      {"llm_calls": 2, "input_tokens": 4080, "output_tokens": 473, "cost_usd": 0.0017295000000000001, "validation_ok": true}

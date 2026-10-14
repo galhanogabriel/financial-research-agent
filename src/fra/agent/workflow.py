@@ -10,7 +10,7 @@ Read this file top to bottom to follow a run. The division of labour (ADR-0004):
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
@@ -31,7 +31,7 @@ from fra.errors import BudgetExceeded, NotFound
 from fra.llm.structured import complete_structured
 from fra.llm.types import LLMClient, LLMResponse, Message
 from fra.report.format import format_currency, format_formula_value
-from fra.report.render import RunMeta, render_markdown
+from fra.report.render import LoopSummary, RunMeta, render_markdown
 from fra.trace import RunTrace
 
 PROMPTS = Path(__file__).parent / "prompts"
@@ -49,9 +49,12 @@ class RunResult:
     markdown: str
     run_dir: Path
     trace: RunTrace
+    loop: LoopSummary | None = None     # agent mode only: how the research step ended
 
 
 class ResearchWorkflow:
+    mode = "workflow"
+
     def __init__(
         self,
         *,
@@ -73,7 +76,7 @@ class ResearchWorkflow:
 
     def run(self, question: str) -> RunResult:
         self.trace.event({"event": "run_start", "question": question, "lang": self.lang,
-                          "model": self.llm.model, "provider": self.provider.name})
+                          "model": self.llm.model, "provider": self.provider.name, "mode": self.mode})
 
         plan, data = self.research(question)
         return self.report(question, plan, data)
@@ -89,9 +92,10 @@ class ResearchWorkflow:
 
     def report(self, question: str, plan: ResearchPlan, data: ResearchData) -> RunResult:
         """Write, validate, render and save. The same in both modes."""
+        loop = self.loop_summary()
         written: WrittenReport | None = None
         validation: ValidationResult | None = None
-        if data.companies:
+        if self.writes_report(data):
             written, validation = self.write(question, plan, data)
             self.trace.save("written.json", written.model_dump_json(indent=2))
 
@@ -102,9 +106,9 @@ class ResearchWorkflow:
             cost_usd=self.trace.cost_usd if self.trace.cost_known else None,
             generated=datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %Z"),
         )
-        markdown = render_markdown(question, self.lang, plan, data, written, validation, meta)
+        markdown = render_markdown(question, self.lang, plan, data, written, validation, meta, loop)
         self.trace.save("report.md", markdown)
-        self.trace.save("report.json", json.dumps({
+        report = {
             "question": question,
             "lang": self.lang,
             "plan": plan.model_dump(),
@@ -113,12 +117,24 @@ class ResearchWorkflow:
             "validation": None if validation is None else {
                 "ok": validation.ok, "numbers_checked": validation.numbers_checked, "issues": validation.issues()},
             "meta": meta.__dict__,
-        }, indent=2, ensure_ascii=False, default=str))
+        }
+        if loop is not None:     # an added key: workflow reports keep exactly their Phase 1 keys
+            report["agent"] = {"mode": self.mode, **asdict(loop)}
+        self.trace.save("report.json", json.dumps(report, indent=2, ensure_ascii=False, default=str))
         self.trace.event({"event": "run_end", "llm_calls": self.trace.llm_calls,
                           "input_tokens": self.trace.input_tokens, "output_tokens": self.trace.output_tokens,
                           "cost_usd": meta.cost_usd,
                           "validation_ok": None if validation is None else validation.ok})
-        return RunResult(question, self.lang, plan, data, written, validation, markdown, self.trace.dir, self.trace)
+        return RunResult(question, self.lang, plan, data, written, validation, markdown, self.trace.dir, self.trace,
+                         loop)
+
+    def writes_report(self, data: ResearchData) -> bool:
+        """Whether the writer is called: only when there is data to write about."""
+        return bool(data.companies)
+
+    def loop_summary(self) -> LoopSummary | None:
+        """How an agent's research step ended; None in workflow mode, which has no loop."""
+        return None
 
     def _on_llm_response(self, response: LLMResponse, step: str) -> None:
         self.trace.llm_call(response, step)

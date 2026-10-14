@@ -1,0 +1,12 @@
+{"t_ms": 2109, "event": "run_start", "question": "How did Apple's revenue and net margin evolve over the last 5 fiscal years?", "lang": "en", "model": "gemini-3.1-flash-lite", "provider": "sec_edgar"}
+{"t_ms": 28109, "event": "retry", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.79}
+{"t_ms": 42531, "event": "llm_call", "step": "plan", "model": "gemini-3.1-flash-lite", "finish_reason": "stop", "input_tokens": 849, "output_tokens": 215, "reasoning_tokens": 0, "cached_input_tokens": 0, "latency_ms": 40391, "cost_usd": 0.00053475}
+{"t_ms": 42547, "event": "plan", "interpretation": "Analyze the trend of Apple's revenue and net profit margin over the past five fiscal years.", "companies": ["Apple"], "metrics": ["revenue", "net_income"], "formulas": ["net_margin"], "num_years": 5, "fiscal_years": [], "is_advice_request": false, "out_of_scope_parts": []}
+{"t_ms": 43281, "event": "http_get", "url": "https://www.sec.gov/files/company_tickers.json", "cache": "miss", "status": 200, "bytes": 798244, "duration_ms": 734}
+{"t_ms": 43562, "event": "resolve_company", "query": "Apple", "status": "found", "company": "Apple Inc.", "candidates": []}
+{"t_ms": 43984, "event": "http_get", "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json", "cache": "miss", "status": 200, "bytes": 3789099, "duration_ms": 422}
+{"t_ms": 44359, "event": "execute", "companies": ["Apple Inc."], "sources": 3, "limitations": []}
+{"t_ms": 47734, "event": "retry", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.78}
+{"t_ms": 54984, "event": "llm_call", "step": "write", "model": "gemini-3.1-flash-lite", "finish_reason": "stop", "input_tokens": 1518, "output_tokens": 540, "reasoning_tokens": 0, "cached_input_tokens": 0, "latency_ms": 10609, "cost_usd": 0.0011895}
+{"t_ms": 54984, "event": "validation", "attempt": 1, "ok": true, "numbers_checked": 13, "issues": []}
+{"t_ms": 55109, "event": "run_end", "llm_calls": 2, "input_tokens": 2367, "output_tokens": 755, "cost_usd": 0.00172425, "validation_ok": true}

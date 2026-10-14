@@ -50,6 +50,7 @@ from fra.agent.workflow import ResearchWorkflow
 from fra.errors import LLMOutputError
 from fra.llm.structured import complete_structured
 from fra.llm.types import LLMClient, LLMResponse, Message, ToolCall, ToolSpec
+from fra.report.render import LoopSummary
 from fra.trace import RunTrace
 
 PROMPTS = Path(__file__).parent / "prompts"
@@ -245,7 +246,8 @@ def _trace_call(trace: RunTrace, turn: int, call: ToolCall, status: str, kind: s
 class AgentResearch(ResearchWorkflow):
     """`ResearchWorkflow` with `research()` replaced. `report()` (write, validate, render) is Phase 1's."""
 
-    outcome: LoopOutcome | None = None      # how the loop ended, for the caller (and step 5's rendering)
+    mode = "agent"
+    outcome: LoopOutcome | None = None      # how the loop ended, for the caller and the renderer
 
     def research(self, question: str) -> tuple[ResearchPlan, ResearchData]:
         registry = ToolRegistry(ToolSession(provider=self.provider))
@@ -264,6 +266,18 @@ class AgentResearch(ResearchWorkflow):
         self.trace.event({"event": "adapted", "companies": [c.company.name for c in data.companies],
                           "sources": len(data.sources), "limitations": data.limitations})
         return plan, data
+
+    def writes_report(self, data: ResearchData) -> bool:
+        # A clarification ends the run with a question, even if some data was already gathered:
+        # half a report with a question attached would read as an answer (owner decision D1).
+        # The gathered data stays in data.json and the trace.
+        return self.outcome is not None and self.outcome.ending != "clarification" and super().writes_report(data)
+
+    def loop_summary(self) -> LoopSummary | None:
+        if self.outcome is None:
+            return None
+        return LoopSummary(ending=self.outcome.ending, model_calls=self.outcome.model_calls,
+                           clarification=self.outcome.clarification)
 
     def classify(self, question: str, ending: str) -> Judgement:
         """Ask for the judgement the loop did not deliver. Sees the question only: no tools, no history."""

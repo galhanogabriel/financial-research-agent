@@ -18,6 +18,21 @@ from fra.report.format import format_currency, format_formula_value
 from fra.report.i18n import t
 
 
+@dataclass(frozen=True)
+class LoopSummary:
+    """How an agent run's research step ended (fra.agent.loop). Workflow runs have none.
+
+    Kept here, as plain fields, so the renderer needs nothing from the agent package.
+    """
+
+    ending: str                     # finished | clarification | text | stalled | max_calls
+    model_calls: int
+    clarification: str | None = None
+
+
+EARLY_ENDINGS = ("text", "stalled", "max_calls")
+
+
 @dataclass
 class RunMeta:
     model: str
@@ -100,15 +115,26 @@ def render_markdown(
     written: WrittenReport | None,
     validation: ValidationResult | None,
     meta: RunMeta,
+    loop: LoopSummary | None = None,
 ) -> str:
-    title = written.title if written else plan.interpretation
+    # `loop` is None in workflow mode, and every branch below that reads it is skipped.
+    clarifying = loop is not None and loop.ending == "clarification"
+    if clarifying:
+        title = t(lang, "clarification_title")
+    else:
+        title = written.title if written else plan.interpretation
     out = [f"# {title}", ""]
     if plan.is_advice_request:
         out += [f"> {t(lang, 'advice_notice')}", ""]
+    if loop is not None and loop.ending in EARLY_ENDINGS:
+        reason = t(lang, f"ending_{loop.ending}", n=loop.model_calls)
+        out += [f"> {t(lang, 'incomplete_banner', reason=reason)}", ""]
     out += [f"**{t(lang, 'question')}:** {question}", ""]
 
-    if written is None:
-        out += [t(lang, "no_company"), ""]
+    if clarifying:
+        out += _clarification(loop, data, lang)
+    elif written is None:
+        out += [_no_report(data, lang), ""]
     else:
         out += [f"## {t(lang, 'summary')}", "", written.summary, "", f"## {t(lang, 'findings')}", ""]
         for finding in written.findings:
@@ -116,7 +142,7 @@ def render_markdown(
             out.append(f"- {finding.text}{cites}")
         out.append("")
 
-    if data.companies:
+    if data.companies and not clarifying:
         out += [f"## {t(lang, 'data')}", "", f"*{t(lang, 'fye_note')} {t(lang, 'vintage_note')}*", ""]
         for c in data.companies:
             out.append(_company_section(c, plan, data, lang))
@@ -134,7 +160,7 @@ def render_markdown(
             out += [f"- {issue}" for issue in validation.issues()]
         out.append("")
 
-    if data.sources:
+    if data.sources and not clarifying:
         out += [f"## {t(lang, 'sources')}", ""]
         for sid, s in data.sources.items():
             facts = ", ".join(data.source_facts.get(sid, []))
@@ -151,6 +177,11 @@ def render_markdown(
         f"- {t(lang, 'tokens')}: {meta.input_tokens:,} / {meta.output_tokens:,}",
         f"- {t(lang, 'cost')}: {cost}",
         f"- {t(lang, 'generated')}: {meta.generated}",
+    ]
+    if loop is not None:
+        out.append(f"- {t(lang, 'mode')}: {t(lang, 'mode_agent')} · {t(lang, 'research_ended')}: {loop.ending} "
+                   f"({loop.model_calls} {t(lang, 'model_call' if loop.model_calls == 1 else 'model_calls')})")
+    out += [
         "",
         "---",
         "",
@@ -158,3 +189,24 @@ def render_markdown(
         "",
     ]
     return "\n".join(out)
+
+
+def _clarification(loop: LoopSummary, data: ResearchData, lang: str) -> list[str]:
+    """The question back to the user, and the companies the source itself listed as candidates.
+
+    The question was checked for figures and dates by the loop. The candidates come from the
+    provider's resolution records, never from the model's text.
+    """
+    out = [f"## {t(lang, 'clarification')}", "", f"> {loop.clarification}", ""]
+    candidates = {c.source_company_id: c for r in data.resolutions if r.status == "ambiguous" for c in r.candidates}
+    if candidates:
+        out += [f"### {t(lang, 'possible_matches')}", ""]
+        out += [f"- {c.name} ({' · '.join([*c.tickers, f'CIK {c.source_company_id}'])})" for c in candidates.values()]
+        out.append("")
+    return out
+
+
+def _no_report(data: ResearchData, lang: str) -> str:
+    """Why there is no report. "No company could be identified" only when that is true."""
+    found = list(dict.fromkeys(r.company.name for r in data.resolutions if r.status == "found" and r.company))
+    return t(lang, "no_data_retrieved", names=", ".join(found)) if found else t(lang, "no_company")

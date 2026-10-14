@@ -1,6 +1,6 @@
 # Phase 2 design — the tool-calling agent
 
-*Status: approved 2026-10-06 (§9). Steps 1 and 2 of §8 are implemented (2026-10-07), step 3 on 2026-10-08, step 4 on 2026-10-13. The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
+*Status: approved 2026-10-06 (§9). Steps 1 and 2 of §8 are implemented (2026-10-07), step 3 on 2026-10-08, step 4 on 2026-10-13, step 5 on 2026-10-14. The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
 
 ## 1. Review of Phase 1 against its acceptance criteria
 
@@ -475,3 +475,54 @@ Both reach the report and the writer's `not_available`. What code cannot see: a 
 - The prompt carries no metric or formula descriptions. The probe's choice was sensible; one sample.
 - The classification call and the writer call can still trigger the broad `json_schema` fallback (any HTTP 400).
 - The live probe is one sample of two questions. It says nothing about two-company questions, ambiguous names, or how often the model ends in text.
+
+### 10.9 Step 5 as built: mode selection, trace and rendering
+
+Design approved by the owner on 2026-10-14 with decisions D1–D4. Where §4 differs, this section is right.
+
+**What exists.**
+- `fra ask --mode workflow|agent`, default `workflow`. `build_workflow(..., mode=)` picks `ResearchWorkflow` or `AgentResearch`; the rest of the object graph is the same. An unknown mode is refused. `run_evals.py` is unchanged and still builds the workflow.
+- `LoopSummary` (`fra.report.render`): ending, model calls, clarification. Plain fields, so the renderer imports nothing from `fra.agent`.
+- Two neutral hooks on `ResearchWorkflow`: `loop_summary()` (None) and `writes_report(data)` (`bool(data.companies)`). `AgentResearch` overrides both. `report()` is still the one shared write–validate–render–save path.
+- `RunResult.loop` (last field, default None), `report.json["agent"]` (agent mode only), `run_start.mode` (both modes).
+- `fra trace` prints `tool_call`, `loop_end`, `adapted` and `classification_failed` as readable lines.
+
+**The outcomes on the page.**
+
+| Outcome | Title | Body | Data, checks, sources |
+|---|---|---|---|
+| Report | the writer's | summary and findings | shown |
+| Incomplete, with data (`text`, `stalled`, `max_calls`) | the writer's | banner under the title, then the report | shown |
+| Incomplete, without data | interpretation | banner, then the no-report sentence | none |
+| No data | interpretation | "No company could be identified" only if no resolution found a company; otherwise "A company was identified (…), but no financial data was retrieved" | none |
+| Clarification | "Clarification needed" | the model's question (checked for figures in step 4), then "Possible matches" from the provider's ambiguous resolutions | none, even if data was gathered |
+
+Agent pages also get a "Mode: agent · research ended: … (n model calls)" line under Run details. Workflow pages get none of the agent elements.
+
+**Decisions.**
+- **D1, a clarification wins over gathered data.** No writer call and no data on the page. The data stays in `data.json`, `RunResult.data` and the trace.
+- **D2, the corrected sentence applies in both modes.** It changes workflow output only for a company found without XBRL data, where the old sentence was false. A test shows that exactly that sentence changed.
+- **D3, `mode` in every new `run_start`.** Older traces lack it and print as before.
+
+**Evidence that Phase 1 output is unchanged.** `tests/regression/test_render_snapshots.py`:
+- six workflow pages (happy path, Portuguese, advice, not found, ambiguous, corrected draft) were rendered by the unchanged step 4 code (`c7acf18`) before the renderer was touched. Today's code reproduces them byte for byte, with only the "Generated" timestamp normalised;
+- two real Phase 1 traces from the owner's runs and their `fra trace` output, also frozen at `c7acf18`, print identically.
+
+**Live smoke runs (2026-10-14, `fra ask --mode agent`, `gemini-3.1-flash-lite`, `reasoning_effort` unset).**
+
+| Question | Calls | Tokens in / out | Cost | Result |
+|---|---:|---:|---:|---|
+| Apple revenue and net margin, last 5 fiscal years | 4 (3 loop + write) | 8,477 / 644 | $0.00309 | `finished`. Validation passed: 12 numbers, 0 issues; 3 sources, citations valid. Values equal the Phase 1 hand-checked figures |
+| Which year had the largest decline in revenue? | 1 | 2,114 / 35 | $0.00058 | `clarification`: "Could you please specify which company you are interested in?" No data, no writer call |
+| (first attempt of the second question) | 0 | 0 / 0 | $0 | HTTP 503 after three retries; the run failed with `SourceUnavailable`, as designed. Retried once |
+
+- Total **$0.00367**. No `llm_fallback` in any of the three traces. 7 provider retries (503): 3 in the Apple run, 3 in the failed attempt, 1 in the clarification run.
+- The Apple run cost 1.76× its workflow baseline ($0.00175). The writer's input was 1,518 tokens, not the 2,265 of the workflow run: the agent requested `revenue` and `net_margin` only, so the writer received fewer series. One sample.
+- Fixed after the smoke run: "1 model calls" and "1 loop calls" (plural with one call) in the page, the CLI and the trace.
+
+**Limitations.**
+- The ending code (`finished`, `clarification`, …) is shown untranslated on Portuguese pages; the surrounding text is translated. The limitation notes from step 4 stay English, like all limitation lines.
+- "A company was identified (…)" is singular wording even if several are named.
+- On a clarification page the limitations section can repeat the candidates ("matches several companies"), and says "None detected" when there were none.
+- The two data tools of one turn each read the provider's series (cache hits, no network), as in step 4.
+- Not yet observed live: a clarification with candidates, an incomplete ending, two companies. Step 6 runs the eval suite in both modes.

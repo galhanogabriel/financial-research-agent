@@ -1,6 +1,6 @@
 # Architecture
 
-*Living document. Current as of Phase 2, step 4 (the default run is still the Phase 1 workflow). The full Phase 0 analysis (alternatives, costs, roadmap) is in the project's design notes; decisions are recorded in `docs/decisions/`.*
+*Living document. Current as of Phase 2, step 5 (the default run is still the Phase 1 workflow; `--mode agent` runs the agent). The full Phase 0 analysis (alternatives, costs, roadmap) is in the project's design notes; decisions are recorded in `docs/decisions/`.*
 
 ## One-paragraph summary
 
@@ -34,11 +34,11 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 
 | Module | Responsibility | Knows about |
 |---|---|---|
-| `fra.cli` | Parse commands; **wire concrete implementations together** (the only place that does) | everything |
+| `fra.cli` | Parse commands; **wire concrete implementations together** (the only place that does). `fra ask --mode workflow\|agent` (default `workflow`) chooses `ResearchWorkflow` or `AgentResearch` | everything |
 | `fra.config` | Load settings and secrets from `.env` / environment | — |
 | `fra.errors` | Typed errors (retryable vs. not, missing vs. broken) | — |
 | `fra.agent.workflow` | The 3-step orchestration, budget checks, the correction loop. `run()` is `research()` (plan + execute) then `report()` (write, validate, render, save) | interfaces only |
-| `fra.agent.loop` | Phase 2 agent loop: the model calls tools until it ends the research or a limit stops it. Owns the two control tools (`finish_research`, `ask_clarification`), the judgement about the question and its fallback call, and the coverage notes. `AgentResearch` replaces `research()` only. Not selectable from the CLI yet | tools, state, validator, workflow, `fra.llm` types |
+| `fra.agent.loop` | Phase 2 agent loop: the model calls tools until it ends the research or a limit stops it. Owns the two control tools (`finish_research`, `ask_clarification`), the judgement about the question and its fallback call, and the coverage notes. `AgentResearch` replaces `research()` only. Selected with `fra ask --mode agent`. Overrides `loop_summary()` and `writes_report()`: a clarification ending calls no writer | tools, state, validator, workflow, `fra.llm` types |
 | `fra.agent.schemas` | `ResearchPlan`, `ResearchData`, `WrittenReport` | — |
 | `fra.agent.tools` | Phase 2 tool registry and the three data tools (`resolve_company`, `get_financials`, `calculate_indicators`): argument validation, recoverable errors, duplicate detection. Handlers only call the provider, the formula registry and the formatters. Used by the agent loop | provider interface, formulas, formatters, `fra.llm` types |
 | `fra.agent.state` | Phase 2 `ResearchState`: resolutions, fetched series with their sources, and a log of successful data calls. Enforces the limits (3 companies, 10 visible years per company). `adapt` turns it into the Phase 1 `(ResearchPlan, ResearchData)` pair. Used by the agent loop | schemas, assembly, formulas |
@@ -54,8 +54,8 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | `fra.llm.openai_compat` | The only code that knows the provider's wire format, including tool calls. It translates them; it never parses arguments or runs a tool | httpx, retry policy |
 | `fra.llm.structured` | JSON output → pydantic object, one repair attempt | LLM interface |
 | `fra.llm.pricing` | Price table → estimated cost per call | — |
-| `fra.report.*` | Markdown rendering, number formatting, all fixed text in en/pt | schemas |
-| `fra.trace` | JSONL event log and run artifacts | — |
+| `fra.report.*` | Markdown rendering, number formatting, all fixed text in en/pt. `LoopSummary` carries an agent run's ending to the renderer (clarification page, incomplete-research banner, mode line); workflow pages are pinned by snapshots | schemas |
+| `fra.trace` | JSONL event log and run artifacts; `fra trace` formatting, with readable lines for the agent's events. `run_start` records `mode` | — |
 | `fra.evaluation` + `evals/` | Eval cases (TOML), checks, runner, per-case report; `EVALUATOR_VERSION` is recorded in every result file | workflow |
 | `fra.golden` + `tests/regression/` | Record hand-checked live runs; replay them offline as regression tests | workflow, EDGAR normalisation |
 
@@ -69,7 +69,7 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | A provider with a different format (e.g. Anthropic) | new adapter implementing `LLMClient` | workflow, prompts |
 | Brazilian companies (CVM) | `fra.data.cvm` implementing `FinancialDataProvider`; its own concept mapping | workflow, formulas, validator, renderer |
 | IFRS / 20-F filers | `ifrs-full` candidates + non-USD handling in the EDGAR provider | workflow |
-| Tool-calling agent (Phase 2) | Tool types in `fra.llm.types` and the registry in `fra.agent.tools`, `ResearchState` and its adapter in `fra.agent.state` (done); `fra.agent.loop` (done); the `--mode` flag and its rendering (not built) | data layer, formulas, validator, renderer |
+| Tool-calling agent (Phase 2) | Tool types in `fra.llm.types` and the registry in `fra.agent.tools`, `ResearchState` and its adapter in `fra.agent.state` (done); `fra.agent.loop`, `--mode`, rendering of agent outcomes (done); per-mode evals (step 6) | data layer, formulas, validator, renderer |
 | RAG over filing text (Phase 4) | new retrieval module + a tool | structured-data path |
 
 ## Operational behaviour
@@ -93,7 +93,7 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
     - The adapter counts `total − prompt` as billed output, so these tokens are included in every cost estimate.
   - **Default:** `reasoning_effort` is not sent unless `LLM_REASONING_EFFORT` is set (`Settings` default `None`; `.env.example` leaves it empty).
 - **No silent data fallback:** if EDGAR fails, the run fails with a clear error.
-- **Agent loop (`fra.agent.loop`, not selectable from the CLI until step 5):**
+- **Agent loop (`fra.agent.loop`, `fra ask --mode agent`):**
   - at most 8 model calls in the loop; two consecutive turns without a successful tool call end it;
   - the runtime budget is checked before every model call, including the classification and the writer;
   - a request the model got wrong is returned to it as an error result; an outage is raised and ends the run;

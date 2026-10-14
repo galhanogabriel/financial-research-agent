@@ -65,6 +65,30 @@ class RunTrace:
         return path
 
 
+def _tool_call(e: dict[str, Any]) -> str:
+    status = e["status"] + (f" {e['kind']}" if e.get("kind") else "")
+    return f"turn {e['turn']}  {e['name']:<21} {status:<22} {e['arguments']}"
+
+
+def _loop_end(e: dict[str, Any]) -> str:
+    n = e["model_calls"]
+    text = f"{e['ending']} after {n} model call{'' if n == 1 else 's'}"
+    return text + (f': "{e["clarification"]}"' if e.get("clarification") else "")
+
+
+def _adapted(e: dict[str, Any]) -> str:
+    return (f"companies: {', '.join(e['companies']) or 'none'} · sources: {e['sources']} · "
+            f"limitations: {len(e['limitations'])}")
+
+
+AGENT_EVENTS = {
+    "tool_call": _tool_call,
+    "loop_end": _loop_end,
+    "adapted": _adapted,
+    "classification_failed": lambda e: f"ending {e['ending']}: {e['error']}",
+}
+
+
 def format_trace(run_dir: str | Path) -> str:
     """Human-readable timeline of a run (used by `fra trace`)."""
     lines = []
@@ -78,6 +102,8 @@ def format_trace(run_dir: str | Path) -> str:
                       f"(thinking={e['reasoning_tokens']})  {e['latency_ms']} ms  {cost}")
         elif kind == "http_get":
             detail = f"{e['cache']:<5} {e['url']}" + (f"  {e.get('bytes', 0):,} bytes" if e["cache"] == "miss" else "")
+        elif kind in AGENT_EVENTS:     # Phase 2 agent events; every older kind prints as before
+            detail = AGENT_EVENTS[kind](e)
         else:
             detail = json.dumps(e, ensure_ascii=False)
         lines.append(f"{t}  {kind:<12} {detail}")
