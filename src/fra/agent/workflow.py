@@ -75,12 +75,20 @@ class ResearchWorkflow:
         self.trace.event({"event": "run_start", "question": question, "lang": self.lang,
                           "model": self.llm.model, "provider": self.provider.name})
 
+        plan, data = self.research(question)
+        return self.report(question, plan, data)
+
+    def research(self, question: str) -> tuple[ResearchPlan, ResearchData]:
+        """What to show and the data for it. Agent mode replaces only this (fra.agent.loop)."""
         plan = self.plan(question)
         self.trace.save("plan.json", plan.model_dump_json(indent=2))
 
         data = self.execute(plan)
         self.trace.save("data.json", data.model_dump_json(indent=2))
+        return plan, data
 
+    def report(self, question: str, plan: ResearchPlan, data: ResearchData) -> RunResult:
+        """Write, validate, render and save. The same in both modes."""
         written: WrittenReport | None = None
         validation: ValidationResult | None = None
         if data.companies:

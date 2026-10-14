@@ -479,3 +479,61 @@ Two things did hold up. The provider does not label these tokens (`reasoning_tok
 - Why not simply match the text `reasoning_effort` anywhere in the response?
 - A new provider rejects the parameter with "thinking is disabled for this model". What happens, and what are the two ways to deal with it?
 - What must be true of `reasoning_effort` for the workflow-versus-agent cost comparison to be fair?
+
+### 17. The agent loop: who decides what, and how it stops
+
+**Concept.** An agent loop is a `for` loop around a chat API. Each pass sends the conversation so far, and the model answers with requests to run tools. Code runs them, appends the results, and goes round again. What makes it an *agent* is only this: the model chooses the next step after seeing the last result. Everything else here is about keeping that one freedom from costing us the properties Phase 1 established.
+
+**What the model decides, and what it does not.**
+
+| The model decides | Code decides |
+|---|---|
+| Which company names to look up | Which company a name is |
+| Which metrics and indicators, for how many years | Every value, every calculation, every citation |
+| When it has enough | Whether that claim is acceptable, and when to stop regardless |
+| Three judgements about the question | What a missing judgement means (nothing is assumed) |
+
+**The conversation is not the result.** The loop returns a `ResearchState` that the tools filled, plus how it ended. The messages are thrown away. That is why the model's plain text can simply be discarded: nothing downstream was going to read it.
+
+**A loop needs more than one way to stop.**
+- **The model says so:** `finish_research` or `ask_clarification`.
+- **A count:** 8 model calls.
+- **No progress:** two turns in a row in which nothing succeeded. This one rule covers a model repeating a call, repeating a mistake, or asking for a company it never resolved.
+- **Money:** the run's budget, checked before every call.
+- **The world:** an outage is raised, not handed to the model.
+
+Each has a different outcome on purpose. A model that stops early still leaves real data behind, so the report is built and says it is partial. A budget or an outage ends the run, because nothing the model does can fix either.
+
+**Ending tools are tools only in appearance.** `finish_research` is offered to the model like `get_financials`, because a tool call is the only structured thing a model can say during a tool conversation: tools and a JSON schema cannot be combined in one request. But it runs nothing. It is the model handing over three fields, validated by pydantic like any other arguments. It lives in the loop, not the registry, because the registry's contract is "run this and tell the model what happened".
+
+**A judgement that must never be defaulted.** Whether the question asks for investment advice is a judgement only the model can make, and two of the guardrail's three layers read it. The loop can end without the model having said it (text, a stall, the call limit). Three options:
+- default it to false: the guardrail silently loses two layers exactly when the model misbehaved;
+- default it to true: a normal question gets a refusal it did not earn;
+- **ask**: one small extra call that sees only the question. If that fails too, there is no report.
+
+"Fail without a report" sounds harsh, and it is the safe direction: a missing report costs a retry, a report built on an assumed flag can be wrong in the one way this tool must not be.
+
+**"Parallel" tool calls are sequential here, and that hid a hole.** The model may send several calls in one turn; code runs them in order. Checking whether two data calls in one turn interfere turned up something else: a data call placed after `resolve_company` in the *same* turn passed the "this id was resolved in this run" check, although the model had not yet seen any id. It could only have come from the model's memory, which is exactly what the check is for. The loop now only accepts ids that were visible before the turn began. The lesson is about the wording of an invariant: "resolved in this run" and "shown to the model" were the same thing until several calls shared a turn.
+
+**Partial work must look partial.** A report on one company, in answer to a question about two, reads as complete unless something says otherwise. Code cannot understand the question, but it can state two facts it does know: the loop was cut short, and a company was identified without data being retrieved. Both go first in the limitations and into what the writer is given. What code cannot know is stated as a limitation of the design, not papered over.
+
+**Estimates are for deciding what to measure.** The design estimated 1,600 input tokens for the first loop call; the live probe measured 2,123. The prompt was a third longer than guessed and the two ending tools' schemas cost more than twice the guess. The cost per question moved from 76% to 85% of the limit. Nothing was wrong, and nothing was decided on the estimate, which is the point of labelling it one.
+
+**What the live probe added that no offline test could.** With the real prompt and schemas, the model resolved, asked for both data tools in one turn, and ended with `finish_research`; it asked a clarifying question in one call when no company was named; and the provider's signatures survived three turns. One sample of each: it shows the design works, not how often.
+
+**The alternative we did not take.** Always make a small "triage" call before the loop, so the three judgements exist on every path and `finish_research` needs no arguments. One code path instead of two. But it adds a call, several seconds and one more chance of a provider outage to every run, to protect against endings that should be rare.
+
+**Limitations you should be able to state.**
+- The loop cannot be selected from the command line yet; a clarification question is stored but not shown.
+- A company the model never looked up, in a run the model ended normally, leaves nothing for code to report.
+- Exact duplicate detection lets a reordered request run twice.
+- The cost margin is about one extra model call per run, estimated from one sample.
+
+**Explain it yourself**
+- Name the five ways the loop can stop. For each: is a report produced, and why?
+- The model answers "Apple's revenue was $394 billion" instead of calling a tool. Where does that sentence go?
+- Why is `finish_research` offered as a tool, and why is it not in the registry?
+- The loop hits the call limit on a question that asked whether to buy a stock. Follow the advice flag from there to the rendered notice. What happens if the extra call returns invalid JSON twice?
+- The model sends `resolve_company("Apple")` and `get_financials("0000320193", ...)` in one turn. What happens, what does it cost, and which rule would have been broken otherwise?
+- A question names two companies and the report shows one. Which two situations does code flag, and which one can it not see?
+- The design estimated 1,600 input tokens per loop call and the probe measured 2,123. What changed in the conclusion, and what did not?

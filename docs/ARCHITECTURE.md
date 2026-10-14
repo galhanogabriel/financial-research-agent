@@ -1,6 +1,6 @@
 # Architecture
 
-*Living document. Current as of Phase 1. The full Phase 0 analysis (alternatives, costs, roadmap) is in the project's design notes; decisions are recorded in `docs/decisions/`.*
+*Living document. Current as of Phase 2, step 4 (the default run is still the Phase 1 workflow). The full Phase 0 analysis (alternatives, costs, roadmap) is in the project's design notes; decisions are recorded in `docs/decisions/`.*
 
 ## One-paragraph summary
 
@@ -37,10 +37,11 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | `fra.cli` | Parse commands; **wire concrete implementations together** (the only place that does) | everything |
 | `fra.config` | Load settings and secrets from `.env` / environment | — |
 | `fra.errors` | Typed errors (retryable vs. not, missing vs. broken) | — |
-| `fra.agent.workflow` | The 3-step orchestration, budget checks, the correction loop | interfaces only |
+| `fra.agent.workflow` | The 3-step orchestration, budget checks, the correction loop. `run()` is `research()` (plan + execute) then `report()` (write, validate, render, save) | interfaces only |
+| `fra.agent.loop` | Phase 2 agent loop: the model calls tools until it ends the research or a limit stops it. Owns the two control tools (`finish_research`, `ask_clarification`), the judgement about the question and its fallback call, and the coverage notes. `AgentResearch` replaces `research()` only. Not selectable from the CLI yet | tools, state, validator, workflow, `fra.llm` types |
 | `fra.agent.schemas` | `ResearchPlan`, `ResearchData`, `WrittenReport` | — |
-| `fra.agent.tools` | Phase 2 tool registry and the three data tools (`resolve_company`, `get_financials`, `calculate_indicators`): argument validation, recoverable errors, duplicate detection. Handlers only call the provider, the formula registry and the formatters. Not used by any run yet | provider interface, formulas, formatters, `fra.llm` types |
-| `fra.agent.state` | Phase 2 `ResearchState`: resolutions, fetched series with their sources, and a log of successful data calls. Enforces the limits (3 companies, 10 visible years per company). `adapt` turns it into the Phase 1 `(ResearchPlan, ResearchData)` pair. Not used by any run yet | schemas, assembly, formulas |
+| `fra.agent.tools` | Phase 2 tool registry and the three data tools (`resolve_company`, `get_financials`, `calculate_indicators`): argument validation, recoverable errors, duplicate detection. Handlers only call the provider, the formula registry and the formatters. Used by the agent loop | provider interface, formulas, formatters, `fra.llm` types |
+| `fra.agent.state` | Phase 2 `ResearchState`: resolutions, fetched series with their sources, and a log of successful data calls. Enforces the limits (3 companies, 10 visible years per company). `adapt` turns it into the Phase 1 `(ResearchPlan, ResearchData)` pair. Used by the agent loop | schemas, assembly, formulas |
 | `fra.agent.assembly` | Per-company assembly shared by `workflow.execute` and `state.adapt`: `fx.compute`, prior-year retention, limitations, source IDs. Pure functions | schemas, formulas, provider types |
 | `fra.analysis.years` | `select_years`: which fiscal years a request covers; one rule for the workflow and the tools | provider types |
 | `fra.agent.validate` | Numeric grounding, date grounding (ADR-0007) and citation checks; en/pt number and date parsing | schemas |
@@ -68,7 +69,7 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | A provider with a different format (e.g. Anthropic) | new adapter implementing `LLMClient` | workflow, prompts |
 | Brazilian companies (CVM) | `fra.data.cvm` implementing `FinancialDataProvider`; its own concept mapping | workflow, formulas, validator, renderer |
 | IFRS / 20-F filers | `ifrs-full` candidates + non-USD handling in the EDGAR provider | workflow |
-| Tool-calling agent (Phase 2) | Tool types in `fra.llm.types` and the registry in `fra.agent.tools`, `ResearchState` and its adapter in `fra.agent.state` (done); `fra.agent.loop` (not built) | data layer, formulas, validator, renderer |
+| Tool-calling agent (Phase 2) | Tool types in `fra.llm.types` and the registry in `fra.agent.tools`, `ResearchState` and its adapter in `fra.agent.state` (done); `fra.agent.loop` (done); the `--mode` flag and its rendering (not built) | data layer, formulas, validator, renderer |
 | RAG over filing text (Phase 4) | new retrieval module + a tool | structured-data path |
 
 ## Operational behaviour
@@ -92,7 +93,15 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
     - The adapter counts `total − prompt` as billed output, so these tokens are included in every cost estimate.
   - **Default:** `reasoning_effort` is not sent unless `LLM_REASONING_EFFORT` is set (`Settings` default `None`; `.env.example` leaves it empty).
 - **No silent data fallback:** if EDGAR fails, the run fails with a clear error.
-- **Tool calling (not yet used by any run):** `complete(..., tools=[...])` may return `tool_calls`.
+- **Agent loop (`fra.agent.loop`, not selectable from the CLI until step 5):**
+  - at most 8 model calls in the loop; two consecutive turns without a successful tool call end it;
+  - the runtime budget is checked before every model call, including the classification and the writer;
+  - a request the model got wrong is returned to it as an error result; an outage is raised and ends the run;
+  - plain text from the model ends the loop and is discarded;
+  - if the loop ends without `finish_research`, one classification call supplies the judgement about the question. If that fails, the run fails without a report;
+  - an early ending, and any company identified without data, are written as the first limitations;
+  - `evals/probe_agent_loop.py` checks the loop live; its recording is replayed offline by `tests/unit/test_agent_loop_contract.py`.
+- **Tool calling:** `complete(..., tools=[...])` may return `tool_calls`.
   - Whatever the provider attaches to a call is kept in `ToolCall.provider_extra` and sent back unchanged; Gemini rejects the follow-up request without it.
   - `evals/probe_tool_calling.py` checks this live; its recording is replayed offline by `tests/unit/test_llm_tool_contract.py`.
 

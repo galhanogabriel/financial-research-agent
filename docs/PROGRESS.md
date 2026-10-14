@@ -4,6 +4,47 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-13 — Phase 2, step 4: the agent loop
+
+Branch `phase2/step4-agent-loop`, on top of `phase2/pre-step4-reasoning-fallback` (`922b714`). Design approved by the owner on 2026-10-13 with six conditions. Results approved for closure by the owner on 2026-10-14; committed and pushed, not merged. `master` and both baseline tags are untouched.
+
+### Done
+- **`fra/agent/loop.py`** (new): `run_loop`, the control tools `finish_research` and `ask_clarification`, `LoopOutcome`, `AgentResearch`, `coverage_notes`. Prompts `agent.md` and `classify.md`.
+- **`fra/agent/workflow.py`:** `run()` split into `research()` and `report()`. No behaviour change; `AgentResearch` overrides `research()` only.
+- **`fra/agent/tools.py`:** `parse_arguments` and `error_result` extracted from the registry. No behaviour change; tool schemas untouched.
+- **Owner conditions.**
+  1. *Partial research:* an early ending and every company identified without data are the first limitations, in the report and in the writer's input. Tested with two companies asked and one retrieved, on an early and on a normal ending.
+  2. *Same-turn calls:* checked against `ResearchState` on four orderings, with differing year sets, both limits and duplicates. One real dependency found and closed: a `company_id` resolved in the same turn is refused.
+  3. *Classification failure:* the run fails with `LLMOutputError` and no report. `is_advice_request` has no default anywhere.
+  4. *Cost accounting:* every model call goes through the trace (`loop_N`, `classify`, `classify_repair`, `write`, `write_fix`). The $0.10 runtime budget is checked before each; the 3× rule is not in the code.
+  5. *Scope:* no CLI, renderer, evaluator, schema, golden or prompt (planner, writer) change.
+  6. *Regression:* the 319 earlier tests and the three golden replays pass unchanged.
+- **Tests:** 319 → **374 passing**. 50 in `tests/integration/test_agent_loop.py` (written first; they failed on the missing module), 5 in `tests/unit/test_agent_loop_contract.py` (after the probe).
+- **Live probe** (`evals/probe_agent_loop.py`, run once after the offline suite passed, `gemini-3.1-flash-lite`, `reasoning_effort` unset, 5 calls, **$0.00266**; `tests/fixtures/llm/agent_loop_probe.json`). All seven checks passed.
+  - Apple question, loop only: 3 calls, 6,959 in / 142 out, $0.00195. `resolve_company`, then both data tools in one turn, then `finish_research`.
+  - No-company question: 1 call, 2,114 in / 35 out, $0.00058, `ask_clarification`.
+  - Classification of an advice question: 155 in / 61 out, $0.00013, flagged.
+  - Signatures replayed unchanged over three turns; no hidden thinking billed; no `llm_fallback`; 2 provider retries (503).
+- **Docs:** PHASE-2 §10.8, LEARNING_NOTES §17, ARCHITECTURE, CLAUDE.md.
+
+### Deviations from the approved design
+- Added the same-turn `company_id` rule and the "identified, but no data was retrieved" limitation (conditions 2 and 1).
+- The contract test pins the prompt text as well as the schemas.
+- The probe cost $0.0027 against "about $0.002": a classification call was added to it, and the prompt is larger than estimated.
+
+### Open issues
+- **Cost margin is thinner than designed.** The first loop call is 2,123 input tokens (estimate: 1,600). Revised estimates: about $0.0033 for the Apple question with the writer (85% of $0.0039), about $0.0027 as a suite mean (2.1×). One sample; step 6 measures. Levers not used: a shorter prompt; accepting `finish_research` in the same turn as successful data calls.
+- **`plan.metrics` in agent mode.** The model asked for `revenue` only and let `net_margin` bring net income. The report shows and cites it, but an eval that requires `net_income` in the plan would fail. Decide in step 6 (PHASE-2 §10.4).
+- **Renderer, step 5:** the clarification question is not shown, and "No company could be identified" is printed when a company was found but nothing was retrieved.
+- **Not observed live:** a text ending, a stall, the call limit, two companies, an ambiguous name.
+- **Carried, unchanged:** exact duplicate detection; the broad `json_schema` fallback (it can fire on the classification and writer calls); model text in `interpretation` and `out_of_scope_parts` is not number-checked.
+
+### Next
+- Step 4 closed (2026-10-14): repository re-verified (diff, fixture sanitisation, 374 tests, golden replays, `master` and tags), committed and pushed.
+- **Step 5:** `--mode`, trace rendering of tool calls, rendering of clarification results. Not started.
+
+---
+
 ## 2026-10-12 — Before step 4: the `reasoning_effort` fallback made precise
 
 Branch `phase2/pre-step4-reasoning-fallback`, on top of `phase2/step3-research-state` (`909a9e7`). Offline results approved by the owner on 2026-10-12; pushed, not merged. `master` and both baseline tags are untouched.

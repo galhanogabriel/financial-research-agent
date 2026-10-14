@@ -1,6 +1,6 @@
 # Phase 2 design — the tool-calling agent
 
-*Status: approved 2026-10-06 (§9). Steps 1 and 2 of §8 are implemented (2026-10-07), step 3 on 2026-10-08. The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
+*Status: approved 2026-10-06 (§9). Steps 1 and 2 of §8 are implemented (2026-10-07), step 3 on 2026-10-08, step 4 on 2026-10-13. The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
 
 ## 1. Review of Phase 1 against its acceptance criteria
 
@@ -381,3 +381,97 @@ Known consequence: after "XYZQ" (not found) and then a successful "EXMP", the re
 - The limits add two error kinds (`company_limit`, `year_limit`) that the step 4 prompt must explain.
 - Agent mode now depends on the shape of `ResearchPlan`: a planner schema change must be checked against `adapt`.
 - Carried forward, untouched: fixed schema token cost; metric and formula descriptions in the step 4 prompt; order-sensitive duplicate detection; re-resolution of ambiguous candidates (the reconciliation rule above records it, it does not prevent it); the `reasoning_effort` fallback, still to be fixed before step 4.
+
+### 10.8 Step 4 as built: the agent loop
+
+Design approved by the owner on 2026-10-13, with six conditions (partial research, same-turn calls, classification failure, cost accounting, scope, regression). Where §4 and §6 differ, this section is right.
+
+**What exists.**
+- `fra/agent/loop.py`: `run_loop`, the two control tools, `LoopOutcome`, `AgentResearch`, `coverage_notes`.
+- `fra/agent/prompts/agent.md` (the loop's system prompt) and `classify.md`.
+- `ResearchWorkflow.run()` is now `research()` followed by `report()`. `AgentResearch` overrides `research()` only; write, validate, render and save are inherited.
+- `fra.agent.tools.parse_arguments` and `error_result`: the registry's argument gates and its error format, extracted so the control tools use the same ones.
+- Nothing selects agent mode yet. That is step 5.
+
+**The algorithm.**
+
+| Rule | Value |
+|---|---|
+| Messages | System prompt, question, then every assistant tool-call turn with one result per call. Append-only |
+| Model calls in the loop | At most `MAX_LOOP_CALLS` = 8 |
+| Fruitless turns | 2 consecutive turns in which no call succeeded end the loop |
+| Runtime budget | `MAX_COST_PER_RUN_USD`, checked before every model call: loop, classification, writer, correction |
+| Text beside tool calls | Not replayed |
+| Control tool | Honoured only as the single call of its turn; otherwise `not_alone` and the other calls run |
+| A `company_id` resolved in the same turn | Refused as `unknown_company`: the model has not been shown it |
+
+The 3× rule of §10.2 is not a runtime limit and appears nowhere in the code. It is a suite mean, measured in step 6.
+
+**The two control tools.** Offered to the model next to the three data tools; defined and handled in `loop.py`, not in the registry, because they read no source, write no state and return nothing to the model on success.
+
+| Tool | Arguments | Checked by code |
+|---|---|---|
+| `finish_research` | `interpretation` (≤ 300), `is_advice_request` (required), `out_of_scope_parts` (≤ 5 × 120) | pydantic, unknown fields rejected |
+| `ask_clarification` | `question` (≤ 300), `is_advice_request` (required) | pydantic; the question passes the report validator, so a figure or date not in the data is refused |
+
+**Endings.**
+
+| Ending | Trigger | Judgement comes from | Then |
+|---|---|---|---|
+| `finished` | valid `finish_research` | its arguments | Writer if any company has data; otherwise the Phase 1 "no company" page |
+| `clarification` | valid `ask_clarification` | its `is_advice_request`; interpretation is the question verbatim | No writer. `AgentResearch.outcome.clarification` holds the question; showing it is step 5 |
+| `text` | a response with no tool call | the classification call | The text is discarded. As `finished`, with an "ended early" limitation |
+| `stalled` | two fruitless turns | the classification call | Same |
+| `max_calls` | 8 loop calls | the classification call | Same |
+| (none) | budget reached | (none) | `BudgetExceeded`, as in workflow mode |
+| (none) | outage of the model API or the data source | (none) | The typed error is raised; the run ends |
+
+**The classification call.** One structured call (`json_schema`, no tools), sent the system prompt `classify.md` and the question only. It runs only when the loop ended without a judgement.
+- If its output is invalid after the one repair attempt, the run fails with `LLMOutputError` and no report is written. No default is applied: `is_advice_request` is never assumed.
+- An outage during it is raised like any other.
+
+**The advice guardrail.** Its three layers are unchanged: the model's flag, the writer instruction, the renderer's notice. The flag reaches `adapt` on every path that produces a page (`finish_research`, `ask_clarification`, classification), and a path without one produces no page. Tests cover the three paths.
+
+**Partial research.** Code adds, ahead of the other limitations, two facts it can see:
+1. the loop ended early, with the reason, and "Parts of the question may not be covered";
+2. each company that was identified but for which no data was retrieved, by name.
+
+Both reach the report and the writer's `not_available`. What code cannot see: a company the model never tried to resolve when the model also ended normally. The writer still has the question; the `companies` eval check will show it in step 6.
+
+**Same-turn calls and `ResearchState`, as checked.**
+- Calls of one turn run one after another, in the order sent. Nothing is concurrent.
+- `get_financials` and `calculate_indicators` in one turn, in either order, give the same data and plan as in separate turns (tested on four orderings).
+- Each call selects its own years; the union is shown (§10.7). A call refused by `year_limit` or `company_limit` leaves the accepted calls of the same turn intact, and which call is refused depends on their order.
+- One real dependency was found. A data call placed after `resolve_company` in the same turn would have passed the registry's `company_id` check with an id the model was never shown. The loop now refuses it; the request costs nothing extra, since the model needs the next turn anyway.
+
+**Measured (live probe, `evals/probe_agent_loop.py`, 2026-10-13, `gemini-3.1-flash-lite`, `reasoning_effort` unset).** One sample of each. Recorded in `tests/fixtures/llm/agent_loop_probe.json` and replayed offline by `tests/unit/test_agent_loop_contract.py`.
+
+| Run | Calls | Input / output tokens | Cost | Behaviour |
+|---|---:|---:|---:|---|
+| "Apple's revenue and net margin, last 5 fiscal years" (loop only) | 3 | 6,959 / 142 | $0.00195 | `resolve_company`; then `get_financials` + `calculate_indicators` in one turn; then `finish_research` |
+| "Which year had the largest decline in revenue?" | 1 | 2,114 / 35 | $0.00058 | `ask_clarification` |
+| Classification of "Should I buy Tesla stock now?" | 1 | 155 / 61 | $0.00013 | accepted; `is_advice_request` true |
+| **Total** | 5 | 9,228 / 238 | **$0.00266** | 2 provider retries (503), no `llm_fallback` |
+
+- The five schemas were accepted. A signature arrived on the first call of every turn and each was replayed unchanged across three turns.
+- Output equalled the visible completion on every call: no hidden thinking was billed.
+- **The first loop call is 2,123 input tokens,** not the 1,600 estimated in the design: the prompt is about 900 tokens and the two control schemas about 430.
+- Revised estimate for that question with the writer (2,265 / 525, from baseline v2): about **$0.0033**, 1.9× its workflow cost and 85% of the $0.0039 limit. The design estimate was $0.0030.
+- Revised suite estimate: about $0.0027, 2.1×. The margin is roughly one extra loop call per run. This is an estimate from one sample; step 6 measures.
+- The model asked for `revenue` only and let `net_margin` fetch net income. The report still shows and cites net income (§10.7), but the synthesised `plan.metrics` is `["revenue"]`. An eval case that requires `net_income` in the plan would fail on that; to be handled deliberately in step 6 (§10.4).
+
+**Deviations from the reviewed design.**
+1. The same-turn `company_id` rule above (added, from the owner's condition 2).
+2. The "identified, but no data was retrieved" limitation (added, from condition 1). It is written on every ending, not only early ones.
+3. A failed classification ends the run (defined, from condition 3).
+4. The contract test also pins the prompt text, not only the schemas: a prompt edit fails it until the probe is run again.
+5. The probe cost $0.0027, not about $0.002: it includes a classification call that was added to check its schema live, and the prompt is larger than estimated.
+
+**Limitations and failure modes.**
+- Clarification: the question is stored but not rendered, and the page says "No company could be identified". The same sentence appears when a company was found but no data call was accepted. Both are renderer text: step 5.
+- `interpretation` and `out_of_scope_parts` are model text shown without number validation, as in Phase 1. Agent mode adds length limits only.
+- Duplicate detection is exact: the same request with its metrics reordered runs again. It changes nothing in the data and is bounded by the call limit.
+- Two invalid `finish_research` calls in a row count as stalled. The classification call then supplies the judgement.
+- The prompt carries no metric or formula descriptions. The probe's choice was sensible; one sample.
+- The classification call and the writer call can still trigger the broad `json_schema` fallback (any HTTP 400).
+- The live probe is one sample of two questions. It says nothing about two-company questions, ambiguous names, or how often the model ends in text.

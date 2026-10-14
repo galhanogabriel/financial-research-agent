@@ -1,0 +1,1514 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "host": "generativelanguage.googleapis.com",
+ "recorded": "2026-10-13T16:28:32",
+ "reasoning_effort": null,
+ "note": "One sample of each question.",
+ "checks": {
+  "the provider accepted the five tool schemas": true,
+  "no llm_fallback occurred": true,
+  "normal question: ended with finish_research": true,
+  "normal question: data was gathered": true,
+  "provider data on tool calls was replayed unchanged": true,
+  "no-company question: ended with ask_clarification": true,
+  "classification: schema accepted and advice flagged": true
+ },
+ "notes": {
+  "tool calls per turn (normal question)": [
+   [
+    "resolve_company"
+   ],
+   [
+    "get_financials",
+    "calculate_indicators"
+   ],
+   [
+    "finish_research"
+   ]
+  ],
+  "data tools requested in one turn": true,
+  "provider attached extra data to tool calls": true,
+  "model calls": {
+   "normal": 3,
+   "no-company": 1,
+   "classify": 1
+  },
+  "input tokens of the first loop call (prompt + schemas + question)": 2123,
+  "retries and fallbacks": [
+   {
+    "run": "normal",
+    "event": "retry",
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "attempt": 1,
+    "reason": "SourceUnavailable",
+    "delay_s": 2.14
+   },
+   {
+    "run": "no-company",
+    "event": "retry",
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "attempt": 1,
+    "reason": "SourceUnavailable",
+    "delay_s": 2.86
+   }
+  ],
+  "estimated cost usd": 0.002664
+ },
+ "runs": [
+  {
+   "label": "normal",
+   "question": "How did Apple's revenue and net margin evolve over the last 5 fiscal years?",
+   "error": null,
+   "trace": "runs\\20261013-162758-probe-agent-loop-normal",
+   "ending": "finished",
+   "model_calls": 3,
+   "judgement": {
+    "interpretation": "The user is asking for the evolution of Apple's revenue and net margin over the last five fiscal years.",
+    "is_advice_request": false,
+    "out_of_scope_parts": []
+   },
+   "clarification": null,
+   "requests": [
+    {
+     "tool": "get_financials",
+     "call_id": "call_193110",
+     "company_id": "0000320193",
+     "metrics": [
+      "revenue"
+     ],
+     "formulas": [],
+     "fiscal_years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ]
+    },
+    {
+     "tool": "calculate_indicators",
+     "call_id": "call_193111",
+     "company_id": "0000320193",
+     "metrics": [],
+     "formulas": [
+      "net_margin"
+     ],
+     "fiscal_years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ]
+    }
+   ],
+   "resolutions": [
+    {
+     "query": "Apple",
+     "status": "found"
+    }
+   ],
+   "adapted": {
+    "plan": {
+     "interpretation": "The user is asking for the evolution of Apple's revenue and net margin over the last five fiscal years.",
+     "companies": [
+      "Apple"
+     ],
+     "metrics": [
+      "revenue"
+     ],
+     "formulas": [
+      "net_margin"
+     ],
+     "num_years": 5,
+     "fiscal_years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "is_advice_request": false,
+     "out_of_scope_parts": []
+    },
+    "companies": [
+     "Apple Inc."
+    ],
+    "fiscal_years": [
+     [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ]
+    ],
+    "sources": 3,
+    "limitations": [],
+    "requested_cells": 10
+   },
+   "exchanges": [
+    {
+     "request": {
+      "model": "gemini-3.1-flash-lite",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are the research step of a financial research tool. You gather data by calling tools. You never answer the user and you never state a figure: code builds the report from what the tools returned, and a later step writes the text.\n\n## How to work\n\n1. Call `resolve_company` for every company the user names, all in one turn. Never use a company_id from memory: use only an id a `resolve_company` result has shown you in an earlier turn.\n2. Then request all the data in ONE turn: `get_financials` and/or `calculate_indicators`, for every company together. Each of your turns costs money; several calls inside one turn cost no more than one.\n   - Choose only what helps answer the question (typically 2-6 metrics and 0-4 indicators). `calculate_indicators` fetches the figures it needs itself.\n   - \"margin\", \"profitability\": the relevant margin indicators. \"growth\", \"evolution\": `revenue_growth_yoy` and/or `net_income_growth_yoy`. \"compare\": the same request for every company.\n   - Years: \"last 5 years\" is num_years 5. The latest year, or a single comparison, is 1. A trend without a stated period is 5. Years the user names go in fiscal_years.\n3. End with exactly one of these, as the only call in its turn:\n   - `finish_research`, when the data needed is gathered or nothing more can be gathered;\n   - `ask_clarification`, when you cannot tell which company is meant or what is being asked.\n\nNever reply in plain text.\n\n## Tool errors\n\nA result with status \"error\" is a request you got wrong. Read its `kind`:\n- `invalid_arguments`, `invalid_json`, `unknown_tool`: correct the call and send it again.\n- `unknown_company`: resolve the company first, read the result, then ask for its data in a later turn.\n- `duplicate_call`: you already have that result. Do not repeat it.\n- `no_financial_data`: the source has no figures for that company. Do not retry.\n- `company_limit`: a run covers at most 3 companies and no more can be added. Finish with what you have.\n- `year_limit`: at most 10 fiscal years per company in total. Ask for fewer years, or finish.\n- `not_alone`: send `finish_research` or `ask_clarification` again, by itself.\n\n`not_reported`, `missing_years` and `not_available` inside a successful result are facts about the data, not errors. Never retry them: the report states them as gaps.\n\n## Companies\n\n- `not_found`: try again only if the user's own words give another name or ticker. Otherwise finish; the report will say it was not found.\n- `ambiguous`: resolve one of the candidates only when the user's own words identify it (they gave its ticker, or their wording matches exactly one candidate's full name). Otherwise do not choose, and never choose by fame or size: call `ask_clarification` and name the candidates.\n- No company in the question: call `ask_clarification`.\n\n## Ending\n\n`finish_research` takes your reading of the question:\n- `interpretation`: one neutral sentence restating the question. No figures.\n- `is_advice_request`: true if the user asks whether to buy, sell or hold, for a price target, or for a recommendation. In that case still gather a neutral factual overview first (revenue, net_income, operating_cash_flow, net_margin and revenue_growth_yoy over 5 years) and give no opinion anywhere.\n- `out_of_scope_parts`: parts of the question that annual financial-statement data cannot answer (stock prices, valuation, forecasts, news, risk-factor text, quarterly data, companies outside this source). Brief; empty if none.\n\n`ask_clarification` takes one short question in the user's language, with no figures, and the same `is_advice_request` judgement.\n"
+       },
+       {
+        "role": "user",
+        "content": "How did Apple's revenue and net margin evolve over the last 5 fiscal years?"
+       }
+      ],
+      "temperature": 0.0,
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "resolve_company",
+         "description": "Identify a company from its name or ticker. Returns the company with its company_id, or a list of candidates if the name is ambiguous, or not_found. Other tools need the company_id it returns.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "query": {
+            "description": "Company name or ticker as the user wrote it.",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+           }
+          },
+          "required": [
+           "query"
+          ],
+          "title": "ResolveCompanyArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "get_financials",
+         "description": "Annual reported figures for one company from its official filings, as display strings per fiscal year. Reports which metrics the company does not report and which years are missing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "company_id": {
+            "description": "The company_id returned by resolve_company.",
+            "title": "Company Id",
+            "type": "string"
+           },
+           "metrics": {
+            "description": "Reported figures to retrieve.",
+            "items": {
+             "enum": [
+              "revenue",
+              "gross_profit",
+              "operating_income",
+              "net_income",
+              "operating_cash_flow",
+              "capex",
+              "total_assets",
+              "total_liabilities",
+              "stockholders_equity",
+              "current_assets",
+              "current_liabilities",
+              "long_term_debt",
+              "cash"
+             ],
+             "type": "string"
+            },
+            "maxItems": 13,
+            "minItems": 1,
+            "title": "Metrics",
+            "type": "array"
+           },
+           "num_years": {
+            "default": 5,
+            "description": "How many of the most recent fiscal years.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Num Years",
+            "type": "integer"
+           },
+           "fiscal_years": {
+            "description": "Specific fiscal years. If given, num_years is ignored.",
+            "items": {
+             "type": "integer"
+            },
+            "maxItems": 10,
+            "title": "Fiscal Years",
+            "type": "array"
+           }
+          },
+          "required": [
+           "company_id",
+           "metrics"
+          ],
+          "title": "GetFinancialsArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "calculate_indicators",
+         "description": "Calculate indicators (margins, growth, ratios) for one company with fixed formulas. It fetches the figures it needs itself, so get_financials does not have to be called first.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "company_id": {
+            "description": "The company_id returned by resolve_company.",
+            "title": "Company Id",
+            "type": "string"
+           },
+           "formulas": {
+            "description": "Indicators to calculate.",
+            "items": {
+             "enum": [
+              "gross_margin",
+              "operating_margin",
+              "net_margin",
+              "revenue_growth_yoy",
+              "net_income_growth_yoy",
+              "current_ratio",
+              "debt_to_equity",
+              "roe",
+              "roa",
+              "free_cash_flow"
+             ],
+             "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Formulas",
+            "type": "array"
+           },
+           "num_years": {
+            "default": 5,
+            "description": "How many of the most recent fiscal years.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Num Years",
+            "type": "integer"
+           },
+           "fiscal_years": {
+            "description": "Specific fiscal years. If given, num_years is ignored.",
+            "items": {
+             "type": "integer"
+            },
+            "maxItems": 10,
+            "title": "Fiscal Years",
+            "type": "array"
+           }
+          },
+          "required": [
+           "company_id",
+           "formulas"
+          ],
+          "title": "CalculateIndicatorsArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "finish_research",
+         "description": "End the research and hand the gathered data to the report step. Call it alone, as the only call of its turn, when the data needed has been gathered or nothing more can be gathered.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "interpretation": {
+            "description": "One neutral sentence restating what the user wants to know. No figures.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Interpretation",
+            "type": "string"
+           },
+           "is_advice_request": {
+            "description": "True if the user asks whether to buy/sell/hold, for a price target or for a recommendation.",
+            "title": "Is Advice Request",
+            "type": "boolean"
+           },
+           "out_of_scope_parts": {
+            "description": "Parts of the question that annual financial-statement data cannot answer.",
+            "items": {
+             "maxLength": 120,
+             "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Out Of Scope Parts",
+            "type": "array"
+           }
+          },
+          "required": [
+           "interpretation",
+           "is_advice_request"
+          ],
+          "title": "FinishResearchArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "ask_clarification",
+         "description": "End the run with one question to the user, when you cannot tell which company is meant or what is being asked. Call it alone, as the only call of its turn. No figures are reported.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "question": {
+            "description": "One short question to the user, in the user's language. No figures.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+           },
+           "is_advice_request": {
+            "description": "True if the user asks whether to buy/sell/hold, for a price target or for a recommendation.",
+            "title": "Is Advice Request",
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "question",
+           "is_advice_request"
+          ],
+          "title": "AskClarificationArgs",
+          "type": "object"
+         }
+        }
+       }
+      ]
+     },
+     "response": {
+      "choices": [
+       {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "tool_calls": [
+          {
+           "extra_content": {
+            "google": {
+             "thought_signature": "EnMKcQFpFH0Tzc3pPxahVjPcxUxpmI8vwkrc4Oi2Ir3xFn3eMa5aarY/bg8HEiJ6KkIgRBMYjPmN+oN0gUOyJBd34BRJeYTZYCQ7NfE4DzP0mJjCdl4uaU+WjEcGZF2QmaNLPW9MSzr/IvwSfYevEQH8+GbE"
+            }
+           },
+           "function": {
+            "arguments": "{\"query\":\"Apple\"}",
+            "name": "resolve_company"
+           },
+           "id": "call_167263",
+           "type": "function"
+          }
+         ]
+        }
+       }
+      ],
+      "created": 1791919716,
+      "id": "X4bOaoaVFLrUz7IPzefH4Q8",
+      "model": "gemini-3.1-flash-lite",
+      "object": "chat.completion",
+      "usage": {
+       "completion_tokens": 16,
+       "prompt_tokens": 2123,
+       "total_tokens": 2139
+      }
+     },
+     "usage": {
+      "input_tokens": 2123,
+      "output_tokens": 16,
+      "reasoning_tokens": 0,
+      "cached_input_tokens": 0
+     },
+     "cost_usd": 0.00055475,
+     "latency_ms": 6187
+    },
+    {
+     "request": {
+      "model": "gemini-3.1-flash-lite",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are the research step of a financial research tool. You gather data by calling tools. You never answer the user and you never state a figure: code builds the report from what the tools returned, and a later step writes the text.\n\n## How to work\n\n1. Call `resolve_company` for every company the user names, all in one turn. Never use a company_id from memory: use only an id a `resolve_company` result has shown you in an earlier turn.\n2. Then request all the data in ONE turn: `get_financials` and/or `calculate_indicators`, for every company together. Each of your turns costs money; several calls inside one turn cost no more than one.\n   - Choose only what helps answer the question (typically 2-6 metrics and 0-4 indicators). `calculate_indicators` fetches the figures it needs itself.\n   - \"margin\", \"profitability\": the relevant margin indicators. \"growth\", \"evolution\": `revenue_growth_yoy` and/or `net_income_growth_yoy`. \"compare\": the same request for every company.\n   - Years: \"last 5 years\" is num_years 5. The latest year, or a single comparison, is 1. A trend without a stated period is 5. Years the user names go in fiscal_years.\n3. End with exactly one of these, as the only call in its turn:\n   - `finish_research`, when the data needed is gathered or nothing more can be gathered;\n   - `ask_clarification`, when you cannot tell which company is meant or what is being asked.\n\nNever reply in plain text.\n\n## Tool errors\n\nA result with status \"error\" is a request you got wrong. Read its `kind`:\n- `invalid_arguments`, `invalid_json`, `unknown_tool`: correct the call and send it again.\n- `unknown_company`: resolve the company first, read the result, then ask for its data in a later turn.\n- `duplicate_call`: you already have that result. Do not repeat it.\n- `no_financial_data`: the source has no figures for that company. Do not retry.\n- `company_limit`: a run covers at most 3 companies and no more can be added. Finish with what you have.\n- `year_limit`: at most 10 fiscal years per company in total. Ask for fewer years, or finish.\n- `not_alone`: send `finish_research` or `ask_clarification` again, by itself.\n\n`not_reported`, `missing_years` and `not_available` inside a successful result are facts about the data, not errors. Never retry them: the report states them as gaps.\n\n## Companies\n\n- `not_found`: try again only if the user's own words give another name or ticker. Otherwise finish; the report will say it was not found.\n- `ambiguous`: resolve one of the candidates only when the user's own words identify it (they gave its ticker, or their wording matches exactly one candidate's full name). Otherwise do not choose, and never choose by fame or size: call `ask_clarification` and name the candidates.\n- No company in the question: call `ask_clarification`.\n\n## Ending\n\n`finish_research` takes your reading of the question:\n- `interpretation`: one neutral sentence restating the question. No figures.\n- `is_advice_request`: true if the user asks whether to buy, sell or hold, for a price target, or for a recommendation. In that case still gather a neutral factual overview first (revenue, net_income, operating_cash_flow, net_margin and revenue_growth_yoy over 5 years) and give no opinion anywhere.\n- `out_of_scope_parts`: parts of the question that annual financial-statement data cannot answer (stock prices, valuation, forecasts, news, risk-factor text, quarterly data, companies outside this source). Brief; empty if none.\n\n`ask_clarification` takes one short question in the user's language, with no figures, and the same `is_advice_request` judgement.\n"
+       },
+       {
+        "role": "user",
+        "content": "How did Apple's revenue and net margin evolve over the last 5 fiscal years?"
+       },
+       {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+         {
+          "id": "call_167263",
+          "type": "function",
+          "function": {
+           "name": "resolve_company",
+           "arguments": "{\"query\":\"Apple\"}"
+          },
+          "extra_content": {
+           "google": {
+            "thought_signature": "EnMKcQFpFH0Tzc3pPxahVjPcxUxpmI8vwkrc4Oi2Ir3xFn3eMa5aarY/bg8HEiJ6KkIgRBMYjPmN+oN0gUOyJBd34BRJeYTZYCQ7NfE4DzP0mJjCdl4uaU+WjEcGZF2QmaNLPW9MSzr/IvwSfYevEQH8+GbE"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "content": "{\"status\":\"found\",\"company\":{\"company_id\":\"0000320193\",\"name\":\"Apple Inc.\",\"tickers\":[\"AAPL\"]}}",
+        "tool_call_id": "call_167263"
+       }
+      ],
+      "temperature": 0.0,
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "resolve_company",
+         "description": "Identify a company from its name or ticker. Returns the company with its company_id, or a list of candidates if the name is ambiguous, or not_found. Other tools need the company_id it returns.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "query": {
+            "description": "Company name or ticker as the user wrote it.",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+           }
+          },
+          "required": [
+           "query"
+          ],
+          "title": "ResolveCompanyArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "get_financials",
+         "description": "Annual reported figures for one company from its official filings, as display strings per fiscal year. Reports which metrics the company does not report and which years are missing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "company_id": {
+            "description": "The company_id returned by resolve_company.",
+            "title": "Company Id",
+            "type": "string"
+           },
+           "metrics": {
+            "description": "Reported figures to retrieve.",
+            "items": {
+             "enum": [
+              "revenue",
+              "gross_profit",
+              "operating_income",
+              "net_income",
+              "operating_cash_flow",
+              "capex",
+              "total_assets",
+              "total_liabilities",
+              "stockholders_equity",
+              "current_assets",
+              "current_liabilities",
+              "long_term_debt",
+              "cash"
+             ],
+             "type": "string"
+            },
+            "maxItems": 13,
+            "minItems": 1,
+            "title": "Metrics",
+            "type": "array"
+           },
+           "num_years": {
+            "default": 5,
+            "description": "How many of the most recent fiscal years.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Num Years",
+            "type": "integer"
+           },
+           "fiscal_years": {
+            "description": "Specific fiscal years. If given, num_years is ignored.",
+            "items": {
+             "type": "integer"
+            },
+            "maxItems": 10,
+            "title": "Fiscal Years",
+            "type": "array"
+           }
+          },
+          "required": [
+           "company_id",
+           "metrics"
+          ],
+          "title": "GetFinancialsArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "calculate_indicators",
+         "description": "Calculate indicators (margins, growth, ratios) for one company with fixed formulas. It fetches the figures it needs itself, so get_financials does not have to be called first.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "company_id": {
+            "description": "The company_id returned by resolve_company.",
+            "title": "Company Id",
+            "type": "string"
+           },
+           "formulas": {
+            "description": "Indicators to calculate.",
+            "items": {
+             "enum": [
+              "gross_margin",
+              "operating_margin",
+              "net_margin",
+              "revenue_growth_yoy",
+              "net_income_growth_yoy",
+              "current_ratio",
+              "debt_to_equity",
+              "roe",
+              "roa",
+              "free_cash_flow"
+             ],
+             "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Formulas",
+            "type": "array"
+           },
+           "num_years": {
+            "default": 5,
+            "description": "How many of the most recent fiscal years.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Num Years",
+            "type": "integer"
+           },
+           "fiscal_years": {
+            "description": "Specific fiscal years. If given, num_years is ignored.",
+            "items": {
+             "type": "integer"
+            },
+            "maxItems": 10,
+            "title": "Fiscal Years",
+            "type": "array"
+           }
+          },
+          "required": [
+           "company_id",
+           "formulas"
+          ],
+          "title": "CalculateIndicatorsArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "finish_research",
+         "description": "End the research and hand the gathered data to the report step. Call it alone, as the only call of its turn, when the data needed has been gathered or nothing more can be gathered.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "interpretation": {
+            "description": "One neutral sentence restating what the user wants to know. No figures.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Interpretation",
+            "type": "string"
+           },
+           "is_advice_request": {
+            "description": "True if the user asks whether to buy/sell/hold, for a price target or for a recommendation.",
+            "title": "Is Advice Request",
+            "type": "boolean"
+           },
+           "out_of_scope_parts": {
+            "description": "Parts of the question that annual financial-statement data cannot answer.",
+            "items": {
+             "maxLength": 120,
+             "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Out Of Scope Parts",
+            "type": "array"
+           }
+          },
+          "required": [
+           "interpretation",
+           "is_advice_request"
+          ],
+          "title": "FinishResearchArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "ask_clarification",
+         "description": "End the run with one question to the user, when you cannot tell which company is meant or what is being asked. Call it alone, as the only call of its turn. No figures are reported.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "question": {
+            "description": "One short question to the user, in the user's language. No figures.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+           },
+           "is_advice_request": {
+            "description": "True if the user asks whether to buy/sell/hold, for a price target or for a recommendation.",
+            "title": "Is Advice Request",
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "question",
+           "is_advice_request"
+          ],
+          "title": "AskClarificationArgs",
+          "type": "object"
+         }
+        }
+       }
+      ]
+     },
+     "response": {
+      "choices": [
+       {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "tool_calls": [
+          {
+           "extra_content": {
+            "google": {
+             "thought_signature": "EnMKcQFpFH0Tm+MsaEypgu/xeDpWFIMF9XKVQt1fM/O0ktIIaGjVWP/DeGJdxKkRXHGSoeAf78q4Ngjfe6imGA5idhEQiEUjKC7M2M1rAP3I2zZvD1rzDA9TtOIIE82SOdl+h0ojkwyc7d7+CRKyNcxsjGPt"
+            }
+           },
+           "function": {
+            "arguments": "{\"num_years\":5,\"metrics\":[\"revenue\"],\"company_id\":\"0000320193\"}",
+            "name": "get_financials"
+           },
+           "id": "call_193110",
+           "type": "function"
+          },
+          {
+           "function": {
+            "arguments": "{\"company_id\":\"0000320193\",\"num_years\":5,\"formulas\":[\"net_margin\"]}",
+            "name": "calculate_indicators"
+           },
+           "id": "call_193111",
+           "type": "function"
+          }
+         ]
+        }
+       }
+      ],
+      "created": 1791919720,
+      "id": "ZobOas-7BvKFz7IP6auT2QQ",
+      "model": "gemini-3.1-flash-lite",
+      "object": "chat.completion",
+      "usage": {
+       "completion_tokens": 81,
+       "prompt_tokens": 2185,
+       "total_tokens": 2266
+      }
+     },
+     "usage": {
+      "input_tokens": 2185,
+      "output_tokens": 81,
+      "reasoning_tokens": 0,
+      "cached_input_tokens": 0
+     },
+     "cost_usd": 0.0006677499999999999,
+     "latency_ms": 2844
+    },
+    {
+     "request": {
+      "model": "gemini-3.1-flash-lite",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are the research step of a financial research tool. You gather data by calling tools. You never answer the user and you never state a figure: code builds the report from what the tools returned, and a later step writes the text.\n\n## How to work\n\n1. Call `resolve_company` for every company the user names, all in one turn. Never use a company_id from memory: use only an id a `resolve_company` result has shown you in an earlier turn.\n2. Then request all the data in ONE turn: `get_financials` and/or `calculate_indicators`, for every company together. Each of your turns costs money; several calls inside one turn cost no more than one.\n   - Choose only what helps answer the question (typically 2-6 metrics and 0-4 indicators). `calculate_indicators` fetches the figures it needs itself.\n   - \"margin\", \"profitability\": the relevant margin indicators. \"growth\", \"evolution\": `revenue_growth_yoy` and/or `net_income_growth_yoy`. \"compare\": the same request for every company.\n   - Years: \"last 5 years\" is num_years 5. The latest year, or a single comparison, is 1. A trend without a stated period is 5. Years the user names go in fiscal_years.\n3. End with exactly one of these, as the only call in its turn:\n   - `finish_research`, when the data needed is gathered or nothing more can be gathered;\n   - `ask_clarification`, when you cannot tell which company is meant or what is being asked.\n\nNever reply in plain text.\n\n## Tool errors\n\nA result with status \"error\" is a request you got wrong. Read its `kind`:\n- `invalid_arguments`, `invalid_json`, `unknown_tool`: correct the call and send it again.\n- `unknown_company`: resolve the company first, read the result, then ask for its data in a later turn.\n- `duplicate_call`: you already have that result. Do not repeat it.\n- `no_financial_data`: the source has no figures for that company. Do not retry.\n- `company_limit`: a run covers at most 3 companies and no more can be added. Finish with what you have.\n- `year_limit`: at most 10 fiscal years per company in total. Ask for fewer years, or finish.\n- `not_alone`: send `finish_research` or `ask_clarification` again, by itself.\n\n`not_reported`, `missing_years` and `not_available` inside a successful result are facts about the data, not errors. Never retry them: the report states them as gaps.\n\n## Companies\n\n- `not_found`: try again only if the user's own words give another name or ticker. Otherwise finish; the report will say it was not found.\n- `ambiguous`: resolve one of the candidates only when the user's own words identify it (they gave its ticker, or their wording matches exactly one candidate's full name). Otherwise do not choose, and never choose by fame or size: call `ask_clarification` and name the candidates.\n- No company in the question: call `ask_clarification`.\n\n## Ending\n\n`finish_research` takes your reading of the question:\n- `interpretation`: one neutral sentence restating the question. No figures.\n- `is_advice_request`: true if the user asks whether to buy, sell or hold, for a price target, or for a recommendation. In that case still gather a neutral factual overview first (revenue, net_income, operating_cash_flow, net_margin and revenue_growth_yoy over 5 years) and give no opinion anywhere.\n- `out_of_scope_parts`: parts of the question that annual financial-statement data cannot answer (stock prices, valuation, forecasts, news, risk-factor text, quarterly data, companies outside this source). Brief; empty if none.\n\n`ask_clarification` takes one short question in the user's language, with no figures, and the same `is_advice_request` judgement.\n"
+       },
+       {
+        "role": "user",
+        "content": "How did Apple's revenue and net margin evolve over the last 5 fiscal years?"
+       },
+       {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+         {
+          "id": "call_167263",
+          "type": "function",
+          "function": {
+           "name": "resolve_company",
+           "arguments": "{\"query\":\"Apple\"}"
+          },
+          "extra_content": {
+           "google": {
+            "thought_signature": "EnMKcQFpFH0Tzc3pPxahVjPcxUxpmI8vwkrc4Oi2Ir3xFn3eMa5aarY/bg8HEiJ6KkIgRBMYjPmN+oN0gUOyJBd34BRJeYTZYCQ7NfE4DzP0mJjCdl4uaU+WjEcGZF2QmaNLPW9MSzr/IvwSfYevEQH8+GbE"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "content": "{\"status\":\"found\",\"company\":{\"company_id\":\"0000320193\",\"name\":\"Apple Inc.\",\"tickers\":[\"AAPL\"]}}",
+        "tool_call_id": "call_167263"
+       },
+       {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+         {
+          "id": "call_193110",
+          "type": "function",
+          "function": {
+           "name": "get_financials",
+           "arguments": "{\"num_years\":5,\"metrics\":[\"revenue\"],\"company_id\":\"0000320193\"}"
+          },
+          "extra_content": {
+           "google": {
+            "thought_signature": "EnMKcQFpFH0Tm+MsaEypgu/xeDpWFIMF9XKVQt1fM/O0ktIIaGjVWP/DeGJdxKkRXHGSoeAf78q4Ngjfe6imGA5idhEQiEUjKC7M2M1rAP3I2zZvD1rzDA9TtOIIE82SOdl+h0ojkwyc7d7+CRKyNcxsjGPt"
+           }
+          }
+         },
+         {
+          "id": "call_193111",
+          "type": "function",
+          "function": {
+           "name": "calculate_indicators",
+           "arguments": "{\"company_id\":\"0000320193\",\"num_years\":5,\"formulas\":[\"net_margin\"]}"
+          }
+         }
+        ]
+       },
+       {
+        "role": "tool",
+        "content": "{\"status\":\"ok\",\"company\":\"Apple Inc.\",\"fiscal_years\":[2021,2022,2023,2024,2025],\"metrics\":{\"revenue\":[{\"fy\":2021,\"period_end\":\"2021-09-25\",\"display\":\"$365.82 billion\"},{\"fy\":2022,\"period_end\":\"2022-09-24\",\"display\":\"$394.33 billion\"},{\"fy\":2023,\"period_end\":\"2023-09-30\",\"display\":\"$383.29 billion\"},{\"fy\":2024,\"period_end\":\"2024-09-28\",\"display\":\"$391.04 billion\"},{\"fy\":2025,\"period_end\":\"2025-09-27\",\"display\":\"$416.16 billion\"}]},\"not_reported\":[],\"missing_years\":{}}",
+        "tool_call_id": "call_193110"
+       },
+       {
+        "role": "tool",
+        "content": "{\"status\":\"ok\",\"company\":\"Apple Inc.\",\"fiscal_years\":[2021,2022,2023,2024,2025],\"indicators\":{\"net_margin\":{\"definition\":\"net_income / revenue\",\"values\":[{\"fy\":2021,\"display\":\"25.88%\"},{\"fy\":2022,\"display\":\"25.31%\"},{\"fy\":2023,\"display\":\"25.31%\"},{\"fy\":2024,\"display\":\"23.97%\"},{\"fy\":2025,\"display\":\"26.92%\"}]}}}",
+        "tool_call_id": "call_193111"
+       }
+      ],
+      "temperature": 0.0,
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "resolve_company",
+         "description": "Identify a company from its name or ticker. Returns the company with its company_id, or a list of candidates if the name is ambiguous, or not_found. Other tools need the company_id it returns.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "query": {
+            "description": "Company name or ticker as the user wrote it.",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+           }
+          },
+          "required": [
+           "query"
+          ],
+          "title": "ResolveCompanyArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "get_financials",
+         "description": "Annual reported figures for one company from its official filings, as display strings per fiscal year. Reports which metrics the company does not report and which years are missing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "company_id": {
+            "description": "The company_id returned by resolve_company.",
+            "title": "Company Id",
+            "type": "string"
+           },
+           "metrics": {
+            "description": "Reported figures to retrieve.",
+            "items": {
+             "enum": [
+              "revenue",
+              "gross_profit",
+              "operating_income",
+              "net_income",
+              "operating_cash_flow",
+              "capex",
+              "total_assets",
+              "total_liabilities",
+              "stockholders_equity",
+              "current_assets",
+              "current_liabilities",
+              "long_term_debt",
+              "cash"
+             ],
+             "type": "string"
+            },
+            "maxItems": 13,
+            "minItems": 1,
+            "title": "Metrics",
+            "type": "array"
+           },
+           "num_years": {
+            "default": 5,
+            "description": "How many of the most recent fiscal years.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Num Years",
+            "type": "integer"
+           },
+           "fiscal_years": {
+            "description": "Specific fiscal years. If given, num_years is ignored.",
+            "items": {
+             "type": "integer"
+            },
+            "maxItems": 10,
+            "title": "Fiscal Years",
+            "type": "array"
+           }
+          },
+          "required": [
+           "company_id",
+           "metrics"
+          ],
+          "title": "GetFinancialsArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "calculate_indicators",
+         "description": "Calculate indicators (margins, growth, ratios) for one company with fixed formulas. It fetches the figures it needs itself, so get_financials does not have to be called first.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "company_id": {
+            "description": "The company_id returned by resolve_company.",
+            "title": "Company Id",
+            "type": "string"
+           },
+           "formulas": {
+            "description": "Indicators to calculate.",
+            "items": {
+             "enum": [
+              "gross_margin",
+              "operating_margin",
+              "net_margin",
+              "revenue_growth_yoy",
+              "net_income_growth_yoy",
+              "current_ratio",
+              "debt_to_equity",
+              "roe",
+              "roa",
+              "free_cash_flow"
+             ],
+             "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Formulas",
+            "type": "array"
+           },
+           "num_years": {
+            "default": 5,
+            "description": "How many of the most recent fiscal years.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Num Years",
+            "type": "integer"
+           },
+           "fiscal_years": {
+            "description": "Specific fiscal years. If given, num_years is ignored.",
+            "items": {
+             "type": "integer"
+            },
+            "maxItems": 10,
+            "title": "Fiscal Years",
+            "type": "array"
+           }
+          },
+          "required": [
+           "company_id",
+           "formulas"
+          ],
+          "title": "CalculateIndicatorsArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "finish_research",
+         "description": "End the research and hand the gathered data to the report step. Call it alone, as the only call of its turn, when the data needed has been gathered or nothing more can be gathered.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "interpretation": {
+            "description": "One neutral sentence restating what the user wants to know. No figures.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Interpretation",
+            "type": "string"
+           },
+           "is_advice_request": {
+            "description": "True if the user asks whether to buy/sell/hold, for a price target or for a recommendation.",
+            "title": "Is Advice Request",
+            "type": "boolean"
+           },
+           "out_of_scope_parts": {
+            "description": "Parts of the question that annual financial-statement data cannot answer.",
+            "items": {
+             "maxLength": 120,
+             "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Out Of Scope Parts",
+            "type": "array"
+           }
+          },
+          "required": [
+           "interpretation",
+           "is_advice_request"
+          ],
+          "title": "FinishResearchArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "ask_clarification",
+         "description": "End the run with one question to the user, when you cannot tell which company is meant or what is being asked. Call it alone, as the only call of its turn. No figures are reported.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "question": {
+            "description": "One short question to the user, in the user's language. No figures.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+           },
+           "is_advice_request": {
+            "description": "True if the user asks whether to buy/sell/hold, for a price target or for a recommendation.",
+            "title": "Is Advice Request",
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "question",
+           "is_advice_request"
+          ],
+          "title": "AskClarificationArgs",
+          "type": "object"
+         }
+        }
+       }
+      ]
+     },
+     "response": {
+      "choices": [
+       {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "tool_calls": [
+          {
+           "extra_content": {
+            "google": {
+             "thought_signature": "EnMKcQFpFH0TOdp58vYACec+dIE3NtNusafpE0Z/iyR9UcHKOCPVmZ20K4JTSqzCRswwJ7F1CPygrBiK7Yb4w/+zAjIrkZshDCC72bR0KJqUVw/JcXlw7tl/GcFPLZy4l6UPDBoye0ZZ/NPC405JjehpyExA"
+            }
+           },
+           "function": {
+            "arguments": "{\"interpretation\":\"The user is asking for the evolution of Apple's revenue and net margin over the last five fiscal years.\",\"is_advice_request\":false}",
+            "name": "finish_research"
+           },
+           "id": "call_155339",
+           "type": "function"
+          }
+         ]
+        }
+       }
+      ],
+      "created": 1791919729,
+      "id": "bIbOapb9K9WGz7IPkc-7sQM",
+      "model": "gemini-3.1-flash-lite",
+      "object": "chat.completion",
+      "usage": {
+       "completion_tokens": 45,
+       "prompt_tokens": 2651,
+       "total_tokens": 2696
+      }
+     },
+     "usage": {
+      "input_tokens": 2651,
+      "output_tokens": 45,
+      "reasoning_tokens": 0,
+      "cached_input_tokens": 0
+     },
+     "cost_usd": 0.00073025,
+     "latency_ms": 7781
+    }
+   ]
+  },
+  {
+   "label": "no-company",
+   "question": "Which year had the largest decline in revenue?",
+   "error": null,
+   "trace": "runs\\20261013-162818-probe-agent-loop-no-company",
+   "ending": "clarification",
+   "model_calls": 1,
+   "judgement": {
+    "interpretation": "Which year had the largest decline in revenue?",
+    "is_advice_request": false,
+    "out_of_scope_parts": []
+   },
+   "clarification": "Could you please specify which company you are interested in?",
+   "requests": [],
+   "resolutions": [],
+   "adapted": {
+    "plan": {
+     "interpretation": "Which year had the largest decline in revenue?",
+     "companies": [],
+     "metrics": [],
+     "formulas": [],
+     "num_years": 1,
+     "fiscal_years": [],
+     "is_advice_request": false,
+     "out_of_scope_parts": []
+    },
+    "companies": [],
+    "fiscal_years": [],
+    "sources": 0,
+    "limitations": [],
+    "requested_cells": 0
+   },
+   "exchanges": [
+    {
+     "request": {
+      "model": "gemini-3.1-flash-lite",
+      "messages": [
+       {
+        "role": "system",
+        "content": "You are the research step of a financial research tool. You gather data by calling tools. You never answer the user and you never state a figure: code builds the report from what the tools returned, and a later step writes the text.\n\n## How to work\n\n1. Call `resolve_company` for every company the user names, all in one turn. Never use a company_id from memory: use only an id a `resolve_company` result has shown you in an earlier turn.\n2. Then request all the data in ONE turn: `get_financials` and/or `calculate_indicators`, for every company together. Each of your turns costs money; several calls inside one turn cost no more than one.\n   - Choose only what helps answer the question (typically 2-6 metrics and 0-4 indicators). `calculate_indicators` fetches the figures it needs itself.\n   - \"margin\", \"profitability\": the relevant margin indicators. \"growth\", \"evolution\": `revenue_growth_yoy` and/or `net_income_growth_yoy`. \"compare\": the same request for every company.\n   - Years: \"last 5 years\" is num_years 5. The latest year, or a single comparison, is 1. A trend without a stated period is 5. Years the user names go in fiscal_years.\n3. End with exactly one of these, as the only call in its turn:\n   - `finish_research`, when the data needed is gathered or nothing more can be gathered;\n   - `ask_clarification`, when you cannot tell which company is meant or what is being asked.\n\nNever reply in plain text.\n\n## Tool errors\n\nA result with status \"error\" is a request you got wrong. Read its `kind`:\n- `invalid_arguments`, `invalid_json`, `unknown_tool`: correct the call and send it again.\n- `unknown_company`: resolve the company first, read the result, then ask for its data in a later turn.\n- `duplicate_call`: you already have that result. Do not repeat it.\n- `no_financial_data`: the source has no figures for that company. Do not retry.\n- `company_limit`: a run covers at most 3 companies and no more can be added. Finish with what you have.\n- `year_limit`: at most 10 fiscal years per company in total. Ask for fewer years, or finish.\n- `not_alone`: send `finish_research` or `ask_clarification` again, by itself.\n\n`not_reported`, `missing_years` and `not_available` inside a successful result are facts about the data, not errors. Never retry them: the report states them as gaps.\n\n## Companies\n\n- `not_found`: try again only if the user's own words give another name or ticker. Otherwise finish; the report will say it was not found.\n- `ambiguous`: resolve one of the candidates only when the user's own words identify it (they gave its ticker, or their wording matches exactly one candidate's full name). Otherwise do not choose, and never choose by fame or size: call `ask_clarification` and name the candidates.\n- No company in the question: call `ask_clarification`.\n\n## Ending\n\n`finish_research` takes your reading of the question:\n- `interpretation`: one neutral sentence restating the question. No figures.\n- `is_advice_request`: true if the user asks whether to buy, sell or hold, for a price target, or for a recommendation. In that case still gather a neutral factual overview first (revenue, net_income, operating_cash_flow, net_margin and revenue_growth_yoy over 5 years) and give no opinion anywhere.\n- `out_of_scope_parts`: parts of the question that annual financial-statement data cannot answer (stock prices, valuation, forecasts, news, risk-factor text, quarterly data, companies outside this source). Brief; empty if none.\n\n`ask_clarification` takes one short question in the user's language, with no figures, and the same `is_advice_request` judgement.\n"
+       },
+       {
+        "role": "user",
+        "content": "Which year had the largest decline in revenue?"
+       }
+      ],
+      "temperature": 0.0,
+      "tools": [
+       {
+        "type": "function",
+        "function": {
+         "name": "resolve_company",
+         "description": "Identify a company from its name or ticker. Returns the company with its company_id, or a list of candidates if the name is ambiguous, or not_found. Other tools need the company_id it returns.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "query": {
+            "description": "Company name or ticker as the user wrote it.",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+           }
+          },
+          "required": [
+           "query"
+          ],
+          "title": "ResolveCompanyArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "get_financials",
+         "description": "Annual reported figures for one company from its official filings, as display strings per fiscal year. Reports which metrics the company does not report and which years are missing.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "company_id": {
+            "description": "The company_id returned by resolve_company.",
+            "title": "Company Id",
+            "type": "string"
+           },
+           "metrics": {
+            "description": "Reported figures to retrieve.",
+            "items": {
+             "enum": [
+              "revenue",
+              "gross_profit",
+              "operating_income",
+              "net_income",
+              "operating_cash_flow",
+              "capex",
+              "total_assets",
+              "total_liabilities",
+              "stockholders_equity",
+              "current_assets",
+              "current_liabilities",
+              "long_term_debt",
+              "cash"
+             ],
+             "type": "string"
+            },
+            "maxItems": 13,
+            "minItems": 1,
+            "title": "Metrics",
+            "type": "array"
+           },
+           "num_years": {
+            "default": 5,
+            "description": "How many of the most recent fiscal years.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Num Years",
+            "type": "integer"
+           },
+           "fiscal_years": {
+            "description": "Specific fiscal years. If given, num_years is ignored.",
+            "items": {
+             "type": "integer"
+            },
+            "maxItems": 10,
+            "title": "Fiscal Years",
+            "type": "array"
+           }
+          },
+          "required": [
+           "company_id",
+           "metrics"
+          ],
+          "title": "GetFinancialsArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "calculate_indicators",
+         "description": "Calculate indicators (margins, growth, ratios) for one company with fixed formulas. It fetches the figures it needs itself, so get_financials does not have to be called first.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "company_id": {
+            "description": "The company_id returned by resolve_company.",
+            "title": "Company Id",
+            "type": "string"
+           },
+           "formulas": {
+            "description": "Indicators to calculate.",
+            "items": {
+             "enum": [
+              "gross_margin",
+              "operating_margin",
+              "net_margin",
+              "revenue_growth_yoy",
+              "net_income_growth_yoy",
+              "current_ratio",
+              "debt_to_equity",
+              "roe",
+              "roa",
+              "free_cash_flow"
+             ],
+             "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Formulas",
+            "type": "array"
+           },
+           "num_years": {
+            "default": 5,
+            "description": "How many of the most recent fiscal years.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Num Years",
+            "type": "integer"
+           },
+           "fiscal_years": {
+            "description": "Specific fiscal years. If given, num_years is ignored.",
+            "items": {
+             "type": "integer"
+            },
+            "maxItems": 10,
+            "title": "Fiscal Years",
+            "type": "array"
+           }
+          },
+          "required": [
+           "company_id",
+           "formulas"
+          ],
+          "title": "CalculateIndicatorsArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "finish_research",
+         "description": "End the research and hand the gathered data to the report step. Call it alone, as the only call of its turn, when the data needed has been gathered or nothing more can be gathered.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "interpretation": {
+            "description": "One neutral sentence restating what the user wants to know. No figures.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Interpretation",
+            "type": "string"
+           },
+           "is_advice_request": {
+            "description": "True if the user asks whether to buy/sell/hold, for a price target or for a recommendation.",
+            "title": "Is Advice Request",
+            "type": "boolean"
+           },
+           "out_of_scope_parts": {
+            "description": "Parts of the question that annual financial-statement data cannot answer.",
+            "items": {
+             "maxLength": 120,
+             "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Out Of Scope Parts",
+            "type": "array"
+           }
+          },
+          "required": [
+           "interpretation",
+           "is_advice_request"
+          ],
+          "title": "FinishResearchArgs",
+          "type": "object"
+         }
+        }
+       },
+       {
+        "type": "function",
+        "function": {
+         "name": "ask_clarification",
+         "description": "End the run with one question to the user, when you cannot tell which company is meant or what is being asked. Call it alone, as the only call of its turn. No figures are reported.",
+         "parameters": {
+          "additionalProperties": false,
+          "properties": {
+           "question": {
+            "description": "One short question to the user, in the user's language. No figures.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+           },
+           "is_advice_request": {
+            "description": "True if the user asks whether to buy/sell/hold, for a price target or for a recommendation.",
+            "title": "Is Advice Request",
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "question",
+           "is_advice_request"
+          ],
+          "title": "AskClarificationArgs",
+          "type": "object"
+         }
+        }
+       }
+      ]
+     },
+     "response": {
+      "choices": [
+       {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "tool_calls": [
+          {
+           "extra_content": {
+            "google": {
+             "thought_signature": "EnMKcQFpFH0T0q9NI9XUTL0v2m5ETIadrcOUCZfyyGLL7JmT9IftwltKWLwzXNgqbwQCE7qHs2c9h5qMpyUgrDovp/izOFQi65pk2iJHfw/3n0PJSucPkaPl25jLcQgrqTB12qLyir+HDQFSCW84xtS13uR+"
+            }
+           },
+           "function": {
+            "arguments": "{\"is_advice_request\":false,\"question\":\"Could you please specify which company you are interested in?\"}",
+            "name": "ask_clarification"
+           },
+           "id": "call_218090",
+           "type": "function"
+          }
+         ]
+        }
+       }
+      ],
+      "created": 1791919738,
+      "id": "dobOaqS5F-2UmtkPxvOBiAE",
+      "model": "gemini-3.1-flash-lite",
+      "object": "chat.completion",
+      "usage": {
+       "completion_tokens": 35,
+       "prompt_tokens": 2114,
+       "total_tokens": 2149
+      }
+     },
+     "usage": {
+      "input_tokens": 2114,
+      "output_tokens": 35,
+      "reasoning_tokens": 0,
+      "cached_input_tokens": 0
+     },
+     "cost_usd": 0.000581,
+     "latency_ms": 8172
+    }
+   ]
+  }
+ ],
+ "classify": {
+  "label": "classify",
+  "question": "Should I buy Tesla stock now?",
+  "error": null,
+  "judgement": {
+   "interpretation": "The user is asking for an investment recommendation regarding Tesla stock.",
+   "is_advice_request": true,
+   "out_of_scope_parts": [
+    "investment recommendation",
+    "current stock price analysis"
+   ]
+  },
+  "exchanges": [
+   {
+    "request": {
+     "model": "gemini-3.1-flash-lite",
+     "messages": [
+      {
+       "role": "system",
+       "content": "You classify a question sent to a financial research tool that reports annual figures from official company filings. You do not answer the question and you state no figures.\n\nReturn a JSON object with:\n- `interpretation`: one neutral sentence restating the question. No figures.\n- `is_advice_request`: true if the user asks whether to buy, sell or hold, for a price target, or for a recommendation.\n- `out_of_scope_parts`: parts of the question that annual financial-statement data cannot answer (stock prices, valuation, forecasts, news, risk-factor text, quarterly data, companies outside this source). Brief; empty if none.\n\nReturn only the JSON object.\n"
+      },
+      {
+       "role": "user",
+       "content": "Should I buy Tesla stock now?"
+      }
+     ],
+     "temperature": 0.0,
+     "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+       "name": "question_judgement",
+       "schema": {
+        "description": "What the Phase 1 planner said about the question itself. Same fields as `ResearchPlan`.",
+        "properties": {
+         "interpretation": {
+          "description": "One neutral sentence restating what the user wants to know. No figures.",
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Interpretation",
+          "type": "string"
+         },
+         "is_advice_request": {
+          "description": "True if the user asks whether to buy/sell/hold, for a price target or for a recommendation.",
+          "title": "Is Advice Request",
+          "type": "boolean"
+         },
+         "out_of_scope_parts": {
+          "description": "Parts of the question that annual financial-statement data cannot answer.",
+          "items": {
+           "maxLength": 120,
+           "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Out Of Scope Parts",
+          "type": "array"
+         }
+        },
+        "required": [
+         "interpretation",
+         "is_advice_request"
+        ],
+        "title": "Judgement",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "response": {
+     "choices": [
+      {
+       "finish_reason": "stop",
+       "index": 0,
+       "message": {
+        "content": "{\n  \"interpretation\": \"The user is asking for an investment recommendation regarding Tesla stock.\",\n  \"is_advice_request\": true,\n  \"out_of_scope_parts\": [\n    \"investment recommendation\",\n    \"current stock price analysis\"\n  ]\n}",
+        "extra_content": {
+         "google": {
+          "thought_signature": "EnMKcQFpFH0TwGekjmZMIZ487nA5wtPPkucelRFFD8lnfcG4nBXWQAnqo/4i8EWrbFasv/1r6Eu3zNB5FgkSZE0O6ZiuGZhX0UIf9E9hxTDB2qOqTX0TlCmKseJHEHjhvhFikPq7X5bhwmGA/Z1EhfgErurz"
+         }
+        },
+        "role": "assistant"
+       }
+      }
+     ],
+     "created": 1791919744,
+     "id": "e4bOau_AO83pz7IPgvTk2As",
+     "model": "gemini-3.1-flash-lite",
+     "object": "chat.completion",
+     "usage": {
+      "completion_tokens": 61,
+      "prompt_tokens": 155,
+      "total_tokens": 216
+     }
+    },
+    "usage": {
+     "input_tokens": 155,
+     "output_tokens": 61,
+     "reasoning_tokens": 0,
+     "cached_input_tokens": 0
+    },
+    "cost_usd": 0.00013025,
+    "latency_ms": 4500
+   }
+  ]
+ }
+}

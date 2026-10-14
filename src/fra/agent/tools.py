@@ -239,6 +239,32 @@ class ToolResult(BaseModel):
         return Message(role="tool", content=self.content, tool_call_id=self.call_id)
 
 
+def parse_arguments[A: BaseModel](args_model: type[A], arguments: str) -> A:
+    """The model's argument text as a validated object, or a `ToolRequestError` the model can act on.
+
+    Shared with the loop's two control tools (`fra.agent.loop`), so that every tool the model
+    is offered is checked the same way and refused in the same words.
+    """
+    try:
+        raw = json.loads(arguments)
+    except json.JSONDecodeError as exc:
+        raise ToolRequestError("invalid_json", f"The arguments are not valid JSON: {exc}") from exc
+    if not isinstance(raw, dict):
+        raise ToolRequestError("invalid_json", "The arguments must be a JSON object.")
+    try:
+        return args_model.model_validate(raw)
+    except ValidationError as exc:
+        problems = "; ".join(f"{'.'.join(map(str, e['loc'])) or 'arguments'}: {e['msg']}" for e in exc.errors())
+        raise ToolRequestError("invalid_arguments", problems) from exc
+
+
+def error_result(call: ToolCall, kind: str, detail: str) -> ToolResult:
+    """A refusal in the form the model reads: `{"status":"error","kind":...,"detail":...}`."""
+    payload = {"status": "error", "kind": kind, "detail": detail[:MAX_DETAIL]}
+    return ToolResult(call_id=call.id, name=call.name, status="error",
+                      content=json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+
+
 class ToolRegistry:
     def __init__(self, session: ToolSession, tools: tuple[Tool, ...] = DATA_TOOLS):
         self.session = session
@@ -251,28 +277,16 @@ class ToolRegistry:
         """Run one tool call. Mistakes in the request become error results; outages are raised."""
         try:
             payload = self._run(call)
-            status: Literal["ok", "error"] = "ok"
         except (ToolRequestError, ResearchLimitError) as exc:   # both carry a kind and a detail
-            payload = {"status": "error", "kind": exc.kind, "detail": exc.detail[:MAX_DETAIL]}
-            status = "error"
+            return error_result(call, exc.kind, exc.detail)
         content = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-        return ToolResult(call_id=call.id, name=call.name, status=status, content=content)
+        return ToolResult(call_id=call.id, name=call.name, status="ok", content=content)
 
     def _run(self, call: ToolCall) -> dict[str, Any]:
         tool = self._tools.get(call.name)
         if tool is None:
             raise ToolRequestError("unknown_tool", f"No tool named {call.name!r}. Available: {', '.join(self._tools)}.")
-        try:
-            raw = json.loads(call.arguments)
-        except json.JSONDecodeError as exc:
-            raise ToolRequestError("invalid_json", f"The arguments are not valid JSON: {exc}") from exc
-        if not isinstance(raw, dict):
-            raise ToolRequestError("invalid_json", "The arguments must be a JSON object.")
-        try:
-            args = tool.args_model.model_validate(raw)
-        except ValidationError as exc:
-            problems = "; ".join(f"{'.'.join(map(str, e['loc'])) or 'arguments'}: {e['msg']}" for e in exc.errors())
-            raise ToolRequestError("invalid_arguments", problems) from exc
+        args = parse_arguments(tool.args_model, call.arguments)
 
         key = call.name + json.dumps(args.model_dump(), sort_keys=True)   # after validation, so defaults compare equal
         if key in self.session.seen_calls:

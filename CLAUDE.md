@@ -6,7 +6,7 @@ Read this file, `docs/ARCHITECTURE.md` and `docs/PROGRESS.md` at the start of ev
 
 An AI Financial Research Agent: it answers research questions about public companies with numbers that trace to official filings. It is a portfolio project **and a learning project**.
 
-- Current phase: **Phase 1 complete. Active baseline: `docs/baselines/PHASE-1-BASELINE-V2.md` (evaluator 2, 23/24, the one failure a provider outage); Phase 2 is compared against it. `docs/baselines/PHASE-1-BASELINE.md` (v1) is the historical pre-fix baseline, kept unchanged. Phase 2 (tool-calling agent) approved per `docs/design/PHASE-2.md` (its §10 Amendments takes precedence over older sections); steps 1–3 of 7 done (tool-calling types and adapter; tool registry and three data tools; `ResearchState` and its adapter to the Phase 1 contract), no agent loop yet.** See `docs/PROGRESS.md`.
+- Current phase: **Phase 1 complete. Active baseline: `docs/baselines/PHASE-1-BASELINE-V2.md` (evaluator 2, 23/24, the one failure a provider outage); Phase 2 is compared against it. `docs/baselines/PHASE-1-BASELINE.md` (v1) is the historical pre-fix baseline, kept unchanged. Phase 2 (tool-calling agent) approved per `docs/design/PHASE-2.md` (its §10 Amendments takes precedence over older sections); steps 1–4 of 7 done (tool-calling types and adapter; tool registry and three data tools; `ResearchState` and its adapter to the Phase 1 contract; the agent loop, `fra.agent.loop`, PHASE-2 §10.8). The loop is not selectable from the CLI yet: `fra ask` still runs the Phase 1 workflow.** See `docs/PROGRESS.md`.
 - Golden runs in `tests/fixtures/golden/` are hand-checked real runs: never re-record one to make a failing test pass without the owner's approval.
 - Roadmap: Phase 2 tool-calling agent · Phase 3 more data sources (FRED, IFRS/20-F, CVM path) · Phase 4 RAG for filing text · Phase 5 evals and reliability · Phase 6 UI · Phase 7 portfolio polish.
 
@@ -50,6 +50,7 @@ uv run python evals/probe_tool_calling.py   # live check of the provider's tool 
 uv run python evals/probe_tool_schemas.py   # live check that the provider accepts the real tool schemas (1 LLM call)
 uv run python evals/probe_reasoning_effort.py   # live check of how the provider treats reasoning_effort (2 LLM calls, toy tool)
 uv run python evals/probe_reasoning_ab.py       # live A/B: the same request without and with reasoning_effort (2 LLM calls)
+uv run python evals/probe_agent_loop.py         # live check of the agent loop: two questions and the classification call (about 5 LLM calls)
 uv run fra golden record runs/<run> --name <id>   # freeze a hand-checked run as an offline regression test
 ```
 
