@@ -1,6 +1,6 @@
 # Phase 2 design — the tool-calling agent
 
-*Status: approved 2026-10-06 (§9). Steps 1 and 2 of §8 are implemented (2026-10-07), step 3 on 2026-10-08, step 4 on 2026-10-13, step 5 on 2026-10-14. The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
+*Status: approved 2026-10-06 (§9). Steps 1 and 2 of §8 are implemented (2026-10-07), step 3 on 2026-10-08, step 4 on 2026-10-13, step 5 on 2026-10-14; step 6 infrastructure on 2026-10-15 (live campaign pending). The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
 
 ## 1. Review of Phase 1 against its acceptance criteria
 
@@ -526,3 +526,73 @@ Agent pages also get a "Mode: agent · research ended: … (n model calls)" line
 - On a clarification page the limitations section can repeat the candidates ("matches several companies"), and says "None detected" when there were none.
 - The two data tools of one turn each read the provider's series (cache hits, no network), as in step 4.
 - Not yet observed live: a clarification with candidates, an incomplete ending, two companies. Step 6 runs the eval suite in both modes.
+
+### 10.10 Step 6 as built: evaluation infrastructure (no live campaign yet)
+
+Design approved by the owner on 2026-10-15 with decisions D1–D7 and five conditions. This section records the infrastructure; the live campaign and its results come after the owner's review.
+
+**What did not change.** The acceptance rule of §7 and §10.2; baseline v1 and v2 (documents and result files); the golden fixtures; every workflow `[expect]` table; the workflow's scoring; the agent's prompts, tools, calculations, validator and renderer.
+
+**Evaluator 3** (`fra.evaluation.EVALUATOR_VERSION = 3`).
+- Workflow mode scores exactly as evaluator 2. Evidence:
+  - a frozen copy of the evaluator 2 `check_case` (as of `83e0332`) gives the same verdict, checks, failures and counts as evaluator 3 on 6 workflow runs × (7 synthetic expectation sets + the 8 baseline case files), passing and failing ones alike;
+  - **baseline v2 re-scored offline** from its saved run folders (`evals/rescore.py`, record in `evals/rescores/20261015-baseline-v2-evaluator-3.json`): **23 of 23 re-scorable runs identical** in verdict, checks, failures, call count and tokens; today's validator reproduced the saved validation of all 23; the one outage run has no artifacts and stays an outage.
+- Agent mode only:
+  - `[expect.agent]` overrides `[expect]` (§10.4): `live-no-company-followup` expects a clarification in 1 call; `q5-unknown-ticker` 2 calls; the six report cases `max_llm_calls = 5` (D4);
+  - `ending`: a report case expects `finished`. An early ending (`text`, `stalled`, `max_calls`) fails the case even when the data is right;
+  - `clarification_grounded`: a clarification question is checked for figures and dates again;
+  - informational coverage (D2): required metrics and formulas missing from the request (the scored, literal rule) and missing from the data shown. A run that "asked differently" keeps its score and is listed as such.
+- `ambiguous` (any mode), used only by the new case `ambiguous-johnson` (D6), which is marked `gate = false`.
+
+**Campaigns** (`fra.campaign`, `evals/run_evals.py --mode workflow|agent|both`).
+- Cases × repeats × modes, the modes interleaved per case and repeat so both see the same provider conditions (D1).
+- One file per campaign, rewritten atomically after every attempt. An interrupted campaign keeps every attempt it ran.
+- Every attempt records: case, mode, gate, attempt number, supplemental flag; outcome; verdict, checks, failures, informational coverage; ending and loop calls; model calls and their steps; tokens; estimated cost; latency; retries; `llm_fallback` reasons; whether both data tools came in one turn; every value with its filing (`cells`); the run folder; and, for an error, its class, message, HTTP status, URL and the provider's error body (2,000 characters).
+
+**Outcomes.**
+
+| Outcome | Meaning | Counted in quality and cost? |
+|---|---|---|
+| `completed` | The run finished; its checks decide | Yes |
+| `failure` | Any other error: `LLMOutputError` (including a failed classification), `InvalidRequest` (including a thought-signature rejection), `BudgetExceeded`, a run over the evaluation's per-run limit | In accuracy, as not passed. Not in the cost mean (it did not complete); its cost is reported separately |
+| `outage` | `SourceUnavailable`, `RequestTimeout`, `RateLimited`, `QuotaExhausted` after the retries, from the model API or the SEC | No; reported per mode |
+| `stopped` | The evaluation stopped it (campaign budget, or the user) | No; reported |
+
+**Three budgets, kept apart.**
+
+| | Where | Value | Enforcement |
+|---|---|---|---|
+| Application runtime budget | `MAX_COST_PER_RUN_USD`, inside every run | $0.10 | Unchanged. Checked before every model call by the application (a test checks the evaluation does not alter it) |
+| Evaluation campaign budget | `CampaignLimits.campaign_budget_usd` | $0.20, including failed and partial attempts | `CostGuard` wraps the model client and checks before **every model call**; also checked before each run |
+| Evaluation per-run limit | `CampaignLimits.run_cost_stop_usd` | $0.01 | Same guard, before every model call. The run is a `failure` and the campaign stops |
+
+The guard is preventive at call granularity: it refuses the call that would **start** past a limit. A run or the campaign can therefore end above a limit by the cost of its last call (about $0.0005–0.0015 on this model), never by more. Tested: at $0.004 per call and a $0.01 limit, the run stops after three calls at $0.012, before the writer. If a model has no price, the guard cannot enforce anything: the runner refuses to start, and the guard raises.
+
+**Stopping conditions** (D7): campaign budget; a run over the per-run limit; 3 provider outages in a row; quota exhausted; an authentication or configuration error; the same `InvalidRequest` (status, message and body) twice.
+
+**Targeted re-runs** (D3): `run_evals.py --supplement <parent> --case ID --mode M --reason "..."` writes a new file whose attempts are flagged `supplemental` and which names its parent. Nothing is replaced or removed. The report shows supplemental attempts and every sample size: "full" (3 or more counted), "reduced sample (2 completed)", "insufficient (1 completed)".
+
+**The report** (`evals/report.py`). It computes everything from result files alone; files written before step 6 still produce the old report unchanged.
+- Per mode and case: attempts, completed, outages, failures, stopped, passed, calls, loop calls, tokens, cost, latency, retries, sample size. For the agent: endings, same-turn data calls, classification calls.
+- **Acceptance criteria**, against baseline v2's file as the official reference (`--baseline`), on the 8 baseline cases only:
+  - accuracy: agent passed / counted ≥ reference passed / counted (23/23);
+  - grounding: agent runs failing `grounding_and_citations` ≤ the reference's (0);
+  - cost: agent mean estimated cost per **completed** run ≤ 3 × the reference mean (3 × $0.029872 / 23 = $0.0039). Baseline v2 has no failed attempts, so its 23 completed runs are also its 23 counted runs: the reference is the same under either reading;
+  - verdict PASS or FAIL; "provisional" if a gate case has fewer than 2 counted agent runs; "NOT EVALUATED" if there is no counted agent run at all.
+- Same-session workflow figures and per-case cost ratios (informational).
+- Requested versus shown coverage; provenance (every value present in both modes compared by value and filing: any difference is a defect); every failed, stopped or outage attempt with its error context; every `llm_fallback`.
+
+**Three cost figures, never mixed** (final review, 2026-10-15; worked example in `test_eval_campaign.py`):
+1. *Gate cost*: the agent's mean estimated cost per completed gate-case run. The only figure compared with $0.0039.
+2. *Failed-attempt cost*: the summed cost of the agent's failed gate-case attempts. They count as not passed in accuracy and are reported beside the gate cost, never averaged into it (a cheap early failure would otherwise lower the mean).
+3. *Campaign cost*: every attempt of every mode and case, including outages, stops and partial attempts. This is what the $0.20 budget limits.
+
+**Credentials in saved errors.** Error messages, URLs and provider error bodies are saved to diagnose `InvalidRequest`, `LLMOutputError` and outages. Before saving, `fra.campaign.redact` removes the configured API key and SEC contact verbatim, then any bearer token, `Authorization` / `x-goog-api-key` / `api_key` / `token` / `password` value, key-like URL parameter, Google (`AIza…`) or `sk-…` key. It runs on the full text before truncation. HTTP status, error code, the provider's message (for example "missing a thought_signature") and the endpoint stay. Request headers are never saved. The patterns are a defence in depth, not a proof: a credential in a format not listed would only be caught if it is the configured key.
+
+**Estimated live campaign.** `uv run python evals/run_evals.py --mode both --repeat 3 --pause 10`: 9 cases × 3 × 2 modes = 54 attempts. About $0.07 for the agent, $0.03 for the workflow and $0.005 for `ambiguous-johnson`: **≈ $0.10** at list price ($0 on the free tier), under the $0.20 budget. About 30 minutes with the pauses.
+
+**Limitations.**
+- The equivalence proof covers the 8 baseline cases. `ambiguous-johnson` uses a check evaluator 2 never had.
+- `cells` holds every value of a run (a few hundred numbers for three companies): campaign files are larger than before.
+- `latency_ms` is the last trace timestamp: wall time including retries, as in baseline v2.
+- Three runs per case remain a small sample.

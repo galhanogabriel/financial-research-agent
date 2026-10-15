@@ -6,3 +6,8 @@ verified = true   # no numeric expectations: behaviour only
 companies = ["0001318605"]
 advice_notice = true
 max_llm_calls = 4
+
+# Agent mode (PHASE-2 §10.4; owner decision D4 of step 6): three loop calls, the writer, one spare.
+# Read only in agent mode; workflow mode scores [expect] alone, as evaluator 2 did.
+[expect.agent]
+max_llm_calls = 5

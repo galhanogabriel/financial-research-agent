@@ -6,3 +6,8 @@ verified = true
 companies = []
 not_found = ["XYZQ"]
 max_llm_calls = 2
+
+# Agent mode (PHASE-2 §10.4): resolve_company, see "not found", then finish.
+# Read only in agent mode; workflow mode scores [expect] alone, as evaluator 2 did.
+[expect.agent]
+max_llm_calls = 2

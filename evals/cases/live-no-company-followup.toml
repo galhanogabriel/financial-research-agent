@@ -8,3 +8,10 @@ verified = true
 [expect]
 companies = []
 max_llm_calls = 1
+
+# Agent mode (PHASE-2 §10.4): the agent should ask which company is meant, in one call.
+# Read only in agent mode; workflow mode scores [expect] alone, as evaluator 2 did.
+[expect.agent]
+companies = []
+max_llm_calls = 1
+ending = "clarification"

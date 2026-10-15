@@ -56,7 +56,8 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | `fra.llm.pricing` | Price table → estimated cost per call | — |
 | `fra.report.*` | Markdown rendering, number formatting, all fixed text in en/pt. `LoopSummary` carries an agent run's ending to the renderer (clarification page, incomplete-research banner, mode line); workflow pages are pinned by snapshots | schemas |
 | `fra.trace` | JSONL event log and run artifacts; `fra trace` formatting, with readable lines for the agent's events. `run_start` records `mode` | — |
-| `fra.evaluation` + `evals/` | Eval cases (TOML), checks, runner, per-case report; `EVALUATOR_VERSION` is recorded in every result file | workflow |
+| `fra.evaluation` + `evals/` | Eval cases (TOML, with `[expect.agent]` overrides), checks, runner, per-case report; `EVALUATOR_VERSION` (3) is recorded in every result file | workflow |
+| `fra.campaign` | Evaluation campaigns: runs cases in both modes, classifies every attempt (completed, failure, outage, stopped), enforces the evaluation's own cost limits with `CostGuard`, writes one file as it goes; `rescore_file` re-scores saved runs offline | evaluation, workflow types |
 | `fra.golden` + `tests/regression/` | Record hand-checked live runs; replay them offline as regression tests | workflow, EDGAR normalisation |
 
 **Dependency direction:** `cli` → `workflow` → interfaces (`FinancialDataProvider`, `LLMClient`) ← implementations (`EdgarProvider`, `OpenAICompatClient`). The workflow never imports EDGAR or httpx; that is what makes the provider and the LLM replaceable and lets tests use fakes.

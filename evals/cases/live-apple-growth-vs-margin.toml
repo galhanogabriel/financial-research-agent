@@ -22,3 +22,8 @@ formula = "net_margin"
 fiscal_year = 2024
 value = 0.2397
 tolerance = 0.00005
+
+# Agent mode (PHASE-2 §10.4; owner decision D4 of step 6): three loop calls, the writer, one spare.
+# Read only in agent mode; workflow mode scores [expect] alone, as evaluator 2 did.
+[expect.agent]
+max_llm_calls = 5

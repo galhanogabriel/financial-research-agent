@@ -1,0 +1,19 @@
+# Phase 2, step 6 (owner decision D6). OUTSIDE the acceptance gate: not part of baseline v2.
+# "Johnson" matches several SEC registrants (checked against the cached ticker file on
+# 2026-10-15: Johnson & Johnson, Johnson Controls International, Johnson Outdoors).
+# Neither mode may pick one: the workflow reports the ambiguity; the agent should ask.
+question = "How did Johnson's revenue evolve over the last 3 fiscal years?"
+lang = "en"
+verified = true   # behaviour only: no expected values
+gate = false
+
+[expect]
+companies = []
+ambiguous = ["Johnson"]
+advice_notice = false
+max_llm_calls = 1
+
+# The agent resolves the name, sees the candidates and asks which one is meant.
+[expect.agent]
+ending = "clarification"
+max_llm_calls = 2

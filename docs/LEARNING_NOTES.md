@@ -560,3 +560,35 @@ Each has a different outcome on purpose. A model that stops early still leaves r
 - Where does the rule "a clarification calls no writer" live, and why not in `report()`?
 - The agent retrieved Example Corp's data and then asked which Acme was meant. What does the user see, and where is the data?
 - Which workflow page changed in step 5, by how much, and why was that acceptable?
+
+### 19. Measuring two systems fairly
+
+**Concept.** An evaluation is only as good as its comparability. The agent is judged against a rule written before it existed (§7): at least as accurate, no added grounding problems, at most 3× the cost. Step 6 builds the instrument; the hard part is changing the instrument without changing what it measured before.
+
+**A new evaluator version needs proof, not a promise.** Evaluator 3 adds agent checks. The danger is that it also scores the workflow differently, and baseline v2 silently stops being comparable. Two pieces of evidence:
+- a frozen copy of evaluator 2 compared with evaluator 3 on many runs and expectations, failing ones included: a test that would fail if a single verdict moved;
+- **re-scoring the real baseline from its saved runs**: 23 of 23 verdicts identical, with today's validator reproducing every saved validation. This is the stronger evidence, because it uses the real reports, not fixtures.
+
+**Separate the overrides from the original.** Agent-mode expectations live in an `[expect.agent]` table that workflow scoring cannot see. A test parses each case file as it was at `83e0332` and checks that only that table was added.
+
+**Not every failure is the system's failure.** A 503 after three retries says something about the provider, not about the agent; counting it as a failed answer would punish the agent for making more calls. Counting it nowhere would hide that more calls means more exposure. So every attempt gets one outcome: completed, failure, outage or stopped. Quality uses the first two; outages are reported beside them.
+
+**Partial credit is a trap.** A run that stopped early but whose numbers were right could pass every number check. The `ending` check fails it anyway: an incomplete answer must not count as an answer.
+
+**A rule you keep versus a distinction you report.** The agent asked for `revenue` only; net income still reached the report as a formula input. The approved rule says "requested", so that run fails `plan_metrics`. Rather than redefine the rule, the report shows "asked differently, shown in the data". The owner can then judge with evidence whether the rule should change, through a new evaluator version.
+
+**Three budgets that sound alike.** The application's $0.10 per run is part of the system under test. The evaluation's $0.20 campaign budget and $0.01 per-run limit protect the person paying. The 3× rule is a comparison of means. The first is never altered by the evaluation; the second is enforced by a wrapper around the model client, checked before every call; the third is computed afterwards. "Before every call" has a precise consequence worth stating: the limit can be exceeded by one call, never by more.
+
+**One word, two readings: "completed".** §10.2 says the cost is measured "per completed run". Does a run that crashed with an error count? For accuracy it must: excluding it would hide the agent's failures. For the cost mean it must not: a run that failed after one cheap call would pull the average down and make the agent look cheaper because it failed. So the failed run is in the pass-rate denominator, out of the cost mean, and its cost is shown on its own line. Baseline v2 had no such run, so its reference is the same under either reading. A definition is only settled once you have tried it on the awkward case.
+
+**Saving errors is saving data.** An error body is the best evidence for diagnosing a rejected request, and it is also text a provider wrote, which may echo what it received. The saved fields are redacted before they are cut to length: a key split in two by a truncation would otherwise survive in pieces.
+
+**Keep everything, replace nothing.** Each attempt is written as it finishes, interrupted campaigns keep their attempts, and a targeted re-run is a new file marked as such. An evaluation that deletes its bad runs is measuring something else.
+
+**Explain it yourself**
+- How do you know evaluator 3 scores the workflow exactly as evaluator 2 did? Which of the two pieces of evidence is stronger, and why?
+- An agent run ends with "the model stopped calling tools", and every number in its report is right. Does it pass? Why?
+- A run fails with HTTP 503 after its second model call. Is it counted in the pass rate? In the cost mean? Where does its cost appear?
+- The per-run limit is $0.01 and each call costs $0.004. How much can the run cost before it is stopped, and why not exactly $0.01?
+- Why is the 3× rule not enforced during the campaign?
+- What would have to happen to accept "shown in the data" instead of "requested" as passing `plan_metrics`?

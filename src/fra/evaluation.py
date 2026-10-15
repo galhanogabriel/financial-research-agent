@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from fra.agent.schemas import WrittenReport
+from fra.agent.validate import validate
 from fra.agent.workflow import RunResult
 
 # Version of the scoring rules: the checks below plus the grounding validator they reuse
@@ -26,7 +28,13 @@ from fra.agent.workflow import RunResult
 #      Date digits were checked as financial numbers.
 #   2  Dates are recognised and checked against the source data's dates, separately from
 #      financial numbers (ADR-0007, commit b2981cc).
-EVALUATOR_VERSION = 2
+#   3  Agent mode (Phase 2, step 6). Workflow scoring is identical to 2: same checks, same
+#      expectations, same verdicts (tests/integration/test_evaluator_v3.py, and baseline v2
+#      re-scored from its saved runs by evals/rescore.py). Added, for agent mode only: the
+#      `[expect.agent]` overrides, the `ending` check, the clarification figure check, and
+#      informational coverage that never changes a verdict. Added for any mode, used only by
+#      new cases outside the acceptance gate: the `ambiguous` check.
+EVALUATOR_VERSION = 3
 
 
 @dataclass
@@ -42,6 +50,10 @@ class CaseResult:
     cost_usd: float | None = None
     run_dir: str = ""
     error: str | None = None
+    mode: str = "workflow"
+    ending: str | None = None                  # agent mode: how the research step ended
+    loop_calls: int | None = None              # agent mode: model calls inside the loop
+    info: dict[str, Any] = field(default_factory=dict)   # informational: never changes `passed`
 
 
 def load_cases(directory: str | Path) -> list[dict[str, Any]]:
@@ -54,8 +66,19 @@ def load_cases(directory: str | Path) -> list[dict[str, Any]]:
     return cases
 
 
-def check_case(case: dict[str, Any], result: RunResult) -> CaseResult:
-    expect = case.get("expect", {})
+def expectations(case: dict[str, Any], mode: str) -> dict[str, Any]:
+    """The case's expectations for one mode: `[expect]`, with `[expect.agent]` on top in agent mode.
+
+    Workflow mode reads `[expect]` exactly as evaluator 2 did; the agent table is invisible to it.
+    """
+    expect = {k: v for k, v in case.get("expect", {}).items() if k != "agent"}
+    if mode == "agent":
+        expect.update(case.get("expect", {}).get("agent", {}))
+    return expect
+
+
+def check_case(case: dict[str, Any], result: RunResult, mode: str = "workflow") -> CaseResult:
+    expect = expectations(case, mode)
     checks: dict[str, bool] = {}
     failures: list[str] = []
 
@@ -108,9 +131,47 @@ def check_case(case: dict[str, Any], result: RunResult) -> CaseResult:
         n = result.trace.llm_calls
         record("llm_calls", n <= expect["max_llm_calls"], f"{n} calls > {expect['max_llm_calls']}")
 
+    # 7. Evaluator 3. Only cases that ask for it (`ambiguous`) or agent mode reach this point.
+    for query in expect.get("ambiguous", []):
+        ok = any(r.query.lower() == query.lower() and r.status == "ambiguous" for r in result.data.resolutions)
+        record("ambiguous", ok, f'"{query}" should be reported as matching several companies')
+    loop = getattr(result, "loop", None)
+    info: dict[str, Any] = {}
+    if mode == "agent":
+        # An early ending (text, stalled, max_calls) fails a case that expects a report:
+        # partial research must not count as an answer.
+        wanted = expect.get("ending", "finished")
+        got = loop.ending if loop else None
+        record("ending", got == wanted, f"expected {wanted}, got {got}")
+        if loop is not None and loop.ending == "clarification":
+            check = validate(WrittenReport(title="", summary=loop.clarification or "", findings=[]), result.data,
+                             getattr(result, "lang", "en"))
+            record("clarification_grounded", check.ok, "; ".join(check.issues()))
+        info = _coverage(expect, result)
+
     t = result.trace
     return CaseResult(
         case_id=case["id"], passed=not failures, checks=checks, failures=failures,
         verified=bool(case.get("verified", False)), llm_calls=t.llm_calls, input_tokens=t.input_tokens,
         output_tokens=t.output_tokens, cost_usd=t.cost_usd if t.cost_known else None, run_dir=str(result.run_dir),
+        mode=mode, ending=loop.ending if loop else None, loop_calls=loop.model_calls if loop else None, info=info,
     )
+
+
+def _coverage(expect: dict[str, Any], result: RunResult) -> dict[str, Any]:
+    """Required metrics and formulas: missing from the request (the scored rule), and from the data shown.
+
+    In agent mode the plan is what the tools asked for. A formula fetches its own inputs, so a
+    metric can be shown without having been asked for. This records that difference; it does
+    not change the score (PHASE-2 §10.4, owner decision D2 of step 6).
+    """
+    shown_m = {name for c in result.data.companies for name, s in c.metrics.items() if s.status == "ok" and s.values}
+    shown_f = {name for c in result.data.companies for name, fs in c.formulas.items()
+               if any(v.status == "ok" for v in fs.values)}
+    req_m, req_f = expect.get("required_metrics", []), expect.get("required_formulas", [])
+    return {
+        "requested_metrics_missing": sorted(set(req_m) - set(result.plan.metrics)),
+        "requested_formulas_missing": sorted(set(req_f) - set(result.plan.formulas)),
+        "shown_metrics_missing": sorted(set(req_m) - shown_m),
+        "shown_formulas_missing": sorted(set(req_f) - shown_f),
+    }

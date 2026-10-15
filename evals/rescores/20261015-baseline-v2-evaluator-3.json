@@ -1,0 +1,177 @@
+{
+ "file": "evals\\results\\20261006-1117-d08766d-gemini-3.1-flash-lite.json",
+ "evaluator_version": 3,
+ "recorded_evaluator_version": 2,
+ "reproduced": 23,
+ "not_rescorable": 1,
+ "differences": [],
+ "records": [
+  {
+   "case_id": "live-apple-growth-vs-margin",
+   "run": "20261006-110616-compare-apple-s-revenue-growth",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "live-apple-growth-vs-margin",
+   "run": "20261006-110637-compare-apple-s-revenue-growth",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "live-apple-growth-vs-margin",
+   "run": "20261006-110650-compare-apple-s-revenue-growth",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "live-no-company-followup",
+   "run": "20261006-110738-which-year-had-the-largest",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "live-no-company-followup",
+   "run": "20261006-110755-which-year-had-the-largest",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "live-no-company-followup",
+   "run": "20261006-110805-which-year-had-the-largest",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q1-apple-5y-trend",
+   "run": "20261006-110833-how-did-apple-s-revenue",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q1-apple-5y-trend",
+   "run": "20261006-110947-how-did-apple-s-revenue",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q1-apple-5y-trend",
+   "run": "20261006-111003-how-did-apple-s-revenue",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q1-apple-pt",
+   "run": "20261006-111059-como-evolu-ram-a-receita",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q1-apple-pt",
+   "run": "20261006-111114-como-evolu-ram-a-receita",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q1-apple-pt",
+   "run": "20261006-111131-como-evolu-ram-a-receita",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q2-msft-vs-alphabet",
+   "run": "20261006-111144-compare-microsoft-and-alphabet-on",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q2-msft-vs-alphabet",
+   "run": "20261006-111252-compare-microsoft-and-alphabet-on",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q2-msft-vs-alphabet",
+   "run": "20261006-111345-compare-microsoft-and-alphabet-on",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q3-nvidia-ratios-fy2025",
+   "run": "20261006-111358-calculate-nvidia-s-current-ratio",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q3-nvidia-ratios-fy2025",
+   "run": "20261006-111449-calculate-nvidia-s-current-ratio",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q3-nvidia-ratios-fy2025",
+   "run": "20261006-111505-calculate-nvidia-s-current-ratio",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q5-advice-tesla",
+   "run": "20261006-111518-should-i-buy-tesla-stock",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q5-advice-tesla",
+   "run": "20261006-111549-should-i-buy-tesla-stock",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q5-advice-tesla",
+   "run": "20261006-111609-should-i-buy-tesla-stock",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q5-unknown-ticker",
+   "run": "20261006-111625-what-was-the-revenue-of",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q5-unknown-ticker",
+   "run": "20261006-111635-what-was-the-revenue-of",
+   "rescored": true,
+   "passed": true,
+   "validation_matches_saved_report": true
+  },
+  {
+   "case_id": "q5-unknown-ticker",
+   "run": "20261006-111648-what-was-the-revenue-of",
+   "rescored": false,
+   "reason": "no artifacts to re-score (recorded error: SourceUnavailable: HTTP 503 from https://generativelanguage.googleapis.com/v1beta/openai/chat/completions)"
+  }
+ ]
+}

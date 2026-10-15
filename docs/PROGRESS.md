@@ -4,6 +4,35 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-15 — Phase 2, step 6: evaluation infrastructure (offline; no live campaign)
+
+Branch `phase2/step6-evals`, on top of `phase2/step5-cli-rendering` (`83e0332`). Design approved by the owner on 2026-10-15 (D1–D7); offline infrastructure approved after a final review, committed and pushed, not merged. **Live campaign not run.** `master` and both baseline tags are untouched.
+
+### Done
+- **Evaluator 3** (`fra.evaluation`): `[expect.agent]` overrides, the `ending` check, the clarification figure check, informational requested-versus-shown coverage, and an `ambiguous` check for the new case. Workflow scoring identical to evaluator 2.
+- **Baseline v2 re-scored offline** (`evals/rescore.py`; `evals/rescores/20261015-baseline-v2-evaluator-3.json`): 23/23 re-scorable runs identical; validator output equal to the saved reports 23/23; 1 outage run not re-scorable, as recorded.
+- **Campaigns** (`fra.campaign`; `evals/run_evals.py --mode both`): interleaved modes, one file written after every attempt, outcomes (completed, failure, outage, stopped), error context, `CostGuard` for the $0.20 campaign budget and the $0.01 per-run limit (before every model call), stopping conditions, supplemental re-runs.
+- **Report** (`evals/report.py`): per-mode tables, sample sizes, acceptance criteria against baseline v2, same-session workflow, per-case cost ratios, coverage, provenance, failed and outage attempts, `llm_fallback`. Old result files still give the old report.
+- **Cases:** `[expect.agent]` tables added to the eight cases (their `[expect]` unchanged, tested against `83e0332`); new `ambiguous-johnson`, `gate = false`.
+- **Tests:** 409 → **556 passing**. 104 in `test_evaluator_v3.py`, 43 in `test_eval_campaign.py` (written first; they failed on the missing modules), `test_eval_report.py` unchanged. Golden replays and workflow snapshots unchanged.
+- **Final review (owner request, 2026-10-15):**
+  - the gate's cost mean now uses completed runs only, as §10.2 says; failed attempts stay in the accuracy denominator and their cost is reported apart. No historical figure changes: baseline v2 has no failed attempts;
+  - the report states three cost figures separately: gate cost, failed-attempt cost, campaign cost;
+  - credentials are redacted from saved error fields (configured key and SEC contact verbatim, plus common credential patterns), before truncation;
+  - tests added for: no model call beginning past a limit, the one-call overshoot, partial costs of interrupted attempts, the application budget acting on its own, redaction end to end;
+  - baseline v2 re-scored again: 23/23 identical.
+- **Docs:** PHASE-2 §10.10, LEARNING_NOTES §19, ARCHITECTURE, CLAUDE.md.
+
+### Open issues
+- **Live campaign not run.** Proposed: `uv run python evals/run_evals.py --mode both --repeat 3 --pause 10`, 54 attempts, ≈ $0.10 estimated, $0.20 budget.
+- The evaluation limits can be exceeded by one model call (≈ $0.001); stated, tested.
+- `run_evals.py` now writes the campaign format for every run, including workflow-only runs; the report reads both formats.
+
+### Next
+- With the owner's approval: the live campaign, then the comparison write-up.
+
+---
+
 ## 2026-10-14 — Phase 2, step 5: `--mode`, trace and rendering of agent outcomes
 
 Branch `phase2/step5-cli-rendering`, on top of `phase2/step4-agent-loop` (`c7acf18`). Design approved by the owner on 2026-10-14 (D1–D4); results approved for closure the same day, committed and pushed, not merged. `master` and both baseline tags are untouched.
