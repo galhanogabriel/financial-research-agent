@@ -4,6 +4,54 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-16 — Phase 2, step 6: the live campaign
+
+Branch `phase2/step6-evals`. The campaign ran on `df1b49a` plus two owner-approved changes that were uncommitted at the time. Those changes, the four campaign artifacts and these notes were committed together on 2026-10-18, after the owner's closure review; not merged. `master` and both baseline tags are untouched.
+
+### First attempt (kept as a record)
+- `evals/results/20261016-1423-df1b49a-gemini-3.1-flash-lite-workflow-agent.json` (+ `.report.md`): stopped after 3 attempts by "3 provider outages in a row" (HTTP 503, all on `ambiguous-johnson`), $0, verdict NOT EVALUATED.
+
+### Two approved changes (scoring unchanged)
+- **Order:** gate cases first (`fra.campaign.order_cases`); within a case the modes take turns going first.
+- **Report wording:** a criterion without evidence reads NOT EVALUATED, not FAIL.
+- Tests: 556 → **561 passing** (5 new tests failed on the old code). PHASE-2 §10.10 and LEARNING_NOTES §19 updated.
+- The campaign file records commit `df1b49a`; it ran that commit plus these two uncommitted changes, which affect neither scoring nor runs.
+
+### Health check
+- One call, benchmark configuration verified (gemini-3.1-flash-lite, `reasoning_effort` unset, runtime budget $0.10, `json_schema`; settings from environment variables, no `.env`): "ok", 8 in / 1 out, $0.0000035, 0 retries, 44.8 s.
+
+### Campaign (`uv run python evals/run_evals.py --mode both --repeat 3 --pause 10`)
+- Result: `evals/results/20261016-1550-df1b49a-gemini-3.1-flash-lite-workflow-agent.json`; report: same name, `.report.md`.
+- 54 attempts, not stopped. Workflow 27: 25 completed, 2 outages (q1, q1-pt). Agent 27: 27 completed. No failures, no stops, no `llm_fallback` in any trace.
+- **Acceptance gate (8 baseline cases, against baseline v2): PASS.**
+  - Accuracy: agent 24/24 vs 23/23.
+  - Grounding: 0 vs 0 final-report failures.
+  - Cost: agent $0.0025 per completed run (1.95×) vs limit $0.0039.
+- Costs: gate $0.0025 mean over 24 runs; failed attempts $0; campaign $0.0955 (completed $0.0948, outage $0.0008).
+- Same session, informational: workflow 22/22, $0.0012 per run; agent 2.05× of it.
+- Per-case cost ratios vs baseline v2: 1.45×–2.24×, except `q5-unknown-ticker` at 3.33× (2 calls against 1). The gate is the suite mean.
+- Gate runs, by mode:
+  - median latency: workflow 52.7 s, agent 75.0 s;
+  - mean model calls: 1.73 vs 3.42;
+  - mean tokens: 2,408 / 424 vs 7,490 / 444;
+  - provider retries: 7 vs 40.
+- Agent behaviour:
+  - endings: 21 `finished`, 6 `clarification` (all expected);
+  - every run used the minimum number of turns, with the same shape in all 3 repeats;
+  - 0 tool errors, 0 duplicates, 0 classification calls;
+  - both data tools in one turn where both were used;
+  - first drafts grounded 17/18 (one "23%" for 23.97%, corrected by `write_fix`).
+- Provenance: 105 cells present in both modes, 0 differences. Requested-versus-shown: no literal metric failures.
+- `ambiguous-johnson` (outside the gate):
+  - agent 3/3: resolved "Johnson", got the three candidates, asked which one was meant;
+  - workflow 0/3: its planner rewrote "Johnson" as "Johnson & Johnson" and reported J&J's figures.
+
+### Next
+- Step 6 closed (2026-10-18). The comparison evidence is the saved report; no separate write-up.
+- **Step 7:** the default-mode decision under §9 and ADR-0008. The owner's provisional preference: keep workflow as the default and the agent as an explicit alternative until step 7 documents the decision. Not started.
+
+---
+
 ## 2026-10-15 — Phase 2, step 6: evaluation infrastructure (offline; no live campaign)
 
 Branch `phase2/step6-evals`, on top of `phase2/step5-cli-rendering` (`83e0332`). Design approved by the owner on 2026-10-15 (D1–D7); offline infrastructure approved after a final review, committed and pushed, not merged. **Live campaign not run.** `master` and both baseline tags are untouched.

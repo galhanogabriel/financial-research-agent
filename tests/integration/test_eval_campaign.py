@@ -227,11 +227,29 @@ def test_an_interrupted_campaign_keeps_its_attempts(tmp_path):
     assert doc["stopped_reason"] == "interrupted by the user"
 
 
-def test_modes_are_interleaved_per_case_and_repeat(tmp_path):
-    script = Script().add("r1", "workflow", None, None).add("r1", "agent", None, None)
-    doc = campaign(tmp_path, script, repeat=2)
+def test_modes_are_interleaved_and_take_turns_going_first(tmp_path):
+    """Neither mode always runs first: whichever goes first meets a cold cache and the provider's state first."""
+    script = Script().add("r1", "workflow", None, None, None).add("r1", "agent", None, None, None)
+    doc = campaign(tmp_path, script, repeat=3)
     assert [(a["mode"], a["attempt"]) for a in doc["attempts"]] == [
-        ("workflow", 1), ("agent", 1), ("workflow", 2), ("agent", 2)]
+        ("workflow", 1), ("agent", 1), ("agent", 2), ("workflow", 2), ("workflow", 3), ("agent", 3)]
+
+
+def test_gate_cases_run_before_cases_outside_the_gate():
+    from fra.campaign import order_cases
+
+    cases = [{"id": "ambiguous-johnson", "gate": False}, {"id": "live-apple"}, {"id": "q5", "gate": True},
+             {"id": "zz-extra", "gate": False}, {"id": "q1"}]
+    assert [c["id"] for c in order_cases(cases)] == ["live-apple", "q5", "q1", "ambiguous-johnson", "zz-extra"]
+
+
+def test_the_real_cases_run_gate_first():
+    from fra.campaign import order_cases
+    from fra.evaluation import load_cases
+
+    ordered = order_cases(load_cases(Path(__file__).parents[2] / "evals" / "cases"))
+    assert [c.get("gate", True) for c in ordered] == [True] * 8 + [False]
+    assert ordered[-1]["id"] == "ambiguous-johnson"
 
 
 def test_supplemental_runs_are_marked_and_point_to_their_parent(tmp_path):
@@ -302,6 +320,31 @@ def test_outages_and_extra_cases_are_outside_the_gate(tmp_path):
     g = gate(reference, agent, gate_cases={"q1"})
     assert g["verdict"] == "PASS" and g["agent"]["completed"] == 2 and g["agent"]["outages"] == 1
     assert g["cost"]["mean_usd"] == pytest.approx(0.003)
+
+
+def test_criteria_without_evidence_read_not_evaluated_in_the_report(tmp_path):
+    """Presentation only: the verdict logic is unchanged; a criterion with no evidence is not shown as FAIL."""
+    only_outages = write_campaign(tmp_path, [attempt("q1-apple-5y-trend", "agent", outcome="outage")] * 3)
+    text = campaign_report([only_outages], baseline=BASELINE)
+    rows = [line for line in text.splitlines() if line.startswith(("| Accuracy", "| Grounding", "| Cost"))]
+    assert len(rows) == 3 and all(row.endswith("| NOT EVALUATED |") for row in rows)
+    assert "**Verdict: NOT EVALUATED**" in text
+
+
+def test_criteria_with_evidence_still_show_fail(tmp_path):
+    runs = [attempt("q1-apple-5y-trend", "agent", passed=False, grounding=False, cost=0.02)] * 2
+    text = campaign_report([write_campaign(tmp_path, runs)], baseline=BASELINE)
+    rows = [line for line in text.splitlines() if line.startswith(("| Accuracy", "| Grounding", "| Cost"))]
+    assert all(row.endswith("| FAIL |") for row in rows) and "**Verdict: FAIL**" in text
+
+
+def test_cost_alone_is_not_evaluated_when_every_counted_run_failed(tmp_path):
+    runs = [attempt("q1-apple-5y-trend", "agent", outcome="failure", cost=0.002)] * 2
+    text = campaign_report([write_campaign(tmp_path, runs)], baseline=BASELINE)
+    rows = {line.split("|")[1].strip().split(":")[0]: line for line in text.splitlines()
+            if line.startswith(("| Accuracy", "| Grounding", "| Cost"))}
+    assert rows["Accuracy"].endswith("| FAIL |") and rows["Cost"].endswith("| NOT EVALUATED |")
+    assert "**Verdict: FAIL**" in text                     # unchanged: accuracy failed on real evidence
 
 
 def test_no_agent_run_on_a_gate_case_is_not_evaluated_rather_than_failed(tmp_path):

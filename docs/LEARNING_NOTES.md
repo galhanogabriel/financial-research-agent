@@ -583,6 +583,10 @@ Each has a different outcome on purpose. A model that stops early still leaves r
 
 **Saving errors is saving data.** An error body is the best evidence for diagnosing a rejected request, and it is also text a provider wrote, which may echo what it received. The saved fields are redacted before they are cut to length: a key split in two by a truncation would otherwise survive in pieces.
 
+**The order of a measurement is part of the method.** The first live attempt stopped after three outages, all on the one case outside the gate, because cases ran alphabetically. Nothing was wrong with the agent, but nothing was measured either. Running the gate cases first puts whatever budget and patience the provider allows where the decision is made. Inside a case, alternating which mode goes first prevents one mode from always paying for the cold cache. Neither change alters what a run is or how it is scored, and that is the test for whether an ordering change is allowed mid-evaluation.
+
+**"Not evaluated" is not "failed".** A report that prints FAIL for a criterion with no evidence invites the wrong conclusion. The wording now separates the two; the arithmetic is the same.
+
 **Keep everything, replace nothing.** Each attempt is written as it finishes, interrupted campaigns keep their attempts, and a targeted re-run is a new file marked as such. An evaluation that deletes its bad runs is measuring something else.
 
 **Explain it yourself**

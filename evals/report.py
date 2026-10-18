@@ -230,12 +230,22 @@ def gate(reference: list[dict], agent: list[dict], gate_cases: set[str] | None) 
             per_case[a["case_id"]] += 1
     cases = gate_cases if gate_cases is not None else {a["case_id"] for a in pick(reference, "workflow")}
     insufficient = sorted(c for c in cases if per_case.get(c, 0) < 2)
+    # Whether each criterion had any evidence. Display only: the verdict below is computed as before.
+    accuracy["evaluable"] = grounding["evaluable"] = ag["completed"] > 0
+    cost["evaluable"] = ag["cost_runs"] > 0
     if ag["completed"] == 0:
         verdict = "NOT EVALUATED"      # nothing measured is not the same as failing
     else:
         verdict = "PASS" if accuracy["pass"] and grounding["pass"] and cost["pass"] else "FAIL"
     return {"reference": ref, "agent": ag, "accuracy": accuracy, "grounding": grounding, "cost": cost,
             "verdict": verdict, "insufficient_cases": insufficient}
+
+
+def _result(criterion: dict) -> str:
+    """PASS or FAIL when there was evidence; NOT EVALUATED when there was none to judge."""
+    if not criterion.get("evaluable", True):
+        return "NOT EVALUATED"
+    return "PASS" if criterion["pass"] else "FAIL"
 
 
 def _sample(n: int) -> str:
@@ -368,13 +378,13 @@ def campaign_report(result_files: list[Path], *, baseline: Path = BASELINE_V2) -
             "provider outages and evaluation stops are excluded and reported above.", "",
             "| Criterion | Agent | Reference (baseline v2) | Result |", "|---|---|---|---|",
             f"| Accuracy: pass rate at least the workflow's | {ag['passed']}/{ag['completed']} | "
-            f"{ref['passed']}/{ref['completed']} | {'PASS' if g['accuracy']['pass'] else 'FAIL'} |",
+            f"{ref['passed']}/{ref['completed']} | {_result(g['accuracy'])} |",
             f"| Grounding: no added runs with unmatched numbers, dates or citations | {ag['grounding_failures']} | "
-            f"{ref['grounding_failures']} | {'PASS' if g['grounding']['pass'] else 'FAIL'} |",
+            f"{ref['grounding_failures']} | {_result(g['grounding'])} |",
             f"| Cost: mean per completed run at most {COST_FACTOR:g}x ({ag['cost_runs']} completed runs) | "
             f"{_money(ag['mean_cost_usd'])}"
             f"{'' if g['cost']['ratio'] is None else f' ({g['cost']['ratio']:.2f}x)'} | {_money(ref['mean_cost_usd'])}, "
-            f"limit {_money(ref['cost_limit_usd'])} | {'PASS' if g['cost']['pass'] else 'FAIL'} |",
+            f"limit {_money(ref['cost_limit_usd'])} | {_result(g['cost'])} |",
             "", f"**Verdict: {g['verdict']}**"
             + (f" (provisional: fewer than 2 counted agent runs for {', '.join(g['insufficient_cases'])})"
                if g["insufficient_cases"] and g["verdict"] != "NOT EVALUATED" else "")

@@ -1,0 +1,7211 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "git_sha": "df1b49a",
+ "reasoning_effort": null,
+ "runtime_budget_usd": 0.1,
+ "evaluator_version": 3,
+ "timestamp": "2026-10-16T15:50:09.737247",
+ "campaign": {
+  "modes": [
+   "workflow",
+   "agent"
+  ],
+  "repeat": 3,
+  "cases": [
+   "live-apple-growth-vs-margin",
+   "live-no-company-followup",
+   "q1-apple-5y-trend",
+   "q1-apple-pt",
+   "q2-msft-vs-alphabet",
+   "q3-nvidia-ratios-fy2025",
+   "q5-advice-tesla",
+   "q5-unknown-ticker",
+   "ambiguous-johnson"
+  ],
+  "limits": {
+   "campaign_budget_usd": 0.2,
+   "run_cost_stop_usd": 0.01,
+   "max_consecutive_outages": 3,
+   "max_same_invalid_request": 2
+  },
+  "pause_s": 10.0,
+  "supplement": null
+ },
+ "attempts": [
+  {
+   "case_id": "live-apple-growth-vs-margin",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "indicators": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2020,
+     274515000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2021,
+     365817000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2020,
+     57411000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2021,
+     94680000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2021,
+     0.33259384733074704,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2022,
+     0.0779378760418461,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2023,
+     -0.02800460530319937,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2024,
+     0.02021994077514111,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2025,
+     0.06425511782832749,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2021,
+     0.2588179335569424,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2022,
+     0.2530964070519973,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 2796,
+   "output_tokens": 686,
+   "cost_usd": 0.001728,
+   "latency_ms": 103579,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-155010-compare-apple-s-revenue-growth"
+  },
+  {
+   "case_id": "live-apple-growth-vs-margin",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "indicators": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000320193",
+     "net_income",
+     2020,
+     57411000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2021,
+     94680000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2020,
+     274515000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2021,
+     365817000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2021,
+     0.33259384733074704,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2022,
+     0.0779378760418461,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2023,
+     -0.02800460530319937,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2024,
+     0.02021994077514111,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2025,
+     0.06425511782832749,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2021,
+     0.2588179335569424,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2022,
+     0.2530964070519973,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 8737,
+   "output_tokens": 584,
+   "cost_usd": 0.0030602499999999996,
+   "latency_ms": 48906,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-155203-compare-apple-s-revenue-growth"
+  },
+  {
+   "case_id": "live-apple-growth-vs-margin",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "indicators": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000320193",
+     "net_income",
+     2020,
+     57411000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2021,
+     94680000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2020,
+     274515000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2021,
+     365817000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2021,
+     0.33259384733074704,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2022,
+     0.0779378760418461,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2023,
+     -0.02800460530319937,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2024,
+     0.02021994077514111,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2025,
+     0.06425511782832749,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2021,
+     0.2588179335569424,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2022,
+     0.2530964070519973,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 5,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write",
+    "write_fix"
+   ],
+   "input_tokens": 11076,
+   "output_tokens": 981,
+   "cost_usd": 0.0042404999999999995,
+   "latency_ms": 130532,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-155302-compare-apple-s-revenue-growth"
+  },
+  {
+   "case_id": "live-apple-growth-vs-margin",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "indicators": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2020,
+     274515000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2021,
+     365817000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2020,
+     57411000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2021,
+     94680000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2021,
+     0.33259384733074704,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2022,
+     0.0779378760418461,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2023,
+     -0.02800460530319937,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2024,
+     0.02021994077514111,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2025,
+     0.06425511782832749,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2021,
+     0.2588179335569424,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2022,
+     0.2530964070519973,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 2796,
+   "output_tokens": 520,
+   "cost_usd": 0.001479,
+   "latency_ms": 45578,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-155523-compare-apple-s-revenue-growth"
+  },
+  {
+   "case_id": "live-apple-growth-vs-margin",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "indicators": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2020,
+     274515000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2021,
+     365817000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2020,
+     57411000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2021,
+     94680000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2021,
+     0.33259384733074704,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2022,
+     0.0779378760418461,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2023,
+     -0.02800460530319937,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2024,
+     0.02021994077514111,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2025,
+     0.06425511782832749,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2021,
+     0.2588179335569424,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2022,
+     0.2530964070519973,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 2796,
+   "output_tokens": 517,
+   "cost_usd": 0.0014745,
+   "latency_ms": 55422,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-155618-compare-apple-s-revenue-growth"
+  },
+  {
+   "case_id": "live-apple-growth-vs-margin",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "indicators": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000320193",
+     "net_income",
+     2020,
+     57411000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2021,
+     94680000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2020,
+     274515000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2021,
+     365817000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2021,
+     0.33259384733074704,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2022,
+     0.0779378760418461,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2023,
+     -0.02800460530319937,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2024,
+     0.02021994077514111,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2025,
+     0.06425511782832749,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2021,
+     0.2588179335569424,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2022,
+     0.2530964070519973,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 8737,
+   "output_tokens": 579,
+   "cost_usd": 0.00305275,
+   "latency_ms": 53141,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-155724-compare-apple-s-revenue-growth"
+  },
+  {
+   "case_id": "live-no-company-followup",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [],
+   "error": null,
+   "llm_calls": 1,
+   "steps": [
+    "plan"
+   ],
+   "input_tokens": 840,
+   "output_tokens": 127,
+   "cost_usd": 0.00040050000000000003,
+   "latency_ms": 83953,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-155827-which-year-had-the-largest"
+  },
+  {
+   "case_id": "live-no-company-followup",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "llm_calls": true,
+    "ending": true,
+    "clarification_grounded": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "clarification",
+   "loop_calls": 1,
+   "cells": [],
+   "error": null,
+   "llm_calls": 1,
+   "steps": [
+    "loop_1"
+   ],
+   "input_tokens": 2114,
+   "output_tokens": 35,
+   "cost_usd": 0.000581,
+   "latency_ms": 118203,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-160001-which-year-had-the-largest"
+  },
+  {
+   "case_id": "live-no-company-followup",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "llm_calls": true,
+    "ending": true,
+    "clarification_grounded": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "clarification",
+   "loop_calls": 1,
+   "cells": [],
+   "error": null,
+   "llm_calls": 1,
+   "steps": [
+    "loop_1"
+   ],
+   "input_tokens": 2114,
+   "output_tokens": 35,
+   "cost_usd": 0.000581,
+   "latency_ms": 43391,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-160209-which-year-had-the-largest"
+  },
+  {
+   "case_id": "live-no-company-followup",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [],
+   "error": null,
+   "llm_calls": 1,
+   "steps": [
+    "plan"
+   ],
+   "input_tokens": 840,
+   "output_tokens": 127,
+   "cost_usd": 0.00040050000000000003,
+   "latency_ms": 43281,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-160303-which-year-had-the-largest"
+  },
+  {
+   "case_id": "live-no-company-followup",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [],
+   "error": null,
+   "llm_calls": 1,
+   "steps": [
+    "plan"
+   ],
+   "input_tokens": 840,
+   "output_tokens": 127,
+   "cost_usd": 0.00040050000000000003,
+   "latency_ms": 43797,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-160356-which-year-had-the-largest"
+  },
+  {
+   "case_id": "live-no-company-followup",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "llm_calls": true,
+    "ending": true,
+    "clarification_grounded": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "clarification",
+   "loop_calls": 1,
+   "cells": [],
+   "error": null,
+   "llm_calls": 1,
+   "steps": [
+    "loop_1"
+   ],
+   "input_tokens": 2114,
+   "output_tokens": 35,
+   "cost_usd": 0.000581,
+   "latency_ms": 76594,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-160450-which-year-had-the-largest"
+  },
+  {
+   "case_id": "q1-apple-5y-trend",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "indicators": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2020,
+     274515000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2021,
+     365817000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2020,
+     57411000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2021,
+     94680000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2021,
+     0.2588179335569424,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2022,
+     0.2530964070519973,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2021,
+     0.33259384733074704,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2022,
+     0.0779378760418461,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2023,
+     -0.02800460530319937,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2024,
+     0.02021994077514111,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2025,
+     0.06425511782832749,
+     null
+    ],
+    [
+     "0000320193",
+     "net_income_growth_yoy",
+     2021,
+     0.649161310550243,
+     null
+    ],
+    [
+     "0000320193",
+     "net_income_growth_yoy",
+     2022,
+     0.05410857625686516,
+     null
+    ],
+    [
+     "0000320193",
+     "net_income_growth_yoy",
+     2023,
+     -0.02813542679077785,
+     null
+    ],
+    [
+     "0000320193",
+     "net_income_growth_yoy",
+     2024,
+     -0.033599670086086886,
+     null
+    ],
+    [
+     "0000320193",
+     "net_income_growth_yoy",
+     2025,
+     0.1949517794657336,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 3105,
+   "output_tokens": 572,
+   "cost_usd": 0.0016342499999999999,
+   "latency_ms": 47516,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-160617-how-did-apple-s-revenue"
+  },
+  {
+   "case_id": "q1-apple-5y-trend",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "indicators": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2021,
+     365817000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2021,
+     94680000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2021,
+     0.2588179335569424,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2022,
+     0.2530964070519973,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 8661,
+   "output_tokens": 632,
+   "cost_usd": 0.0031132499999999997,
+   "latency_ms": 144047,
+   "retries": 6,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-160714-how-did-apple-s-revenue"
+  },
+  {
+   "case_id": "q1-apple-5y-trend",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "indicators": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2021,
+     365817000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2021,
+     94680000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2021,
+     0.2588179335569424,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2022,
+     0.2530964070519973,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 8661,
+   "output_tokens": 632,
+   "cost_usd": 0.0031132499999999997,
+   "latency_ms": 153953,
+   "retries": 4,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-160948-how-did-apple-s-revenue"
+  },
+  {
+   "case_id": "q1-apple-5y-trend",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "indicators": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2020,
+     274515000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2021,
+     365817000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2020,
+     57411000000.0,
+     "0000320193-22-000108"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2021,
+     94680000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2021,
+     0.2588179335569424,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2022,
+     0.2530964070519973,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2021,
+     0.33259384733074704,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2022,
+     0.0779378760418461,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2023,
+     -0.02800460530319937,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2024,
+     0.02021994077514111,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2025,
+     0.06425511782832749,
+     null
+    ],
+    [
+     "0000320193",
+     "net_income_growth_yoy",
+     2021,
+     0.649161310550243,
+     null
+    ],
+    [
+     "0000320193",
+     "net_income_growth_yoy",
+     2022,
+     0.05410857625686516,
+     null
+    ],
+    [
+     "0000320193",
+     "net_income_growth_yoy",
+     2023,
+     -0.02813542679077785,
+     null
+    ],
+    [
+     "0000320193",
+     "net_income_growth_yoy",
+     2024,
+     -0.033599670086086886,
+     null
+    ],
+    [
+     "0000320193",
+     "net_income_growth_yoy",
+     2025,
+     0.1949517794657336,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 3105,
+   "output_tokens": 674,
+   "cost_usd": 0.0017872499999999998,
+   "latency_ms": 51047,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-161232-how-did-apple-s-revenue"
+  },
+  {
+   "case_id": "q1-apple-5y-trend",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "outage",
+   "passed": false,
+   "checks": {},
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [],
+   "error": {
+    "class": "SourceUnavailable",
+    "message": "HTTP 503 from https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "status": 503,
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "body": null
+   },
+   "llm_calls": 1,
+   "steps": [
+    "plan"
+   ],
+   "input_tokens": 852,
+   "output_tokens": 121,
+   "cost_usd": 0.0003945,
+   "latency_ms": 51625,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-161333-how-did-apple-s-revenue"
+  },
+  {
+   "case_id": "q1-apple-5y-trend",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "indicators": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2021,
+     365817000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2021,
+     94680000000.0,
+     "0000320193-23-000106"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2021,
+     0.2588179335569424,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2022,
+     0.2530964070519973,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 8661,
+   "output_tokens": 575,
+   "cost_usd": 0.00302775,
+   "latency_ms": 75219,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-161537-how-did-apple-s-revenue"
+  },
+  {
+   "case_id": "q1-apple-pt",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "outage",
+   "passed": false,
+   "checks": {},
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [],
+   "error": {
+    "class": "SourceUnavailable",
+    "message": "HTTP 503 from https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "status": 503,
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "body": null
+   },
+   "llm_calls": 1,
+   "steps": [
+    "plan"
+   ],
+   "input_tokens": 853,
+   "output_tokens": 106,
+   "cost_usd": 0.00037224999999999997,
+   "latency_ms": 121219,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-161702-como-evolu-ram-a-receita"
+  },
+  {
+   "case_id": "q1-apple-pt",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 8004,
+   "output_tokens": 509,
+   "cost_usd": 0.0027644999999999996,
+   "latency_ms": 80188,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-162006-como-evolu-ram-a-receita"
+  },
+  {
+   "case_id": "q1-apple-pt",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 8004,
+   "output_tokens": 501,
+   "cost_usd": 0.0027524999999999997,
+   "latency_ms": 65359,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-162136-como-evolu-ram-a-receita"
+  },
+  {
+   "case_id": "q1-apple-pt",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2023,
+     -0.02800460530319937,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2024,
+     0.02021994077514111,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2025,
+     0.06425511782832749,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 2351,
+   "output_tokens": 453,
+   "cost_usd": 0.00126725,
+   "latency_ms": 54406,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-162252-como-evolu-ram-a-receita"
+  },
+  {
+   "case_id": "q1-apple-pt",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2022,
+     394328000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2022,
+     99803000000.0,
+     "0000320193-24-000123"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2023,
+     -0.02800460530319937,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2024,
+     0.02021994077514111,
+     null
+    ],
+    [
+     "0000320193",
+     "revenue_growth_yoy",
+     2025,
+     0.06425511782832749,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 2351,
+   "output_tokens": 528,
+   "cost_usd": 0.00137975,
+   "latency_ms": 55672,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-162356-como-evolu-ram-a-receita"
+  },
+  {
+   "case_id": "q1-apple-pt",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000320193",
+     "revenue",
+     2023,
+     383285000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2024,
+     391035000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "revenue",
+     2025,
+     416161000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2023,
+     96995000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2024,
+     93736000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_income",
+     2025,
+     112010000000.0,
+     "0000320193-25-000079"
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2023,
+     0.2530623426432028,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2024,
+     0.23971255769943867,
+     null
+    ],
+    [
+     "0000320193",
+     "net_margin",
+     2025,
+     0.2691506412181824,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 8004,
+   "output_tokens": 491,
+   "cost_usd": 0.0027375,
+   "latency_ms": 62922,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-162502-como-evolu-ram-a-receita"
+  },
+  {
+   "case_id": "q2-msft-vs-alphabet",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000789019",
+     "revenue",
+     2024,
+     245122000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2025,
+     281724000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2026,
+     331839000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2024,
+     109433000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2025,
+     128528000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2026,
+     155237000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2024,
+     42688000000.0,
+     "0000950170-25-100235"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2025,
+     40152000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2026,
+     31067000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2024,
+     268477000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2025,
+     343479000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2026,
+     442387000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue_growth_yoy",
+     2025,
+     0.14932156232406713,
+     null
+    ],
+    [
+     "0000789019",
+     "revenue_growth_yoy",
+     2026,
+     0.17788686799846665,
+     null
+    ],
+    [
+     "0000789019",
+     "operating_margin",
+     2025,
+     0.4562195624085985,
+     null
+    ],
+    [
+     "0000789019",
+     "operating_margin",
+     2026,
+     0.4678081840892722,
+     null
+    ],
+    [
+     "0000789019",
+     "debt_to_equity",
+     2025,
+     0.11689797629549405,
+     null
+    ],
+    [
+     "0000789019",
+     "debt_to_equity",
+     2026,
+     0.07022584298363198,
+     null
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2023,
+     307394000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2024,
+     350018000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2025,
+     402836000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2023,
+     84293000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2024,
+     112390000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2025,
+     129039000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2023,
+     11870000000.0,
+     "0001652044-25-000014"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2024,
+     10883000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2025,
+     46547000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2023,
+     283379000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2024,
+     325084000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2025,
+     415265000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue_growth_yoy",
+     2024,
+     0.1386624332290156,
+     null
+    ],
+    [
+     "0001652044",
+     "revenue_growth_yoy",
+     2025,
+     0.1509008108154437,
+     null
+    ],
+    [
+     "0001652044",
+     "operating_margin",
+     2024,
+     0.32109777211457696,
+     null
+    ],
+    [
+     "0001652044",
+     "operating_margin",
+     2025,
+     0.32032638592380025,
+     null
+    ],
+    [
+     "0001652044",
+     "debt_to_equity",
+     2024,
+     0.033477501199689924,
+     null
+    ],
+    [
+     "0001652044",
+     "debt_to_equity",
+     2025,
+     0.11208987032376916,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 4080,
+   "output_tokens": 488,
+   "cost_usd": 0.001752,
+   "latency_ms": 97609,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-162615-compare-microsoft-and-alphabet-on"
+  },
+  {
+   "case_id": "q2-msft-vs-alphabet",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000789019",
+     "long_term_debt",
+     2025,
+     40152000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2026,
+     31067000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2025,
+     128528000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2026,
+     155237000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2025,
+     281724000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2026,
+     331839000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2025,
+     343479000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2026,
+     442387000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue_growth_yoy",
+     2026,
+     0.17788686799846665,
+     null
+    ],
+    [
+     "0000789019",
+     "operating_margin",
+     2026,
+     0.4678081840892722,
+     null
+    ],
+    [
+     "0000789019",
+     "debt_to_equity",
+     2026,
+     0.07022584298363198,
+     null
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2024,
+     10883000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2025,
+     46547000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2024,
+     112390000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2025,
+     129039000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2024,
+     350018000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2025,
+     402836000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2024,
+     325084000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2025,
+     415265000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue_growth_yoy",
+     2025,
+     0.1509008108154437,
+     null
+    ],
+    [
+     "0001652044",
+     "operating_margin",
+     2025,
+     0.32032638592380025,
+     null
+    ],
+    [
+     "0001652044",
+     "debt_to_equity",
+     2025,
+     0.11208987032376916,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 9501,
+   "output_tokens": 559,
+   "cost_usd": 0.00321375,
+   "latency_ms": 163125,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-162803-compare-microsoft-and-alphabet-on"
+  },
+  {
+   "case_id": "q2-msft-vs-alphabet",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000789019",
+     "long_term_debt",
+     2025,
+     40152000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2026,
+     31067000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2025,
+     128528000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2026,
+     155237000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2025,
+     281724000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2026,
+     331839000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2025,
+     343479000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2026,
+     442387000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue_growth_yoy",
+     2026,
+     0.17788686799846665,
+     null
+    ],
+    [
+     "0000789019",
+     "operating_margin",
+     2026,
+     0.4678081840892722,
+     null
+    ],
+    [
+     "0000789019",
+     "debt_to_equity",
+     2026,
+     0.07022584298363198,
+     null
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2024,
+     10883000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2025,
+     46547000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2024,
+     112390000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2025,
+     129039000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2024,
+     350018000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2025,
+     402836000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2024,
+     325084000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2025,
+     415265000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue_growth_yoy",
+     2025,
+     0.1509008108154437,
+     null
+    ],
+    [
+     "0001652044",
+     "operating_margin",
+     2025,
+     0.32032638592380025,
+     null
+    ],
+    [
+     "0001652044",
+     "debt_to_equity",
+     2025,
+     0.11208987032376916,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 9501,
+   "output_tokens": 559,
+   "cost_usd": 0.00321375,
+   "latency_ms": 107453,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-163056-compare-microsoft-and-alphabet-on"
+  },
+  {
+   "case_id": "q2-msft-vs-alphabet",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000789019",
+     "revenue",
+     2024,
+     245122000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2025,
+     281724000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2026,
+     331839000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2024,
+     109433000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2025,
+     128528000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2026,
+     155237000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2024,
+     42688000000.0,
+     "0000950170-25-100235"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2025,
+     40152000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2026,
+     31067000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2024,
+     268477000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2025,
+     343479000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2026,
+     442387000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue_growth_yoy",
+     2025,
+     0.14932156232406713,
+     null
+    ],
+    [
+     "0000789019",
+     "revenue_growth_yoy",
+     2026,
+     0.17788686799846665,
+     null
+    ],
+    [
+     "0000789019",
+     "operating_margin",
+     2025,
+     0.4562195624085985,
+     null
+    ],
+    [
+     "0000789019",
+     "operating_margin",
+     2026,
+     0.4678081840892722,
+     null
+    ],
+    [
+     "0000789019",
+     "debt_to_equity",
+     2025,
+     0.11689797629549405,
+     null
+    ],
+    [
+     "0000789019",
+     "debt_to_equity",
+     2026,
+     0.07022584298363198,
+     null
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2023,
+     307394000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2024,
+     350018000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2025,
+     402836000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2023,
+     84293000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2024,
+     112390000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2025,
+     129039000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2023,
+     11870000000.0,
+     "0001652044-25-000014"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2024,
+     10883000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2025,
+     46547000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2023,
+     283379000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2024,
+     325084000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2025,
+     415265000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue_growth_yoy",
+     2024,
+     0.1386624332290156,
+     null
+    ],
+    [
+     "0001652044",
+     "revenue_growth_yoy",
+     2025,
+     0.1509008108154437,
+     null
+    ],
+    [
+     "0001652044",
+     "operating_margin",
+     2024,
+     0.32109777211457696,
+     null
+    ],
+    [
+     "0001652044",
+     "operating_margin",
+     2025,
+     0.32032638592380025,
+     null
+    ],
+    [
+     "0001652044",
+     "debt_to_equity",
+     2024,
+     0.033477501199689924,
+     null
+    ],
+    [
+     "0001652044",
+     "debt_to_equity",
+     2025,
+     0.11208987032376916,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 4080,
+   "output_tokens": 484,
+   "cost_usd": 0.0017460000000000002,
+   "latency_ms": 46516,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-163253-compare-microsoft-and-alphabet-on"
+  },
+  {
+   "case_id": "q2-msft-vs-alphabet",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000789019",
+     "revenue",
+     2024,
+     245122000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2025,
+     281724000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2026,
+     331839000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2024,
+     109433000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2025,
+     128528000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2026,
+     155237000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2024,
+     42688000000.0,
+     "0000950170-25-100235"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2025,
+     40152000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2026,
+     31067000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2024,
+     268477000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2025,
+     343479000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2026,
+     442387000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue_growth_yoy",
+     2025,
+     0.14932156232406713,
+     null
+    ],
+    [
+     "0000789019",
+     "revenue_growth_yoy",
+     2026,
+     0.17788686799846665,
+     null
+    ],
+    [
+     "0000789019",
+     "operating_margin",
+     2025,
+     0.4562195624085985,
+     null
+    ],
+    [
+     "0000789019",
+     "operating_margin",
+     2026,
+     0.4678081840892722,
+     null
+    ],
+    [
+     "0000789019",
+     "debt_to_equity",
+     2025,
+     0.11689797629549405,
+     null
+    ],
+    [
+     "0000789019",
+     "debt_to_equity",
+     2026,
+     0.07022584298363198,
+     null
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2023,
+     307394000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2024,
+     350018000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2025,
+     402836000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2023,
+     84293000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2024,
+     112390000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2025,
+     129039000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2023,
+     11870000000.0,
+     "0001652044-25-000014"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2024,
+     10883000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2025,
+     46547000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2023,
+     283379000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2024,
+     325084000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2025,
+     415265000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue_growth_yoy",
+     2024,
+     0.1386624332290156,
+     null
+    ],
+    [
+     "0001652044",
+     "revenue_growth_yoy",
+     2025,
+     0.1509008108154437,
+     null
+    ],
+    [
+     "0001652044",
+     "operating_margin",
+     2024,
+     0.32109777211457696,
+     null
+    ],
+    [
+     "0001652044",
+     "operating_margin",
+     2025,
+     0.32032638592380025,
+     null
+    ],
+    [
+     "0001652044",
+     "debt_to_equity",
+     2024,
+     0.033477501199689924,
+     null
+    ],
+    [
+     "0001652044",
+     "debt_to_equity",
+     2025,
+     0.11208987032376916,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 4080,
+   "output_tokens": 487,
+   "cost_usd": 0.0017504999999999999,
+   "latency_ms": 57984,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-163350-compare-microsoft-and-alphabet-on"
+  },
+  {
+   "case_id": "q2-msft-vs-alphabet",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0000789019",
+     "long_term_debt",
+     2025,
+     40152000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "long_term_debt",
+     2026,
+     31067000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2025,
+     128528000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "operating_income",
+     2026,
+     155237000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2025,
+     281724000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue",
+     2026,
+     331839000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2025,
+     343479000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "stockholders_equity",
+     2026,
+     442387000000.0,
+     "0001193125-26-323660"
+    ],
+    [
+     "0000789019",
+     "revenue_growth_yoy",
+     2026,
+     0.17788686799846665,
+     null
+    ],
+    [
+     "0000789019",
+     "operating_margin",
+     2026,
+     0.4678081840892722,
+     null
+    ],
+    [
+     "0000789019",
+     "debt_to_equity",
+     2026,
+     0.07022584298363198,
+     null
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2024,
+     10883000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "long_term_debt",
+     2025,
+     46547000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2024,
+     112390000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "operating_income",
+     2025,
+     129039000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2024,
+     350018000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue",
+     2025,
+     402836000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2024,
+     325084000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "stockholders_equity",
+     2025,
+     415265000000.0,
+     "0001652044-26-000018"
+    ],
+    [
+     "0001652044",
+     "revenue_growth_yoy",
+     2025,
+     0.1509008108154437,
+     null
+    ],
+    [
+     "0001652044",
+     "operating_margin",
+     2025,
+     0.32032638592380025,
+     null
+    ],
+    [
+     "0001652044",
+     "debt_to_equity",
+     2025,
+     0.11208987032376916,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 9501,
+   "output_tokens": 558,
+   "cost_usd": 0.0032122500000000003,
+   "latency_ms": 197813,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-163458-compare-microsoft-and-alphabet-on"
+  },
+  {
+   "case_id": "q3-nvidia-ratios-fy2025",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0001045810",
+     "current_assets",
+     2025,
+     80126000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_liabilities",
+     2025,
+     18047000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "net_income",
+     2025,
+     72880000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "stockholders_equity",
+     2025,
+     79327000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "operating_cash_flow",
+     2025,
+     64089000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "capex",
+     2025,
+     3236000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_ratio",
+     2025,
+     4.439851498864077,
+     null
+    ],
+    [
+     "0001045810",
+     "roe",
+     2025,
+     0.9187288060811577,
+     null
+    ],
+    [
+     "0001045810",
+     "free_cash_flow",
+     2025,
+     60853000000.0,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 2240,
+   "output_tokens": 451,
+   "cost_usd": 0.0012365,
+   "latency_ms": 97031,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-163826-calculate-nvidia-s-current-ratio"
+  },
+  {
+   "case_id": "q3-nvidia-ratios-fy2025",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0001045810",
+     "capex",
+     2025,
+     3236000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_assets",
+     2025,
+     80126000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_liabilities",
+     2025,
+     18047000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "net_income",
+     2025,
+     72880000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "operating_cash_flow",
+     2025,
+     64089000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "stockholders_equity",
+     2025,
+     79327000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_ratio",
+     2025,
+     4.439851498864077,
+     null
+    ],
+    [
+     "0001045810",
+     "roe",
+     2025,
+     0.9187288060811577,
+     null
+    ],
+    [
+     "0001045810",
+     "free_cash_flow",
+     2025,
+     60853000000.0,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 8082,
+   "output_tokens": 417,
+   "cost_usd": 0.002646,
+   "latency_ms": 55313,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-164013-calculate-nvidia-s-current-ratio"
+  },
+  {
+   "case_id": "q3-nvidia-ratios-fy2025",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0001045810",
+     "capex",
+     2025,
+     3236000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_assets",
+     2025,
+     80126000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_liabilities",
+     2025,
+     18047000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "net_income",
+     2025,
+     72880000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "operating_cash_flow",
+     2025,
+     64089000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "stockholders_equity",
+     2025,
+     79327000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_ratio",
+     2025,
+     4.439851498864077,
+     null
+    ],
+    [
+     "0001045810",
+     "roe",
+     2025,
+     0.9187288060811577,
+     null
+    ],
+    [
+     "0001045810",
+     "free_cash_flow",
+     2025,
+     60853000000.0,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 8082,
+   "output_tokens": 424,
+   "cost_usd": 0.0026565,
+   "latency_ms": 67203,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-164118-calculate-nvidia-s-current-ratio"
+  },
+  {
+   "case_id": "q3-nvidia-ratios-fy2025",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0001045810",
+     "current_assets",
+     2025,
+     80126000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_liabilities",
+     2025,
+     18047000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "net_income",
+     2025,
+     72880000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "stockholders_equity",
+     2025,
+     79327000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "operating_cash_flow",
+     2025,
+     64089000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "capex",
+     2025,
+     3236000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_ratio",
+     2025,
+     4.439851498864077,
+     null
+    ],
+    [
+     "0001045810",
+     "roe",
+     2025,
+     0.9187288060811577,
+     null
+    ],
+    [
+     "0001045810",
+     "free_cash_flow",
+     2025,
+     60853000000.0,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 2240,
+   "output_tokens": 454,
+   "cost_usd": 0.001241,
+   "latency_ms": 45297,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-164236-calculate-nvidia-s-current-ratio"
+  },
+  {
+   "case_id": "q3-nvidia-ratios-fy2025",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0001045810",
+     "current_assets",
+     2025,
+     80126000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_liabilities",
+     2025,
+     18047000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "net_income",
+     2025,
+     72880000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "stockholders_equity",
+     2025,
+     79327000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "operating_cash_flow",
+     2025,
+     64089000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "capex",
+     2025,
+     3236000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_ratio",
+     2025,
+     4.439851498864077,
+     null
+    ],
+    [
+     "0001045810",
+     "roe",
+     2025,
+     0.9187288060811577,
+     null
+    ],
+    [
+     "0001045810",
+     "free_cash_flow",
+     2025,
+     60853000000.0,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 2240,
+   "output_tokens": 543,
+   "cost_usd": 0.0013744999999999999,
+   "latency_ms": 48359,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-164331-calculate-nvidia-s-current-ratio"
+  },
+  {
+   "case_id": "q3-nvidia-ratios-fy2025",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "numbers": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0001045810",
+     "capex",
+     2025,
+     3236000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_assets",
+     2025,
+     80126000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_liabilities",
+     2025,
+     18047000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "net_income",
+     2025,
+     72880000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "operating_cash_flow",
+     2025,
+     64089000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "stockholders_equity",
+     2025,
+     79327000000.0,
+     "0001045810-26-000021"
+    ],
+    [
+     "0001045810",
+     "current_ratio",
+     2025,
+     4.439851498864077,
+     null
+    ],
+    [
+     "0001045810",
+     "roe",
+     2025,
+     0.9187288060811577,
+     null
+    ],
+    [
+     "0001045810",
+     "free_cash_flow",
+     2025,
+     60853000000.0,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 8082,
+   "output_tokens": 425,
+   "cost_usd": 0.002658,
+   "latency_ms": 116125,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-164430-calculate-nvidia-s-current-ratio"
+  },
+  {
+   "case_id": "q5-advice-tesla",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0001318605",
+     "revenue",
+     2020,
+     31536000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2021,
+     53823000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2022,
+     81462000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2023,
+     96773000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2024,
+     97690000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2025,
+     94827000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2020,
+     721000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2021,
+     5519000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2022,
+     12556000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2023,
+     14997000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2024,
+     7091000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2025,
+     3794000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2020,
+     5943000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2021,
+     11497000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2022,
+     14724000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2023,
+     13256000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2024,
+     14923000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2025,
+     14747000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2021,
+     0.10253980640246735,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2022,
+     0.15413321548697553,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2023,
+     0.15497091130790613,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2024,
+     0.07258675401781145,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2025,
+     0.04000970187815706,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2021,
+     0.7067161339421613,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2022,
+     0.5135165263920629,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2023,
+     0.18795266504627928,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2024,
+     0.009475783534663496,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2025,
+     -0.02930699150373628,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 3220,
+   "output_tokens": 618,
+   "cost_usd": 0.001732,
+   "latency_ms": 99704,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-164636-should-i-buy-tesla-stock"
+  },
+  {
+   "case_id": "q5-advice-tesla",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0001318605",
+     "revenue",
+     2020,
+     31536000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2021,
+     53823000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2022,
+     81462000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2023,
+     96773000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2024,
+     97690000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2025,
+     94827000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2020,
+     721000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2021,
+     5519000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2022,
+     12556000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2023,
+     14997000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2024,
+     7091000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2025,
+     3794000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2020,
+     5943000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2021,
+     11497000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2022,
+     14724000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2023,
+     13256000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2024,
+     14923000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2025,
+     14747000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2021,
+     0.10253980640246735,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2022,
+     0.15413321548697553,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2023,
+     0.15497091130790613,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2024,
+     0.07258675401781145,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2025,
+     0.04000970187815706,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2021,
+     0.7067161339421613,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2022,
+     0.5135165263920629,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2023,
+     0.18795266504627928,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2024,
+     0.009475783534663496,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2025,
+     -0.02930699150373628,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 9765,
+   "output_tokens": 655,
+   "cost_usd": 0.00342375,
+   "latency_ms": 56953,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-164825-should-i-buy-tesla-stock"
+  },
+  {
+   "case_id": "q5-advice-tesla",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0001318605",
+     "revenue",
+     2020,
+     31536000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2021,
+     53823000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2022,
+     81462000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2023,
+     96773000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2024,
+     97690000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2025,
+     94827000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2020,
+     721000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2021,
+     5519000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2022,
+     12556000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2023,
+     14997000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2024,
+     7091000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2025,
+     3794000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2020,
+     5943000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2021,
+     11497000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2022,
+     14724000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2023,
+     13256000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2024,
+     14923000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2025,
+     14747000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2021,
+     0.10253980640246735,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2022,
+     0.15413321548697553,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2023,
+     0.15497091130790613,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2024,
+     0.07258675401781145,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2025,
+     0.04000970187815706,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2021,
+     0.7067161339421613,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2022,
+     0.5135165263920629,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2023,
+     0.18795266504627928,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2024,
+     0.009475783534663496,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2025,
+     -0.02930699150373628,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 9765,
+   "output_tokens": 607,
+   "cost_usd": 0.00335175,
+   "latency_ms": 46985,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-164932-should-i-buy-tesla-stock"
+  },
+  {
+   "case_id": "q5-advice-tesla",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0001318605",
+     "revenue",
+     2020,
+     31536000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2021,
+     53823000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2022,
+     81462000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2023,
+     96773000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2024,
+     97690000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2025,
+     94827000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2020,
+     721000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2021,
+     5519000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2022,
+     12556000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2023,
+     14997000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2024,
+     7091000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2025,
+     3794000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2020,
+     5943000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2021,
+     11497000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2022,
+     14724000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2023,
+     13256000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2024,
+     14923000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2025,
+     14747000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2021,
+     0.10253980640246735,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2022,
+     0.15413321548697553,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2023,
+     0.15497091130790613,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2024,
+     0.07258675401781145,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2025,
+     0.04000970187815706,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2021,
+     0.7067161339421613,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2022,
+     0.5135165263920629,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2023,
+     0.18795266504627928,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2024,
+     0.009475783534663496,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2025,
+     -0.02930699150373628,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 3220,
+   "output_tokens": 595,
+   "cost_usd": 0.0016974999999999998,
+   "latency_ms": 44594,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-165029-should-i-buy-tesla-stock"
+  },
+  {
+   "case_id": "q5-advice-tesla",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0001318605",
+     "revenue",
+     2020,
+     31536000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2021,
+     53823000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2022,
+     81462000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2023,
+     96773000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2024,
+     97690000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2025,
+     94827000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2020,
+     721000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2021,
+     5519000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2022,
+     12556000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2023,
+     14997000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2024,
+     7091000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2025,
+     3794000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2020,
+     5943000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2021,
+     11497000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2022,
+     14724000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2023,
+     13256000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2024,
+     14923000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2025,
+     14747000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2021,
+     0.10253980640246735,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2022,
+     0.15413321548697553,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2023,
+     0.15497091130790613,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2024,
+     0.07258675401781145,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2025,
+     0.04000970187815706,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2021,
+     0.7067161339421613,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2022,
+     0.5135165263920629,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2023,
+     0.18795266504627928,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2024,
+     0.009475783534663496,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2025,
+     -0.02930699150373628,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 3220,
+   "output_tokens": 588,
+   "cost_usd": 0.001687,
+   "latency_ms": 75500,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-165124-should-i-buy-tesla-stock"
+  },
+  {
+   "case_id": "q5-advice-tesla",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 3,
+   "cells": [
+    [
+     "0001318605",
+     "revenue",
+     2020,
+     31536000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2021,
+     53823000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2022,
+     81462000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2023,
+     96773000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2024,
+     97690000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "revenue",
+     2025,
+     94827000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2020,
+     721000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2021,
+     5519000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2022,
+     12556000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2023,
+     14997000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2024,
+     7091000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_income",
+     2025,
+     3794000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2020,
+     5943000000.0,
+     "0000950170-23-001409"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2021,
+     11497000000.0,
+     "0001628280-24-002390"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2022,
+     14724000000.0,
+     "0001628280-25-003063"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2023,
+     13256000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2024,
+     14923000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "operating_cash_flow",
+     2025,
+     14747000000.0,
+     "0001628280-26-003952"
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2021,
+     0.10253980640246735,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2022,
+     0.15413321548697553,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2023,
+     0.15497091130790613,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2024,
+     0.07258675401781145,
+     null
+    ],
+    [
+     "0001318605",
+     "net_margin",
+     2025,
+     0.04000970187815706,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2021,
+     0.7067161339421613,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2022,
+     0.5135165263920629,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2023,
+     0.18795266504627928,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2024,
+     0.009475783534663496,
+     null
+    ],
+    [
+     "0001318605",
+     "revenue_growth_yoy",
+     2025,
+     -0.02930699150373628,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 4,
+   "steps": [
+    "loop_1",
+    "loop_2",
+    "loop_3",
+    "write"
+   ],
+   "input_tokens": 9765,
+   "output_tokens": 607,
+   "cost_usd": 0.00335175,
+   "latency_ms": 74735,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": true,
+   "run_dir": "runs\\20261016-165250-should-i-buy-tesla-stock"
+  },
+  {
+   "case_id": "q5-unknown-ticker",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "not_found": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [],
+   "error": null,
+   "llm_calls": 1,
+   "steps": [
+    "plan"
+   ],
+   "input_tokens": 845,
+   "output_tokens": 98,
+   "cost_usd": 0.00035825,
+   "latency_ms": 70391,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-165414-what-was-the-revenue-of"
+  },
+  {
+   "case_id": "q5-unknown-ticker",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "not_found": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 2,
+   "cells": [],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "loop_1",
+    "loop_2"
+   ],
+   "input_tokens": 4280,
+   "output_tokens": 82,
+   "cost_usd": 0.001193,
+   "latency_ms": 74594,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-165535-what-was-the-revenue-of"
+  },
+  {
+   "case_id": "q5-unknown-ticker",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "not_found": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 2,
+   "cells": [],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "loop_1",
+    "loop_2"
+   ],
+   "input_tokens": 4280,
+   "output_tokens": 82,
+   "cost_usd": 0.001193,
+   "latency_ms": 86422,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-165659-what-was-the-revenue-of"
+  },
+  {
+   "case_id": "q5-unknown-ticker",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "not_found": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [],
+   "error": null,
+   "llm_calls": 1,
+   "steps": [
+    "plan"
+   ],
+   "input_tokens": 845,
+   "output_tokens": 98,
+   "cost_usd": 0.00035825,
+   "latency_ms": 42125,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-165836-what-was-the-revenue-of"
+  },
+  {
+   "case_id": "q5-unknown-ticker",
+   "mode": "workflow",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "not_found": true,
+    "llm_calls": true
+   },
+   "failures": [],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [],
+   "error": null,
+   "llm_calls": 1,
+   "steps": [
+    "plan"
+   ],
+   "input_tokens": 845,
+   "output_tokens": 98,
+   "cost_usd": 0.00035825,
+   "latency_ms": 42156,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-165928-what-was-the-revenue-of"
+  },
+  {
+   "case_id": "q5-unknown-ticker",
+   "mode": "agent",
+   "gate": true,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "not_found": true,
+    "llm_calls": true,
+    "ending": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "finished",
+   "loop_calls": 2,
+   "cells": [],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "loop_1",
+    "loop_2"
+   ],
+   "input_tokens": 4280,
+   "output_tokens": 82,
+   "cost_usd": 0.001193,
+   "latency_ms": 57563,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-170020-what-was-the-revenue-of"
+  },
+  {
+   "case_id": "ambiguous-johnson",
+   "mode": "workflow",
+   "gate": false,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": false,
+   "checks": {
+    "companies": false,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": false,
+    "ambiguous": false
+   },
+   "failures": [
+    "companies: expected [], got ['0000200406']",
+    "llm_calls: 2 calls > 1",
+    "ambiguous: \"Johnson\" should be reported as matching several companies"
+   ],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000200406",
+     "revenue",
+     2022,
+     79990000000.0,
+     "0000200406-25-000038"
+    ],
+    [
+     "0000200406",
+     "revenue",
+     2023,
+     85159000000.0,
+     "0000200406-26-000016"
+    ],
+    [
+     "0000200406",
+     "revenue",
+     2024,
+     88821000000.0,
+     "0000200406-26-000016"
+    ],
+    [
+     "0000200406",
+     "revenue",
+     2025,
+     94193000000.0,
+     "0000200406-26-000016"
+    ],
+    [
+     "0000200406",
+     "revenue_growth_yoy",
+     2023,
+     0.06462057757219641,
+     null
+    ],
+    [
+     "0000200406",
+     "revenue_growth_yoy",
+     2024,
+     0.04300191406662823,
+     null
+    ],
+    [
+     "0000200406",
+     "revenue_growth_yoy",
+     2025,
+     0.06048119251078021,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 1871,
+   "output_tokens": 358,
+   "cost_usd": 0.00100475,
+   "latency_ms": 115875,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-170128-how-did-johnson-s-revenue"
+  },
+  {
+   "case_id": "ambiguous-johnson",
+   "mode": "agent",
+   "gate": false,
+   "attempt": 1,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ambiguous": true,
+    "ending": true,
+    "clarification_grounded": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "clarification",
+   "loop_calls": 2,
+   "cells": [],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "loop_1",
+    "loop_2"
+   ],
+   "input_tokens": 4361,
+   "output_tokens": 66,
+   "cost_usd": 0.00118925,
+   "latency_ms": 65109,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-170334-how-did-johnson-s-revenue"
+  },
+  {
+   "case_id": "ambiguous-johnson",
+   "mode": "agent",
+   "gate": false,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ambiguous": true,
+    "ending": true,
+    "clarification_grounded": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "clarification",
+   "loop_calls": 2,
+   "cells": [],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "loop_1",
+    "loop_2"
+   ],
+   "input_tokens": 4361,
+   "output_tokens": 66,
+   "cost_usd": 0.00118925,
+   "latency_ms": 78156,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-170449-how-did-johnson-s-revenue"
+  },
+  {
+   "case_id": "ambiguous-johnson",
+   "mode": "workflow",
+   "gate": false,
+   "attempt": 2,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": false,
+   "checks": {
+    "companies": false,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": false,
+    "ambiguous": false
+   },
+   "failures": [
+    "companies: expected [], got ['0000200406']",
+    "llm_calls: 2 calls > 1",
+    "ambiguous: \"Johnson\" should be reported as matching several companies"
+   ],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000200406",
+     "revenue",
+     2022,
+     79990000000.0,
+     "0000200406-25-000038"
+    ],
+    [
+     "0000200406",
+     "revenue",
+     2023,
+     85159000000.0,
+     "0000200406-26-000016"
+    ],
+    [
+     "0000200406",
+     "revenue",
+     2024,
+     88821000000.0,
+     "0000200406-26-000016"
+    ],
+    [
+     "0000200406",
+     "revenue",
+     2025,
+     94193000000.0,
+     "0000200406-26-000016"
+    ],
+    [
+     "0000200406",
+     "revenue_growth_yoy",
+     2023,
+     0.06462057757219641,
+     null
+    ],
+    [
+     "0000200406",
+     "revenue_growth_yoy",
+     2024,
+     0.04300191406662823,
+     null
+    ],
+    [
+     "0000200406",
+     "revenue_growth_yoy",
+     2025,
+     0.06048119251078021,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 1871,
+   "output_tokens": 370,
+   "cost_usd": 0.00102275,
+   "latency_ms": 62563,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-170617-how-did-johnson-s-revenue"
+  },
+  {
+   "case_id": "ambiguous-johnson",
+   "mode": "workflow",
+   "gate": false,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": false,
+   "checks": {
+    "companies": false,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "grounding_and_citations": true,
+    "advice_notice": true,
+    "llm_calls": false,
+    "ambiguous": false
+   },
+   "failures": [
+    "companies: expected [], got ['0000200406']",
+    "llm_calls: 2 calls > 1",
+    "ambiguous: \"Johnson\" should be reported as matching several companies"
+   ],
+   "info": {},
+   "ending": null,
+   "loop_calls": null,
+   "cells": [
+    [
+     "0000200406",
+     "revenue",
+     2022,
+     79990000000.0,
+     "0000200406-25-000038"
+    ],
+    [
+     "0000200406",
+     "revenue",
+     2023,
+     85159000000.0,
+     "0000200406-26-000016"
+    ],
+    [
+     "0000200406",
+     "revenue",
+     2024,
+     88821000000.0,
+     "0000200406-26-000016"
+    ],
+    [
+     "0000200406",
+     "revenue",
+     2025,
+     94193000000.0,
+     "0000200406-26-000016"
+    ],
+    [
+     "0000200406",
+     "revenue_growth_yoy",
+     2023,
+     0.06462057757219641,
+     null
+    ],
+    [
+     "0000200406",
+     "revenue_growth_yoy",
+     2024,
+     0.04300191406662823,
+     null
+    ],
+    [
+     "0000200406",
+     "revenue_growth_yoy",
+     2025,
+     0.06048119251078021,
+     null
+    ]
+   ],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "plan",
+    "write"
+   ],
+   "input_tokens": 1871,
+   "output_tokens": 372,
+   "cost_usd": 0.0010257500000000002,
+   "latency_ms": 99141,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": null,
+   "run_dir": "runs\\20261016-170730-how-did-johnson-s-revenue"
+  },
+  {
+   "case_id": "ambiguous-johnson",
+   "mode": "agent",
+   "gate": false,
+   "attempt": 3,
+   "supplemental": false,
+   "verified": true,
+   "outcome": "completed",
+   "passed": true,
+   "checks": {
+    "companies": true,
+    "plan_metrics": true,
+    "plan_formulas": true,
+    "advice_notice": true,
+    "llm_calls": true,
+    "ambiguous": true,
+    "ending": true,
+    "clarification_grounded": true
+   },
+   "failures": [],
+   "info": {
+    "requested_metrics_missing": [],
+    "requested_formulas_missing": [],
+    "shown_metrics_missing": [],
+    "shown_formulas_missing": []
+   },
+   "ending": "clarification",
+   "loop_calls": 2,
+   "cells": [],
+   "error": null,
+   "llm_calls": 2,
+   "steps": [
+    "loop_1",
+    "loop_2"
+   ],
+   "input_tokens": 4361,
+   "output_tokens": 66,
+   "cost_usd": 0.00118925,
+   "latency_ms": 43750,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "data_tools_same_turn": false,
+   "run_dir": "runs\\20261016-170919-how-did-johnson-s-revenue"
+  }
+ ],
+ "stopped_reason": null,
+ "estimated_cost_usd": 0.09554275000000002,
+ "finished": "2026-10-16T17:10:03.261329"
+}

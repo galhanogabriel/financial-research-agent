@@ -232,12 +232,25 @@ def _cells(data: ResearchData) -> list[list[Any]]:
 # The campaign
 # ----------------------------------------------------------------------------------------
 
+def order_cases(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Acceptance-gate cases first, then the others, each group in its given (alphabetical) order.
+
+    A campaign can stop early (outages, budget). Running the gate first spends the run budget
+    and the outage tolerance where the decision is made. Both modes run every case, so the
+    order of cases favours neither mode.
+    """
+    return sorted(cases, key=lambda c: not c.get("gate", True))   # stable: keeps the order within each group
+
+
 def run_campaign(cases: list[dict[str, Any]], modes: list[str], repeat: int,
                  build: Callable[[dict[str, Any], str], Any], out: Path, *, limits: CampaignLimits,
                  meta: dict[str, Any], pause: float, sleep: Callable[[float], None] = time.sleep,
                  supplement: dict[str, str] | None = None, secrets: tuple[str, ...] = (),
                  on_attempt: Callable[[dict[str, Any]], None] = lambda a: None) -> dict[str, Any]:
     """Run every case `repeat` times per mode, modes interleaved; write the file after every attempt.
+
+    The modes take turns going first (workflow-agent, agent-workflow, ...), so neither always
+    meets a cold data cache or a provider's momentary state first.
 
     `supplement` marks a targeted re-run: its attempts are flagged and the file names its parent.
     Nothing is ever removed from a file, and a supplement is always a new file.
@@ -256,7 +269,7 @@ def run_campaign(cases: list[dict[str, Any]], modes: list[str], repeat: int,
     try:
         for case in cases:
             for attempt in range(1, repeat + 1):
-                for mode in modes:
+                for mode in (modes if attempt % 2 else list(reversed(modes))):
                     if doc["estimated_cost_usd"] >= limits.campaign_budget_usd:
                         return _stop(out, doc, f"campaign budget of ${limits.campaign_budget_usd} reached")
                     if not first:

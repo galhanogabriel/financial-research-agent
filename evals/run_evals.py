@@ -26,7 +26,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from fra.campaign import CampaignLimits, run_campaign
+from fra.campaign import CampaignLimits, order_cases, run_campaign
 from fra.cli import build_workflow
 from fra.config import load_settings
 from fra.evaluation import load_cases
@@ -74,8 +74,8 @@ def main() -> int:
         print(f"Model {settings.llm_model!r} has no price in fra/llm/pricing.py: the evaluation's cost limits "
               "cannot be enforced. Add its price first.")
         return 1
-    cases = [c for c in load_cases(ROOT / "cases")
-             if (not args.case or c["id"] in args.case) and (not args.gate_only or c.get("gate", True))]
+    cases = order_cases([c for c in load_cases(ROOT / "cases")
+                         if (not args.case or c["id"] in args.case) and (not args.gate_only or c.get("gate", True))])
     if not cases:
         print("No matching cases.")
         return 1
