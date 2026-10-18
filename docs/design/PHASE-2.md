@@ -1,6 +1,6 @@
 # Phase 2 design — the tool-calling agent
 
-*Status: approved 2026-10-06 (§9). Steps 1 and 2 of §8 are implemented (2026-10-07), step 3 on 2026-10-08, step 4 on 2026-10-13, step 5 on 2026-10-14; step 6 infrastructure on 2026-10-15 and its live campaign on 2026-10-16 (gate PASS, §10.10). The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
+*Status: approved 2026-10-06 (§9). Steps 1 and 2 of §8 are implemented (2026-10-07), step 3 on 2026-10-08, step 4 on 2026-10-13, step 5 on 2026-10-14; step 6 infrastructure on 2026-10-15 and its live campaign on 2026-10-16 (gate PASS, §10.10); step 7 on 2026-10-18 (workflow stays the default, ADR-0008, §10.11). The text below is kept as proposed on 2026-09-29; where it is out of date, **§10 Amendments** takes precedence.*
 
 ## 1. Review of Phase 1 against its acceptance criteria
 
@@ -621,3 +621,10 @@ The guard is preventive at call granularity: it refuses the call that would **st
 - `cells` holds every value of a run (a few hundred numbers for three companies): campaign files are larger than before.
 - `latency_ms` is the last trace timestamp: wall time including retries, as in baseline v2.
 - Three runs per case remain a small sample.
+
+### 10.11 Step 7: the default-mode decision
+
+Decided by the owner on 2026-10-18; recorded in full in **ADR-0008**.
+- **The workflow stays the default.** The agent is available explicitly with `fra ask --mode agent`. No executable code changed (one docstring in `fra/cli.py`).
+- **Reading of §7 and §9:** passing the acceptance rule is necessary, not sufficient. It makes the agent eligible as the default; the choice also weighs cost (about 2×), latency, calls exposed to the provider, the limits of one campaign, and the agent's demonstrated advantage (asking instead of guessing on `ambiguous-johnson`).
+- Automatic routing between modes is a future possibility, not approved. New campaigns, model changes, more ambiguity cases or new data sources are reasons to reconsider, not automatic triggers.

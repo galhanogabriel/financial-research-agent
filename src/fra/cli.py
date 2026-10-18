@@ -32,8 +32,8 @@ def build_workflow(settings: Settings, *, lang: str, use_cache: bool, question: 
     """Wire the concrete pieces together. The transports are only overridden in tests.
 
     `mode` picks the research step: the Phase 1 plan + execute, or the Phase 2 agent loop.
-    Everything else is the same object graph. The default stays "workflow" until the evals
-    decide otherwise (PHASE-2 §9).
+    Everything else is the same object graph. The default is "workflow"; the agent is
+    selected explicitly (ADR-0008).
     """
     from fra.agent.loop import AgentResearch
     from fra.agent.workflow import ResearchWorkflow

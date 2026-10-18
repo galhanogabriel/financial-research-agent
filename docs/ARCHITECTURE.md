@@ -1,6 +1,6 @@
 # Architecture
 
-*Living document. Current as of Phase 2, step 5 (the default run is still the Phase 1 workflow; `--mode agent` runs the agent). The full Phase 0 analysis (alternatives, costs, roadmap) is in the project's design notes; decisions are recorded in `docs/decisions/`.*
+*Living document. Current as of Phase 2, step 7 (the default run is the Phase 1 workflow; `--mode agent` runs the agent; ADR-0008). The full Phase 0 analysis (alternatives, costs, roadmap) is in the project's design notes; decisions are recorded in `docs/decisions/`.*
 
 ## One-paragraph summary
 
@@ -70,7 +70,7 @@ question ──► [1 PLAN · LLM]  ResearchPlan (JSON, closed vocabularies, val
 | A provider with a different format (e.g. Anthropic) | new adapter implementing `LLMClient` | workflow, prompts |
 | Brazilian companies (CVM) | `fra.data.cvm` implementing `FinancialDataProvider`; its own concept mapping | workflow, formulas, validator, renderer |
 | IFRS / 20-F filers | `ifrs-full` candidates + non-USD handling in the EDGAR provider | workflow |
-| Tool-calling agent (Phase 2) | Tool types in `fra.llm.types` and the registry in `fra.agent.tools`, `ResearchState` and its adapter in `fra.agent.state` (done); `fra.agent.loop`, `--mode`, rendering of agent outcomes (done); per-mode evals (step 6) | data layer, formulas, validator, renderer |
+| Tool-calling agent (Phase 2) | Tool types in `fra.llm.types` and the registry in `fra.agent.tools`, `ResearchState` and its adapter in `fra.agent.state` (done); `fra.agent.loop`, `--mode`, rendering of agent outcomes (done); per-mode evals and campaigns (done); default stays the workflow (ADR-0008) | data layer, formulas, validator, renderer |
 | RAG over filing text (Phase 4) | new retrieval module + a tool | structured-data path |
 
 ## Operational behaviour

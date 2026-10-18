@@ -596,3 +596,35 @@ Each has a different outcome on purpose. A model that stops early still leaves r
 - The per-run limit is $0.01 and each call costs $0.004. How much can the run cost before it is stopped, and why not exactly $0.01?
 - Why is the 3× rule not enforced during the campaign?
 - What would have to happen to accept "shown in the data" instead of "requested" as passing `plan_metrics`?
+
+### 20. Phase 2 wrap-up: what the agent changed, and what decided the default
+
+**What was built, in one sentence.** A tool-calling loop that replaces only the research step of the workflow, feeding the same writer, validator and renderer through one adapter (ADR-0008).
+
+**Lessons that outlast Phase 2.**
+- **Extend at a boundary, don't rewrite.** Because the agent hands `adapt` the same `ResearchPlan` and `ResearchData` the planner did, nothing downstream learned about agents, and every refactor could be checked against frozen Phase 1 behaviour. The price is a plan that is only a summary when the agent's work is not one rectangle.
+- **The model chooses, code acts and remembers.** The model picks steps and names from closed lists; values, calculations, citations, limits and the final state belong to code. That is why a discarded conversation loses nothing.
+- **Measure the provider, not the specification.** Thought signatures, absent `content`, parallel calls and `reasoning_effort` turning thinking on were all found by small live probes, then frozen as offline contract tests.
+- **Freeze before you change.** Golden replays, page snapshots, frozen copies of old functions and a re-scored baseline: each made a "nothing changed" claim checkable.
+- **Separate kinds of evidence.** A test result, a campaign figure, a design decision, a known limitation and an idea are different things. The outage argument shows why: the agent made twice the calls and retried far more, yet had no outage in the campaign. "More exposed" is an inference from the design, supported by the retries, not an observation.
+
+**A rule can be necessary without being sufficient.** The acceptance gate (accuracy, grounding, cost ≤ 3×) was written before the agent existed, and the agent passed it. Passing made the agent *eligible* as the default, not *chosen*. The decision also weighed what the gate does not measure: latency, the number of calls exposed to the provider, how thin the evidence is (one campaign), and what the agent actually does better (asking which "Johnson" was meant, on one case). Equal accuracy at twice the cost, for an advantage available with `--mode agent`, kept the workflow as the default. A gate turns "is it good enough?" into a measurement; "should it be the default?" is still a judgement, and it is recorded with its reasons so it can be revisited.
+
+**When to reopen it.** New campaigns, a different model, more ambiguity cases, new data sources. Each is a reason to look again with evidence, never a trigger that flips the default by itself.
+
+**Explain it yourself**
+- Which single method does the agent replace, and how do the writer and validator get what they need without knowing about the agent?
+- The agent passed all three acceptance criteria. Why is the workflow still the default, and what would have to be true to change that?
+- Why is "the agent is more exposed to outages" stated as an inference? What was measured instead?
+- What does `ambiguous-johnson` show, and what does it not show?
+- Name one alternative to the agent that would also fix ambiguous names, and why it was not part of Phase 2.
+
+## Phase 2 self-check
+
+1. Draw an agent run from the question to the rendered page, and mark which parts are model, which are code and where `adapt` sits.
+2. Open an agent run's `trace.jsonl` and explain each `tool_call`, the `loop_end` and the `adapted` event.
+3. Name the ways the loop can stop, and what the user sees after each.
+4. Explain how the tools keep the model from supplying a figure or an identifier it remembers.
+5. Explain how you know the workflow's output did not change during Phase 2.
+6. Read the campaign report and state the gate result, the cost ratio and two limits of the evidence.
+7. Explain the default-mode decision in ADR-0008 and one reason that would make you reconsider it.

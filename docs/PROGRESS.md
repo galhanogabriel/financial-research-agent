@@ -4,6 +4,33 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-18 — Phase 2, step 7: ADR-0008 and the default-mode decision
+
+Branch `phase2/step7-adr0008`, from `phase2/step6-evals` (`66d368e`). Documentation only; plus one docstring. Not committed yet. `master` and both baseline tags are untouched.
+
+### Done
+- **Owner decision:** the workflow stays the default; the agent is available with `--mode agent`. Passing the acceptance gate is necessary, not sufficient (ADR-0008, Decision 3).
+- **`docs/decisions/ADR-0008-agent-design-and-default-mode.md`:** the limited agentic extension and its compatibility boundary; the agent design as built; the default; evidence kept apart from decisions, limitations and unapproved future possibilities; reasons to reconsider.
+- **PHASE-2 §10.11** (short pointer to the ADR); **LEARNING_NOTES §20** and the Phase 2 self-check; ARCHITECTURE and CLAUDE.md status lines.
+- **`src/fra/cli.py`:** the `build_workflow` docstring now cites ADR-0008 instead of "until the evals decide" (owner-approved docstring-only change; no executable change).
+- Tests: **561 passing**, unchanged. No live call.
+
+### State
+- **Step 7 complete** once the owner approves this diff and it is committed.
+- **Phase 2 ready for integration:** the stack `be63710` → … → `66d368e` → step 7, all on separate branches.
+- **Not merged into `master`.** Merging is a separate owner decision.
+
+### Open issues (carried, see ADR-0008)
+- Ending codes untranslated on Portuguese pages; singular wording with several companies; candidates repeated on clarification pages.
+- Exact duplicate detection; the broad `json_schema` fallback; `interpretation` and `out_of_scope_parts` not number-checked.
+- The agent is off the default path: run `evals/run_evals.py --mode both` to see a regression in it.
+
+### Next
+- Owner review of the Step 7 diff, then commit and push with approval.
+- Then, separately: whether and how to merge the Phase 2 stack into `master`. Phase 2.5 (`fra chat`) and Phase 3 are not started.
+
+---
+
 ## 2026-10-16 — Phase 2, step 6: the live campaign
 
 Branch `phase2/step6-evals`. The campaign ran on `df1b49a` plus two owner-approved changes that were uncommitted at the time. Those changes, the four campaign artifacts and these notes were committed together on 2026-10-18, after the owner's closure review; not merged. `master` and both baseline tags are untouched.
