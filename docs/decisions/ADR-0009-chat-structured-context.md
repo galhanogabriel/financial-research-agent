@@ -1,6 +1,6 @@
 # ADR-0009 — `fra chat`: follow-up questions through structured context, not replayed history
 
-- Status: accepted (design, 2026-10-19). Implementation in stages; Stage 1 (context types and composition) on branch `phase2.5/step1-chat-context`
+- Status: accepted (design, 2026-10-19). Implemented in steps: Step 1 (context types and composition), branch `phase2.5/step1-chat-context`; Step 2 (`fra chat`, session and limits), branch `phase2.5/step2-chat-cli`
 - Date: 2026-10-19
 - Builds on: ADR-0008 (the agent and the default mode), PHASE-2 §9 decision 2 (option b, "Phase 2.5")
 
@@ -31,6 +31,7 @@ Each chat turn is an ordinary agent run whose question is **composed** by code: 
 - tells the model: use it only if the current question refers to it; a company named in the current question takes precedence; keep the earlier companies only if the question asks to compare with or relate to them.
 
 Company ids are still only accepted after `resolve_company` shows them in the current run (PHASE-2 §10.8), so a carried company reaches the data only if the model resolves it again.
+**When the context changes (owner safeguard, Step 2).** Only a turn that ended with `finish_research` and a report that passed validation replaces the context. A turn that ended with `finish_research` and no company data clears it. Everything else leaves it unchanged: a clarification, an early ending (`text`, `stalled`, `max_calls`), a report with validation warnings, and any failed or interrupted turn. Partial research therefore never becomes context.
 
 ## Decision 2 — Agent only; `fra ask` unchanged
 

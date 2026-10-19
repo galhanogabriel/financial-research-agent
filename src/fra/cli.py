@@ -1,4 +1,4 @@
-"""Command-line entry point: `uv run fra ask "question"`, `fra trace <run>`, `fra cache clear`.
+"""Command-line entry point: `uv run fra ask "question"`, `fra chat`, `fra trace <run>`, `fra cache clear`.
 
 This is also where the pieces are wired together ("composition root"): the only place
 that knows which concrete provider and LLM adapter are used. Everything else receives
@@ -10,14 +10,20 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from dataclasses import replace
 from pathlib import Path
 
+from fra.agent.chat import ChatSession, TurnOutcome, run_turn
 from fra.config import SUPPORTED_LANGUAGES, Settings, load_settings
 from fra.data.edgar.provider import ALLOWED_HOSTS, REQUESTS_PER_SECOND, EdgarProvider
 from fra.data.http import HttpClient, ResponseCache
-from fra.errors import FraError
+from fra.errors import BudgetExceeded, FraError
 from fra.llm.openai_compat import OpenAICompatClient
+from fra.llm.pricing import estimate_cost
+from fra.llm.types import Usage
 from fra.trace import RunTrace, format_trace
+
+read_line = input       # `fra chat` reads its input through this; tests replace it
 
 
 def _slug(text: str, words: int = 5) -> str:
@@ -94,6 +100,147 @@ def cmd_ask(args: argparse.Namespace) -> int:
     return 0 if result.validation is None or result.validation.ok else 2
 
 
+CHAT_COMMANDS = "Commands: /context, /reset, /exit."
+
+
+def cmd_chat(args: argparse.Namespace) -> int:
+    """Several questions in one session; follow-ups use the previous turn's context (ADR-0009).
+
+    Each turn is an agent run built exactly as for `fra ask --mode agent`, with a run budget
+    no larger than what is left of the session. Limits are on estimated cost, not on a bill.
+    """
+    settings = load_settings()
+    lang = args.lang or settings.report_language
+    if estimate_cost(settings.llm_model, Usage()) is None:
+        print(f"fra chat cannot enforce its limits: the model {settings.llm_model!r} has no list price in "
+              "fra/llm/pricing.py.", file=sys.stderr)
+        return 1
+    _utf8_input(sys.stdin)
+    session = ChatSession()
+    print(f"fra chat · agent mode · {settings.llm_model}\n"
+          f"Limits: {session.max_turns} turns and a ${session.budget_usd:.2f} session budget of estimated cost "
+          f"(list prices; the provider's bill may differ). {CHAT_COMMANDS}", file=sys.stderr)
+
+    while True:
+        try:
+            text = read_line("fra> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            break
+        if not text:
+            continue
+        if text.startswith("/"):
+            if _chat_command(text, session):
+                continue
+            break
+        refusal = session.refusal()     # before anything is built: a refused turn sends nothing and costs nothing
+        if refusal:
+            print(refusal, file=sys.stderr)
+            break
+        if session.context is not None:
+            print(f"[context from the previous question: {_company_labels(session.context.companies)} · "
+                  "/reset clears it]", file=sys.stderr)
+        limit = session.turn_limit(settings.max_cost_per_run_usd)
+        research = build_workflow(replace(settings, max_cost_per_run_usd=limit), lang=lang,
+                                  use_cache=not args.no_cache, question=text, mode="agent")
+        try:
+            _print_turn(run_turn(session, research, text))
+        except KeyboardInterrupt:
+            print("Turn interrupted. The estimated cost of the model responses already received is counted; "
+                  f"a call still in flight is not. Partial trace: {research.trace.dir}", file=sys.stderr)
+        except BudgetExceeded:
+            if limit < settings.max_cost_per_run_usd:
+                why = (f"the turn limit of ${limit:.4f}, which is what remained of the ${session.budget_usd:.2f} "
+                       "session budget")
+            else:
+                why = f"the per-run limit (MAX_COST_PER_RUN_USD, ${limit:.4f})"
+            print(f"Turn stopped: its estimated cost reached {why}. Partial trace: {research.trace.dir}",
+                  file=sys.stderr)
+        except FraError as exc:
+            print(f"Turn failed ({type(exc).__name__}): {exc}\nThe conversation context is unchanged. "
+                  f"Partial trace: {research.trace.dir}", file=sys.stderr)
+        finally:
+            _close_turn(research)
+        print(f"[session: turn {session.turns} of {session.max_turns} · estimated cost recorded "
+              f"${session.spent_usd:.4f} of the ${session.budget_usd:.2f} session budget]", file=sys.stderr)
+
+    n = session.turns
+    print(f"[session ended: {n} turn{'' if n == 1 else 's'} · estimated cost recorded ${session.spent_usd:.4f} "
+          "(list-price estimate; the provider's bill may differ)]", file=sys.stderr)
+    return 0
+
+
+def _chat_command(text: str, session: ChatSession) -> bool:
+    """Run a /command. False means the session ends."""
+    command = text.lower()
+    if command in ("/exit", "/quit"):
+        return False
+    if command == "/context":
+        context = session.context
+        if context is None:
+            print("No context.", file=sys.stderr)
+        else:
+            shown = ", ".join([*context.metrics, *context.formulas]) or "none"
+            years = ", ".join(str(y) for y in context.fiscal_years) or "none"
+            print(f"Context: {_company_labels(context.companies)} · data: {shown} · fiscal years: {years}",
+                  file=sys.stderr)
+    elif command == "/reset":
+        session.reset()
+        print(f"Context cleared. Session limits are unchanged: turn {session.turns} of {session.max_turns}, "
+              f"estimated cost recorded ${session.spent_usd:.4f} of the ${session.budget_usd:.2f} session budget.",
+              file=sys.stderr)
+    else:
+        print(f"Unknown command {text!r}. {CHAT_COMMANDS}", file=sys.stderr)
+    return True
+
+
+def _print_turn(outcome: TurnOutcome) -> None:
+    result = outcome.result
+    print(result.markdown)
+    t = result.trace
+    cost = f"${t.cost_usd:.4f}" if t.cost_known else "unknown"
+    status = "not run" if result.validation is None else ("passed" if result.validation.ok else "WARNINGS")
+    n = result.loop.model_calls if result.loop else 0
+    print(f"\n[{t.llm_calls} LLM calls · {t.input_tokens:,} in / {t.output_tokens:,} out tokens · est. {cost} at "
+          f"paid prices · validation {status}]\n[saved to {result.run_dir}]\n"
+          f"[mode agent · research ended: {outcome.ending} after {n} loop call{'' if n == 1 else 's'}]",
+          file=sys.stderr)
+    if outcome.ending == "clarification":
+        print("Answering this question in the chat is not supported yet: ask again and name the company, "
+              "for example by its ticker.", file=sys.stderr)
+    elif outcome.context_update == "unchanged":
+        print("[the conversation context was not updated: the research ended early or the report has warnings]",
+              file=sys.stderr)
+    if outcome.precedence_review:
+        print(f"[check: this answer used {_company_labels(outcome.usage.used)} from the earlier context together "
+              f"with {_company_labels(outcome.usage.new)}, but the question has no comparison wording. "
+              "If that was not intended, /reset clears the context.]", file=sys.stderr)
+
+
+def _company_labels(companies) -> str:
+    return "; ".join(f"{c.name} ({c.ticker})" if c.ticker else c.name for c in companies)
+
+
+def _close_turn(research) -> None:
+    """Close the clients `build_workflow` opened for one turn (a long session would otherwise leak them)."""
+    llm = getattr(research, "llm", None)
+    http = getattr(getattr(research, "provider", None), "http", None)
+    for owner in (llm, http, getattr(http, "cache", None)):
+        close = getattr(owner, "close", None)
+        if close is not None:
+            close()
+
+
+def _utf8_input(stream) -> None:
+    """Read chat input as UTF-8 where the stream allows it; otherwise leave it as it is (S2-b)."""
+    reconfigure = getattr(stream, "reconfigure", None)
+    if reconfigure is None:
+        return
+    try:
+        reconfigure(encoding="utf-8")
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+
+
 def cmd_trace(args: argparse.Namespace) -> int:
     print(format_trace(args.run_dir))
     return 0
@@ -139,6 +286,11 @@ def main(argv: list[str] | None = None) -> int:
     ask.add_argument("--mode", choices=MODES, default="workflow",
                      help="research step: the fixed plan (workflow, default) or the tool-calling agent")
     ask.set_defaults(func=cmd_ask)
+
+    chat = sub.add_parser("chat", help="ask follow-up questions in one session (agent mode)")
+    chat.add_argument("--lang", choices=SUPPORTED_LANGUAGES, help="report language (default from REPORT_LANGUAGE)")
+    chat.add_argument("--no-cache", action="store_true", help="ignore cached SEC data and fetch fresh copies")
+    chat.set_defaults(func=cmd_chat)
 
     trace = sub.add_parser("trace", help="print the timeline of a run")
     trace.add_argument("run_dir")

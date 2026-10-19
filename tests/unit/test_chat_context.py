@@ -1,4 +1,4 @@
-"""Phase 2.5, stage 1: what a chat turn leaves for the next, and the exact text the loop receives.
+"""Phase 2.5, Step 1: what a chat turn leaves for the next, and the exact text the loop receives.
 
 These are deterministic rules (ADR-0009, Decisions 1, 3, 5). They test what code offers the
 model, not what the model does with it: that is measured in the live probe.
@@ -195,7 +195,7 @@ def test_a_pending_clarification_wins_over_a_newer_context_argument():
 
 def test_the_reply_may_name_none_of_the_candidates_and_is_still_sent_verbatim():
     # "The one that isn't J&J": whether this resolves anything is decided after the turn
-    # (stage 3), by company ids, never by rewriting the reply.
+    # (Step 3), by company ids, never by rewriting the reply.
     text = compose("the one that isn't J&J", pending=johnson_pending())
     assert text.endswith("[The user's reply]\nthe one that isn't J&J")
 

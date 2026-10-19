@@ -4,6 +4,36 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-19 — Phase 2.5, Steps 1 and 2: chat context and `fra chat`
+
+Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 design approved by the owner on 2026-10-19 with adjustments, recorded in **ADR-0009** (structured context, no replay of earlier assistant or tool messages; agent only; original vs composed question; conservative clarification handling; explicit company precedence; session limits on estimated cost).
+
+### Step 1 (committed `508da3c`, branch `phase2.5/step1-chat-context`, pushed)
+- `src/fra/agent/chat.py`: `ContextCompany`, `TurnContext`, `PendingClarification`; `turn_context`, `compose`, `context_usage`. Pure; the exact text sent to the model is pinned by tests.
+- Tests 561 → 585.
+
+### Step 2 (branch `phase2.5/step2-chat-cli`, from Step 1; not committed yet)
+- **`fra chat`** (`cli.py`): an input loop with `/context`, `/reset`, `/exit`. Each turn is built by the unchanged `build_workflow(mode="agent")`, with `max_cost_per_run_usd` = the smaller of the configured per-run limit and what is left of the session. The turn's clients are closed after it. UTF-8 input is set in `cmd_chat` only, where the stream allows it.
+- **`ChatSession` and `run_turn`** (`chat.py`):
+  - the loop gets the composed text; the writer, page and `report.json` get the user's own words;
+  - `run_start` has the fields of `run()` plus `chat`; `context.json` records the offered context;
+  - estimated cost is added once per turn from the trace, however the turn ends;
+  - the context changes only after a finished turn with a validated report (replaced) or with no data (cleared); clarifications, early endings, reports with warnings and failures leave it unchanged;
+  - `context_usage` and a comparison-word check flag a possible precedence failure in the CLI and the trace (`chat_turn`). Observation only.
+- **Limits:** 20 turns; $0.10 session budget of estimated cost; $0.005 needed to start a turn. A refused turn builds nothing and sends nothing. `/reset` clears the context only. A model without a list price cannot start a chat.
+- **A clarification ending** shows its page; the CLI says that answering it in the chat is not supported yet (Step 3).
+- Tests 585 → **661**: `tests/unit/test_chat_session.py`, `tests/integration/test_chat_turns.py`, `tests/integration/test_chat_cli.py` (written first). Golden replays, snapshots, prompts and `fra ask` unchanged.
+
+### Open issues
+- In-flight model calls interrupted by Ctrl-C have no usage data and are not counted.
+- Precedence is instructed and observed, not enforced; measured in the live probe.
+- A clarification's `plan.json` interpretation is the composed text (the loop's input); the page does not show it.
+
+### Next
+- Owner review of Step 2, then commit. **Step 3:** the clarification state machine (ADR-0009 Decision 4).
+
+---
+
 ## 2026-10-18 — Phase 2, step 7: ADR-0008 and the default-mode decision
 
 Branch `phase2/step7-adr0008`, from `phase2/step6-evals` (`66d368e`). Documentation only; plus one docstring. Not committed yet. `master` and both baseline tags are untouched.
