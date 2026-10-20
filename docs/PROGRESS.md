@@ -4,7 +4,7 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
-## 2026-10-19 — Phase 2.5, Steps 1–3: chat context, `fra chat`, clarifications
+## 2026-10-19/20 — Phase 2.5, Steps 1–4a: chat context, `fra chat`, clarifications, evaluation infrastructure
 
 Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 design approved by the owner on 2026-10-19 with adjustments, recorded in **ADR-0009** (structured context, no replay of earlier assistant or tool messages; agent only; original vs composed question; conservative clarification handling; explicit company precedence; session limits on estimated cost).
 
@@ -24,12 +24,19 @@ Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 
 - **A clarification ending** shows its page; the CLI says that answering it in the chat is not supported yet (Step 3).
 - Tests 585 → **661**: `tests/unit/test_chat_session.py`, `tests/integration/test_chat_turns.py`, `tests/integration/test_chat_cli.py` (written first). Golden replays, snapshots, prompts and `fra ask` unchanged.
 
-### Step 3 (branch `phase2.5/step3-clarification`, from Step 2; not committed yet)
+### Step 3 (committed `ff1ee2b`, branch `phase2.5/step3-clarification`, from Step 2, pushed)
 - **Clarification state machine** (`chat.py`, ADR-0009 Decision 4): `ChatSession.pending` (AWAITING) and one `parked` slot; `classify_answer`, `is_independent_request`, `ambiguous_candidates`, `mentions_financial_term`. Decided from company ids, resolution records and the reply text, between `research()` and `report()`. No new model call, no change to the agent loop or the reply template.
 - **Transitions:** T3 resolves only with a completed, validated report; **T3i** (candidate identified, research early or report with warnings) keeps the question pending; T4 asked again; **T5** writes no report and ends with `run_end` `"ended": "clarification_needed"`; T6 needs non-candidate data, every such company named in the reply (its resolving query or ticker) and a financial term, with no word count; T6b parks the old question for a new ambiguity; T7 changes nothing; T8 parks after 3 attempts.
 - **Commands:** `/cancel`, `/resume` (refused while pending; resets attempts), `/reset` (clears pending and parked too), `/context` (shows them). Unresolved questions are printed when the session ends.
 - **Owner adjustments applied:** no word-count rule; resolution vs completion (T3i); an explicit T5 terminal event.
 - Tests 661 → **738**: `tests/unit/test_chat_clarification.py`; Step 3 sections in `test_chat_turns.py` and `test_chat_cli.py`. One Step 2 CLI test deliberately updated (the temporary "not supported yet" note is gone). Golden replays, snapshots, prompts and `fra ask` unchanged.
+
+### Step 4a (branch `phase2.5/step4a-chat-eval`, from Step 3; not committed yet)
+- Offline evaluation infrastructure for the live chat evaluation (owner-approved D4-1 to D4-5 and three adjustments; ADR-0009 Decision 7). **No live call.**
+- `evals/chat_cases.toml`: 20 core conversations (S1–S5 × 3, S6 × 5) and 3 focused (F1–F3), 46 turns; explicit expectations for every turn (companies by CIK, metrics, ending, transition, state, page). CIKs confirmed offline (saved runs, cached SEC company list).
+- `src/fra/chat_eval.py`: loader; pure checks on four axes (plumbing, grounding, behaviour, environment), with data unavailability separate from interpretation; the runner over the production `run_turn` with `CostGuard` reused unchanged; health check in the evaluation ledger; stop conditions; atomic per-turn record; offline recomputation; report. `campaign.py` unchanged.
+- `evals/run_chat_eval.py` (`--dry-run` makes no call; scope: core 40 turns est. $0.1026, focused 6 turns est. $0.0132) and `evals/chat_report.py` (offline).
+- Tests 738 → **829**: `tests/unit/test_chat_eval_cases.py` (a passing and a failing outcome for every turn), `tests/unit/test_chat_eval_checks.py`, `tests/integration/test_chat_eval_runner.py` (pass/fail conversations, ledgers, guards and overshoot, stops, outages, interruption, supplement, recomputation, scripts).
 
 ### Open issues
 - In-flight model calls interrupted by Ctrl-C have no usage data and are not counted.
@@ -39,7 +46,7 @@ Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 
 - Pending and parked questions do not survive the process.
 
 ### Next
-- Owner review of Step 3, then commit. **Step 4:** the live probe (scope and budget to be re-approved first).
+- Owner review of Step 4a, then commit. **Step 4b:** the live evaluation, only with explicit approval of its command, scope and budget.
 
 ---
 

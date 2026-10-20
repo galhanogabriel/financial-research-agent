@@ -1,6 +1,6 @@
 # ADR-0009 — `fra chat`: follow-up questions through structured context, not replayed history
 
-- Status: accepted (design, 2026-10-19). Implemented in steps: Step 1 (context types and composition), branch `phase2.5/step1-chat-context`; Step 2 (`fra chat`, session and limits), branch `phase2.5/step2-chat-cli`; Step 3 (clarification state machine), branch `phase2.5/step3-clarification`
+- Status: accepted (design, 2026-10-19). Implemented in steps: Step 1 (context types and composition), branch `phase2.5/step1-chat-context`; Step 2 (`fra chat`, session and limits), branch `phase2.5/step2-chat-cli`; Step 3 (clarification state machine), branch `phase2.5/step3-clarification`; Step 4a (offline evaluation infrastructure), branch `phase2.5/step4a-chat-eval`
 - Date: 2026-10-19
 - Builds on: ADR-0008 (the agent and the default mode), PHASE-2 §9 decision 2 (option b, "Phase 2.5")
 
@@ -99,6 +99,17 @@ What code enforces: what is offered (Decision 1), the one-turn window, re-resolu
 
 - **Offline (must pass):** composition and context rules; every state transition including "the one that isn't J&J"; no request carrying an earlier turn's assistant or tool message; the split between composed and display question; errors and limits; all existing tests, golden runs, snapshots and fixtures unchanged; `agent.md` unchanged.
 - **Live (once, after offline work, scope and budget re-approved before running):** six scenarios (pronoun follow-up, same company, new explicit company, comparison, unrelated question, ambiguity → clarification → continuation), 3 conversations each and 5 for the clarification scenario; checks by code; about $0.10 estimated. A **$0.15 guard** (`CostGuard`) applies to this probe only, never to normal chat sessions. Every conversation must pass; it is evidence of behaviour, not a reliability estimate.
+
+**Step 4a as built (offline infrastructure; owner-approved plan D4-1 to D4-5 with three adjustments).**
+- **Cases** (`evals/chat_cases.toml`, its sha256 recorded in every result): 20 core conversations (S1–S5 × 3, S6 × 5) and 3 focused ones (F1 conservative reply, F2 short request while pending, F3 a new company without comparison wording), 46 turns. Every turn, first turns included, states its expected companies (by CIK), metrics or indicators, ending, transition, state and page; a turn may list several acceptable outcomes (focused cases only). F3 expects Microsoft alone: researching Apple and Microsoft is a behaviour failure even though the precedence flag is then raised (owner adjustment 1). Every turn has a tested passing and a tested failing outcome (`tests/unit/test_chat_eval_cases.py`).
+- **Four axes per turn** (`fra/chat_eval.py`), never merged:
+  - *plumbing*: the composed text equals `compose()` of the recorded state; the first loop call received exactly `[system, composed]`; every assistant or tool message in a request answers a response received earlier in the same turn; the page question, transition, context update and precedence flag follow the rules (re-derived independently of `run_turn`; `classify_answer` is reused and unit-tested on its own); the trace starts with `run_start` and ends with `chat_turn`, with one `run_end`; the three cost ledgers agree;
+  - *grounding*: the final report passed the unchanged validator;
+  - *behaviour*: the expectations above, independent of validation;
+  - *environment*: model API outage, SEC outage (by URL), configuration error, evaluation stop, session limit. Missing source data (`no_financial_data` for an expected company) is reported as `data_unavailable`, not as the model's misunderstanding.
+- **Cost:** one evaluation ledger (`CostGuard`, reused unchanged from `fra.campaign`) for the health check and every turn; the session ledger inside each conversation; the trace. Each response is counted once in each, and the record checks that they agree. Each turn is built with `session.turn_limit(MAX_COST_PER_RUN_USD)`, as `fra chat` does. Recorded figures are provider-reported usage at list prices; a call interrupted in flight returns no usage and is in none of them.
+- **Stops:** the evaluation budget, a turn over $0.01, 3 outages in a row, quota, authentication or configuration, the same `InvalidRequest` twice, any plumbing failure, any grounding failure, a session-limit refusal. Focused cases are skipped if the core part spent more than $0.13.
+- **Records:** one JSON file rewritten atomically after every turn (`fra.campaign._write`); an interrupted or budget-stopped evaluation leaves a complete, reportable file. `evals/chat_report.py` recomputes every verdict offline from the run folders and reports differences; `--supplement` writes a new flagged file.
 
 ## Non-goals
 

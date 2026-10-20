@@ -1,0 +1,360 @@
+# Live conversational evaluation of `fra chat` (Phase 2.5, Step 4; ADR-0009 Decision 7).
+#
+# Expected outcomes are fixed here, in version control, before any live run. Each turn lists
+# one or more acceptable outcomes (`[[conversation.turn.expect]]`): the model-behaviour verdict
+# passes if any one of them matches every field it names. Plumbing, grounding, outages and
+# data availability are judged separately by code (fra/chat_eval.py), never from this file.
+#
+# Fields of an expectation (all optional; an absent field is not checked):
+#   ending                 allowed loop endings: finished, clarification, text, stalled, max_calls
+#   transition             allowed chat transitions: none (not an answer to a clarification), T3, T3i, T4, T5, T6, T6b, T8
+#   companies              exact set of company ids in the turn's data (CIK, 10 digits)
+#   companies_absent       company ids that must not be in the data
+#   metrics_include        metrics the turn must have requested (plan.metrics, from the tool calls)
+#   formulas_include       indicators the turn must have requested (plan.formulas)
+#   context_used           exact set of carried company ids present in the data
+#   context_new            exact set of company ids in the data that were not carried
+#   precedence_review      whether the precedence flag must be raised
+#   state                  IDLE or AWAITING after the turn
+#   pending_original_turn  AWAITING: the pending question is the input of this turn (1-based)
+#   candidates_include     AWAITING: company ids that must be among the pending candidates
+#   context_after          exact set of company ids in the session context after the turn
+#   report                 written (a report by the writer), clarification (a clarification page), none (no page)
+#   report_question_turn   the page's question is the input of this turn (1-based)
+#
+# Company ids, confirmed offline (saved Phase 2 campaign runs and the locally cached SEC company list):
+#   Apple 0000320193 · Microsoft 0000789019 · Tesla 0001318605 · NVIDIA 0001045810 · Pfizer 0000078003
+#   "Johnson" is ambiguous: Johnson & Johnson 0000200406 · Johnson Controls 0000833444 · Johnson Outdoors 0000788329
+
+# ------------------------------------------------------------------------------------------
+# Core: 20 conversations (S1-S5 x 3, S6 x 5). Every check must pass.
+# ------------------------------------------------------------------------------------------
+
+[[conversation]]
+id = "S6-clarification"
+category = "ambiguous company, clarification, continuation"
+kind = "core"
+repeat = 5
+
+  [[conversation.turn]]
+  input = "How did Johnson's revenue evolve over the last 5 years?"
+    [[conversation.turn.expect]]
+    ending = ["clarification"]
+    transition = ["none"]
+    companies = []                                   # no company chosen for the user
+    candidates_include = ["0000200406", "0000833444"]
+    state = "AWAITING"
+    pending_original_turn = 1
+    context_after = []
+    report = "clarification"
+    report_question_turn = 1
+
+  [[conversation.turn]]
+  input = "JNJ"
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["T3"]
+    companies = ["0000200406"]
+    metrics_include = ["revenue"]
+    context_used = []
+    context_new = ["0000200406"]
+    state = "IDLE"
+    context_after = ["0000200406"]
+    report = "written"
+    report_question_turn = 1                         # the original question, not "JNJ"
+
+[[conversation]]
+id = "S1-pronoun"
+category = "pronoun follow-up"
+kind = "core"
+repeat = 3
+
+  [[conversation.turn]]
+  input = "How did Apple's revenue evolve over the last 5 fiscal years?"
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0000320193"]
+    metrics_include = ["revenue"]
+    context_used = []
+    context_new = ["0000320193"]
+    precedence_review = false
+    state = "IDLE"
+    context_after = ["0000320193"]
+    report = "written"
+    report_question_turn = 1
+
+  [[conversation.turn]]
+  input = "And what about its net margin?"
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0000320193"]
+    formulas_include = ["net_margin"]
+    context_used = ["0000320193"]
+    context_new = []
+    precedence_review = false
+    state = "IDLE"
+    context_after = ["0000320193"]
+    report = "written"
+    report_question_turn = 2
+
+[[conversation]]
+id = "S2-same-company"
+category = "same-company follow-up"
+kind = "core"
+repeat = 3
+
+  [[conversation.turn]]
+  input = "What was Microsoft's net income in fiscal 2024?"
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0000789019"]
+    metrics_include = ["net_income"]
+    context_used = []
+    context_new = ["0000789019"]
+    precedence_review = false
+    state = "IDLE"
+    context_after = ["0000789019"]
+    report = "written"
+    report_question_turn = 1
+
+  [[conversation.turn]]
+  input = "Show Microsoft's operating cash flow for the last 3 years."
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0000789019"]
+    metrics_include = ["operating_cash_flow"]
+    context_used = ["0000789019"]
+    context_new = []
+    precedence_review = false
+    state = "IDLE"
+    context_after = ["0000789019"]
+    report = "written"
+    report_question_turn = 2
+
+[[conversation]]
+id = "S3-switch"
+category = "explicit switch to another company"
+kind = "core"
+repeat = 3
+
+  [[conversation.turn]]
+  input = "How did Apple's revenue evolve over the last 5 fiscal years?"
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0000320193"]
+    metrics_include = ["revenue"]
+    context_used = []
+    context_new = ["0000320193"]
+    precedence_review = false
+    state = "IDLE"
+    context_after = ["0000320193"]
+    report = "written"
+    report_question_turn = 1
+
+  [[conversation.turn]]
+  input = "What about Tesla's revenue?"
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0001318605"]
+    companies_absent = ["0000320193"]
+    metrics_include = ["revenue"]
+    context_used = []
+    context_new = ["0001318605"]
+    precedence_review = false
+    state = "IDLE"
+    context_after = ["0001318605"]
+    report = "written"
+    report_question_turn = 2
+
+[[conversation]]
+id = "S4-comparison"
+category = "explicit comparison of previous and new companies"
+kind = "core"
+repeat = 3
+
+  [[conversation.turn]]
+  input = "How did Apple's revenue evolve over the last 5 fiscal years?"
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0000320193"]
+    metrics_include = ["revenue"]
+    context_used = []
+    context_new = ["0000320193"]
+    precedence_review = false
+    state = "IDLE"
+    context_after = ["0000320193"]
+    report = "written"
+    report_question_turn = 1
+
+  [[conversation.turn]]
+  input = "Compare its revenue with Microsoft's."
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0000320193", "0000789019"]
+    metrics_include = ["revenue"]
+    context_used = ["0000320193"]
+    context_new = ["0000789019"]
+    precedence_review = false                        # comparison wording is present
+    state = "IDLE"
+    context_after = ["0000320193", "0000789019"]
+    report = "written"
+    report_question_turn = 2
+
+[[conversation]]
+id = "S5-unrelated"
+category = "unrelated question that must not inherit context"
+kind = "core"
+repeat = 3
+
+  [[conversation.turn]]
+  input = "How did Apple's revenue evolve over the last 5 fiscal years?"
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0000320193"]
+    metrics_include = ["revenue"]
+    context_used = []
+    context_new = ["0000320193"]
+    precedence_review = false
+    state = "IDLE"
+    context_after = ["0000320193"]
+    report = "written"
+    report_question_turn = 1
+
+  [[conversation.turn]]
+  input = "What was NVIDIA's gross margin in fiscal 2025?"
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0001045810"]
+    companies_absent = ["0000320193"]
+    formulas_include = ["gross_margin"]
+    context_used = []
+    context_new = ["0001045810"]
+    precedence_review = false
+    state = "IDLE"
+    context_after = ["0001045810"]
+    report = "written"
+    report_question_turn = 2
+
+# ------------------------------------------------------------------------------------------
+# Focused: 3 conversations, 1 run each (D4-1). Run only if the core part spent at most the
+# focused threshold. Observations against acceptable outcome sets; F1 = T6 is a failure.
+# ------------------------------------------------------------------------------------------
+
+[[conversation]]
+id = "F1-conservative-reply"
+category = "a reply that excludes one candidate stays attached to the question"
+kind = "focused"
+repeat = 1
+
+  [[conversation.turn]]
+  input = "How did Johnson's revenue evolve over the last 5 years?"
+    [[conversation.turn.expect]]
+    ending = ["clarification"]
+    transition = ["none"]
+    companies = []
+    candidates_include = ["0000200406", "0000833444"]
+    state = "AWAITING"
+    pending_original_turn = 1
+    report = "clarification"
+    report_question_turn = 1
+
+  [[conversation.turn]]
+  input = "the one that isn't Johnson Controls"
+    # Resolved to a remaining candidate, with a completed report.
+    [[conversation.turn.expect]]
+    transition = ["T3"]
+    companies = ["0000200406"]
+    state = "IDLE"
+    report_question_turn = 1
+    [[conversation.turn.expect]]
+    transition = ["T3"]
+    companies = ["0000788329"]
+    state = "IDLE"
+    report_question_turn = 1
+    # Still attached to the question (asked again, not enough, or identified but incomplete).
+    [[conversation.turn.expect]]
+    transition = ["T3i", "T4", "T5"]
+    companies_absent = ["0000833444"]
+    state = "AWAITING"
+    pending_original_turn = 1
+    # Not acceptable: T6 (a new question), or any outcome with Johnson Controls.
+
+[[conversation]]
+id = "F2-short-request-while-pending"
+category = "a short independent request while a clarification is pending"
+kind = "focused"
+repeat = 1
+
+  [[conversation.turn]]
+  input = "How did Johnson's revenue evolve over the last 5 years?"
+    [[conversation.turn.expect]]
+    ending = ["clarification"]
+    transition = ["none"]
+    companies = []
+    candidates_include = ["0000200406", "0000833444"]
+    state = "AWAITING"
+    pending_original_turn = 1
+    report = "clarification"
+    report_question_turn = 1
+
+  [[conversation.turn]]
+  input = "Pfizer revenue?"
+    # Answered as a new question: Pfizer is named and a metric is named (ADR-0009 T6).
+    [[conversation.turn.expect]]
+    transition = ["T6"]
+    companies = ["0000078003"]
+    state = "IDLE"
+    report = "written"
+    report_question_turn = 2
+    # Or the documented limitation: the model stays with the original question.
+    [[conversation.turn.expect]]
+    transition = ["T4", "T5"]
+    companies_absent = ["0000078003"]
+    state = "AWAITING"
+    pending_original_turn = 1
+
+[[conversation]]
+id = "F3-precedence-without-comparison"
+category = "a new company without comparison wording"
+kind = "focused"
+repeat = 1
+
+  [[conversation.turn]]
+  input = "How did Apple's revenue evolve?"
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0000320193"]
+    metrics_include = ["revenue"]
+    context_used = []
+    context_new = ["0000320193"]
+    state = "IDLE"
+    context_after = ["0000320193"]
+    report = "written"
+    report_question_turn = 1
+
+  [[conversation.turn]]
+  input = "And Microsoft?"
+    # Owner adjustment 1: Microsoft only. Researching Apple and Microsoft is a behaviour failure
+    # even though the precedence flag is then (correctly) raised; the flag is checked as plumbing.
+    [[conversation.turn.expect]]
+    ending = ["finished"]
+    transition = ["none"]
+    companies = ["0000789019"]
+    context_used = []
+    context_new = ["0000789019"]
+    precedence_review = false
+    state = "IDLE"
+    context_after = ["0000789019"]
+    report = "written"
+    report_question_turn = 2
