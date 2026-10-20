@@ -10,8 +10,18 @@ import json
 
 import pytest
 
-from fra.agent.chat import ChatSession, TurnRefused, compose, run_turn, turn_context
-from fra.errors import BudgetExceeded, SourceUnavailable
+from fra.agent.chat import (
+    MAX_CLARIFICATION_ATTEMPTS,
+    ChatSession,
+    PendingClarification,
+    TurnRefused,
+    compose,
+    run_turn,
+    turn_context,
+)
+from fra.data.provider import Company, CompanyResolution
+from fra.errors import BudgetExceeded, LLMOutputError, SourceUnavailable
+from fra.trace import format_trace
 from tests.integration.test_agent_loop import (
     JUDGEMENT,
     NORMAL,
@@ -262,3 +272,198 @@ def test_the_context_left_by_a_turn_is_built_from_its_plan_and_data(tmp_path):
     session = ChatSession()
     out, _, _ = turn(tmp_path, session, NORMAL, "How did Example Corp do?")
     assert session.context == turn_context(out.result.plan, out.result.data)
+
+
+# =========================================================================================
+# Step 3: the clarification state machine (ADR-0009, Decision 4)
+# =========================================================================================
+
+ACME_Q = "How did Acme's revenue evolve?"
+ACME_ASK = [[resolve("Acme")], [ask("Which Acme do you mean?")]]
+EXMP_RESEARCH = [[resolve("EXMP")], [financials(), indicators()], [finish()]]
+JNJ = Company(source="sec_edgar", source_company_id="0000200406", name="JOHNSON & JOHNSON", tickers=["JNJ"])
+JCI = Company(source="sec_edgar", source_company_id="0000833444", name="Johnson Controls International plc",
+              tickers=["JCI"])
+
+
+class JohnsonProvider(TwoCompanyProvider):
+    """The fixture's companies, plus an ambiguous "Johnson" with candidates disjoint from Acme's."""
+
+    def resolve_company(self, query):
+        if query.lower() == "johnson":
+            return CompanyResolution(query=query, status="ambiguous", candidates=[JNJ, JCI])
+        return super().resolve_company(query)
+
+
+def awaiting(tmp_path, *, context_first=False) -> ChatSession:
+    """A session waiting for the answer to "Which Acme do you mean?"."""
+    session = after_first_turn(tmp_path) if context_first else ChatSession()
+    turn(tmp_path / "ask", session, ACME_ASK, ACME_Q)
+    return session
+
+
+def answer(tmp_path, session, script, reply, provider=None):
+    research, llm = agent(tmp_path, script, provider=provider or TwoCompanyProvider())
+    return run_turn(session, research, reply), llm, research
+
+
+def report_question(out):
+    return json.loads((out.result.run_dir / "report.json").read_text(encoding="utf-8"))["question"]
+
+
+def test_a_clarification_in_idle_creates_the_pending_question(tmp_path):
+    session = after_first_turn(tmp_path)
+    context = session.context
+    out, _, _ = turn(tmp_path / "ask", session, ACME_ASK, ACME_Q)
+
+    assert out.transition is None and out.ending == "clarification"
+    pending = session.pending
+    assert pending.original_question == ACME_Q and pending.asked == "Which Acme do you mean?"
+    assert [c.ticker for c in pending.candidates] == ["ACU", "ACMX"]
+    assert pending.context == context and pending.attempts == 0
+    assert session.context == context                                  # unchanged, as in Step 2
+
+
+def test_the_reply_is_composed_with_the_pending_question_and_its_context(tmp_path):
+    session = awaiting(tmp_path, context_first=True)
+    pending = session.pending
+    out, llm, _ = answer(tmp_path / "a", session, ACME_DATA, "ACU")
+    first = first_loop_messages(llm)
+    assert [m.role for m in first] == ["system", "user"]
+    assert first[1].content == compose("ACU", pending=pending)
+    start = events(out.result, "run_start")[0]
+    assert start["question"] == ACME_Q and start["chat"]["reply"] == "ACU"
+
+
+def test_t3_a_completed_validated_report_resolves_the_question(tmp_path):
+    session = awaiting(tmp_path)
+    out, _, _ = answer(tmp_path / "a", session, ACME_DATA, "ACU")
+    assert out.transition == "T3" and out.result.validation.ok
+    assert session.pending is None
+    assert [c.name for c in session.context.companies] == ["Acme United Corp"]
+    assert report_question(out) == ACME_Q                               # the original research question
+    assert f"**Question:** {ACME_Q}" in out.result.markdown
+
+
+@pytest.mark.parametrize(("script", "why"), [
+    ([[resolve("ACU")], [financials(company_id=ACME)], "Done.", JUDGEMENT, PLAIN_REPORT], "early ending"),
+    ([[resolve("ACU")], [financials(company_id=ACME), indicators(company_id=ACME)], [finish()],
+      BAD_REPORT, BAD_REPORT], "validation warnings"),
+])
+def test_t3i_a_candidate_identified_without_a_completed_report_keeps_the_question(tmp_path, script, why):
+    session = awaiting(tmp_path)
+    before = session.context
+    out, _, _ = answer(tmp_path / "a", session, script, "ACU")
+    assert out.transition == "T3i", why
+    assert out.result is not None                                       # the partial page is still shown
+    assert session.pending.original_question == ACME_Q and session.pending.attempts == 1
+    assert session.context == before
+
+
+def test_t5_no_writer_no_page_and_an_explicit_terminal_event(tmp_path):
+    session = awaiting(tmp_path)
+    out, llm, research = answer(tmp_path / "a", session, EXMP_RESEARCH, "the one that isn't ACU")
+    assert out.transition == "T5" and out.result is None
+    assert len(llm.calls) == 3 and not any(c.schema_name == "written_report" for c in llm.calls)
+    assert not (research.trace.dir / "report.md").exists()
+    assert session.pending.attempts == 1 and session.pending.original_question == ACME_Q
+
+    lines = [json.loads(x) for x in (research.trace.dir / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
+    end = [e for e in lines if e["event"] == "run_end"]
+    assert len(end) == 1 and end[0]["ended"] == "clarification_needed" and end[0]["validation_ok"] is None
+    assert lines[-1]["event"] == "chat_turn" and lines[-1]["transition"] == "T5"
+    assert "clarification_needed" in format_trace(research.trace.dir)
+
+
+def test_t5_after_a_short_reply_with_no_data(tmp_path):
+    session = awaiting(tmp_path)
+    out, _, _ = answer(tmp_path / "a", session, [[resolve("XYZQ")], [finish()]], "XYZQ")
+    assert out.transition == "T5" and session.pending.attempts == 1
+
+
+def test_t4_asked_again_updates_the_question_but_keeps_the_original(tmp_path):
+    session = awaiting(tmp_path)
+    out, _, _ = answer(tmp_path / "a", session, [[resolve("Acme")], [ask("ACU or ACMX?")]], "the big one")
+    assert out.transition == "T4"
+    assert session.pending.asked == "ACU or ACMX?" and session.pending.original_question == ACME_Q
+    assert session.pending.attempts == 1
+    assert "> ACU or ACMX?" in out.result.markdown
+    assert report_question(out) == ACME_Q
+
+
+def test_t8_three_unresolved_answers_park_the_question(tmp_path):
+    session = awaiting(tmp_path)
+    scripts = [(EXMP_RESEARCH, "the other"), ([[resolve("Acme")], [ask("ACU or ACMX?")]], "hmm"),
+               ([[resolve("XYZQ")], [finish()]], "XYZQ")]
+    outcomes = [answer(tmp_path / f"a{i}", session, s, r)[0] for i, (s, r) in enumerate(scripts)]
+    assert [o.transition for o in outcomes] == ["T5", "T4", "T8"]
+    assert session.pending is None and session.parked.original_question == ACME_Q
+    assert MAX_CLARIFICATION_ATTEMPTS == 3
+
+
+def test_t6_a_named_company_with_a_financial_term_is_a_new_question(tmp_path):
+    session = awaiting(tmp_path)
+    out, _, _ = answer(tmp_path / "a", session, [*EXMP_RESEARCH, GOOD_REPORT], "EXMP revenue?")
+    assert out.transition == "T6"
+    assert session.pending is None and session.parked.original_question == ACME_Q
+    assert [c.name for c in session.context.companies] == ["Example Corp"]
+    assert report_question(out) == "EXMP revenue?"
+
+
+def test_the_same_data_without_the_company_named_is_not_a_new_question(tmp_path):
+    session = awaiting(tmp_path)
+    out, _, _ = answer(tmp_path / "a", session, EXMP_RESEARCH, "revenue of the other one")
+    assert out.transition == "T5" and session.pending.original_question == ACME_Q
+
+
+def test_t6b_a_new_ambiguity_parks_the_old_question(tmp_path):
+    session = ChatSession()
+    turn(tmp_path / "ask", session, ACME_ASK, ACME_Q)
+    out, _, _ = answer(tmp_path / "a", session, [[resolve("Johnson")], [ask("Which Johnson?")]], "and Johnson?",
+                       provider=JohnsonProvider())
+    assert out.transition == "T6b"
+    assert session.parked.original_question == ACME_Q
+    assert session.pending.original_question == "and Johnson?"
+    assert [c.ticker for c in session.pending.candidates] == ["JNJ", "JCI"]
+    assert report_question(out) == "and Johnson?"
+
+
+INVALID_WRITER_OUTPUT = [[resolve("ACU")], [financials(company_id=ACME), indicators(company_id=ACME)], [finish()],
+                         "not json", "still not json"]        # the writer and its one repair both fail
+
+
+@pytest.mark.parametrize(("script", "raised", "responses"), [
+    ([[resolve("ACU")], SourceUnavailable("HTTP 503")], SourceUnavailable, 1),
+    ([[resolve("ACU")], "INTERRUPT"], KeyboardInterrupt, 1),
+    (INVALID_WRITER_OUTPUT, LLMOutputError, 5),
+])
+def test_t7_a_failed_answer_turn_changes_no_state(tmp_path, script, raised, responses):
+    session = awaiting(tmp_path)
+    session.park(PendingClarification(original_question="Earlier question?", asked="Which one?"))
+    pending, parked = session.pending.model_copy(deep=True), session.parked.model_copy(deep=True)
+    context, spent = session.context, session.spent_usd
+    research, llm = agent(tmp_path / "a", script, provider=TwoCompanyProvider())
+    interrupting(llm)
+    with pytest.raises(raised):
+        run_turn(session, research, "ACU")
+    assert session.pending == pending and session.pending.attempts == 0
+    assert session.parked == parked and session.context == context
+    assert session.spent_usd == pytest.approx(spent + responses * 0.001)     # each response once
+    assert (research.trace.dir / "trace.jsonl").exists()
+
+
+def test_t7_a_budget_stop_during_an_answer_keeps_the_question(tmp_path):
+    session = awaiting(tmp_path)
+    pending = session.pending.model_copy(deep=True)
+    research, _ = agent(tmp_path / "a", ACME_DATA, provider=TwoCompanyProvider(), max_cost=0.0015)
+    with pytest.raises(BudgetExceeded):
+        run_turn(session, research, "ACU")
+    assert session.pending == pending
+
+
+def test_precedence_in_an_answer_turn_is_judged_against_the_pending_questions_context(tmp_path):
+    session = awaiting(tmp_path, context_first=True)                  # Example Corp was the context
+    out, _, _ = answer(tmp_path / "a", session, BOTH_DATA, "ACU")
+    assert [c.name for c in out.usage.used] == ["Example Corp"]
+    assert [c.name for c in out.usage.new] == ["Acme United Corp"]
+    assert out.precedence_review is True

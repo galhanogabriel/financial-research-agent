@@ -4,7 +4,7 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
-## 2026-10-19 — Phase 2.5, Steps 1 and 2: chat context and `fra chat`
+## 2026-10-19 — Phase 2.5, Steps 1–3: chat context, `fra chat`, clarifications
 
 Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 design approved by the owner on 2026-10-19 with adjustments, recorded in **ADR-0009** (structured context, no replay of earlier assistant or tool messages; agent only; original vs composed question; conservative clarification handling; explicit company precedence; session limits on estimated cost).
 
@@ -12,7 +12,7 @@ Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 
 - `src/fra/agent/chat.py`: `ContextCompany`, `TurnContext`, `PendingClarification`; `turn_context`, `compose`, `context_usage`. Pure; the exact text sent to the model is pinned by tests.
 - Tests 561 → 585.
 
-### Step 2 (branch `phase2.5/step2-chat-cli`, from Step 1; not committed yet)
+### Step 2 (committed `5f63126`, branch `phase2.5/step2-chat-cli`, from Step 1, pushed)
 - **`fra chat`** (`cli.py`): an input loop with `/context`, `/reset`, `/exit`. Each turn is built by the unchanged `build_workflow(mode="agent")`, with `max_cost_per_run_usd` = the smaller of the configured per-run limit and what is left of the session. The turn's clients are closed after it. UTF-8 input is set in `cmd_chat` only, where the stream allows it.
 - **`ChatSession` and `run_turn`** (`chat.py`):
   - the loop gets the composed text; the writer, page and `report.json` get the user's own words;
@@ -24,13 +24,22 @@ Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 
 - **A clarification ending** shows its page; the CLI says that answering it in the chat is not supported yet (Step 3).
 - Tests 585 → **661**: `tests/unit/test_chat_session.py`, `tests/integration/test_chat_turns.py`, `tests/integration/test_chat_cli.py` (written first). Golden replays, snapshots, prompts and `fra ask` unchanged.
 
+### Step 3 (branch `phase2.5/step3-clarification`, from Step 2; not committed yet)
+- **Clarification state machine** (`chat.py`, ADR-0009 Decision 4): `ChatSession.pending` (AWAITING) and one `parked` slot; `classify_answer`, `is_independent_request`, `ambiguous_candidates`, `mentions_financial_term`. Decided from company ids, resolution records and the reply text, between `research()` and `report()`. No new model call, no change to the agent loop or the reply template.
+- **Transitions:** T3 resolves only with a completed, validated report; **T3i** (candidate identified, research early or report with warnings) keeps the question pending; T4 asked again; **T5** writes no report and ends with `run_end` `"ended": "clarification_needed"`; T6 needs non-candidate data, every such company named in the reply (its resolving query or ticker) and a financial term, with no word count; T6b parks the old question for a new ambiguity; T7 changes nothing; T8 parks after 3 attempts.
+- **Commands:** `/cancel`, `/resume` (refused while pending; resets attempts), `/reset` (clears pending and parked too), `/context` (shows them). Unresolved questions are printed when the session ends.
+- **Owner adjustments applied:** no word-count rule; resolution vs completion (T3i); an explicit T5 terminal event.
+- Tests 661 → **738**: `tests/unit/test_chat_clarification.py`; Step 3 sections in `test_chat_turns.py` and `test_chat_cli.py`. One Step 2 CLI test deliberately updated (the temporary "not supported yet" note is gone). Golden replays, snapshots, prompts and `fra ask` unchanged.
+
 ### Open issues
 - In-flight model calls interrupted by Ctrl-C have no usage data and are not counted.
 - Precedence is instructed and observed, not enforced; measured in the live probe.
 - A clarification's `plan.json` interpretation is the composed text (the loop's input); the page does not show it.
+- A reply that names a company and a metric and gets the model to research a non-candidate is read as a new question (T6); the original is parked and printed, never lost. Whether the model picks a candidate for the right reason is measured live.
+- Pending and parked questions do not survive the process.
 
 ### Next
-- Owner review of Step 2, then commit. **Step 3:** the clarification state machine (ADR-0009 Decision 4).
+- Owner review of Step 3, then commit. **Step 4:** the live probe (scope and budget to be re-approved first).
 
 ---
 

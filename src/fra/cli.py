@@ -13,7 +13,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
-from fra.agent.chat import ChatSession, TurnOutcome, run_turn
+from fra.agent.chat import MAX_CLARIFICATION_ATTEMPTS, ChatSession, TurnOutcome, run_turn
 from fra.config import SUPPORTED_LANGUAGES, Settings, load_settings
 from fra.data.edgar.provider import ALLOWED_HOSTS, REQUESTS_PER_SECOND, EdgarProvider
 from fra.data.http import HttpClient, ResponseCache
@@ -100,7 +100,7 @@ def cmd_ask(args: argparse.Namespace) -> int:
     return 0 if result.validation is None or result.validation.ok else 2
 
 
-CHAT_COMMANDS = "Commands: /context, /reset, /exit."
+CHAT_COMMANDS = "Commands: /context, /cancel, /resume, /reset, /exit."
 
 
 def cmd_chat(args: argparse.Namespace) -> int:
@@ -108,6 +108,7 @@ def cmd_chat(args: argparse.Namespace) -> int:
 
     Each turn is an agent run built exactly as for `fra ask --mode agent`, with a run budget
     no larger than what is left of the session. Limits are on estimated cost, not on a bill.
+    A clarification waits for the next message as its answer (`/cancel` sets it aside).
     """
     settings = load_settings()
     lang = args.lang or settings.report_language
@@ -122,6 +123,9 @@ def cmd_chat(args: argparse.Namespace) -> int:
           f"(list prices; the provider's bill may differ). {CHAT_COMMANDS}", file=sys.stderr)
 
     while True:
+        if session.pending is not None:
+            print(f"[pending: {session.pending.asked} · your next message answers it; /cancel sets it aside]",
+                  file=sys.stderr)
         try:
             text = read_line("fra> ").strip()
         except (EOFError, KeyboardInterrupt):
@@ -136,14 +140,14 @@ def cmd_chat(args: argparse.Namespace) -> int:
         if refusal:
             print(refusal, file=sys.stderr)
             break
-        if session.context is not None:
+        if session.pending is None and session.context is not None:
             print(f"[context from the previous question: {_company_labels(session.context.companies)} · "
                   "/reset clears it]", file=sys.stderr)
         limit = session.turn_limit(settings.max_cost_per_run_usd)
         research = build_workflow(replace(settings, max_cost_per_run_usd=limit), lang=lang,
                                   use_cache=not args.no_cache, question=text, mode="agent")
         try:
-            _print_turn(run_turn(session, research, text))
+            _print_turn(run_turn(session, research, text), session, research.trace.dir)
         except KeyboardInterrupt:
             print("Turn interrupted. The estimated cost of the model responses already received is counted; "
                   f"a call still in flight is not. Partial trace: {research.trace.dir}", file=sys.stderr)
@@ -166,6 +170,11 @@ def cmd_chat(args: argparse.Namespace) -> int:
     n = session.turns
     print(f"[session ended: {n} turn{'' if n == 1 else 's'} · estimated cost recorded ${session.spent_usd:.4f} "
           "(list-price estimate; the provider's bill may differ)]", file=sys.stderr)
+    unresolved = session.unresolved()
+    if unresolved:
+        print("Unresolved questions (not saved; ask them again in a new session):", file=sys.stderr)
+        for question in unresolved:
+            print(f"- {question}", file=sys.stderr)
     return 0
 
 
@@ -183,37 +192,95 @@ def _chat_command(text: str, session: ChatSession) -> bool:
             years = ", ".join(str(y) for y in context.fiscal_years) or "none"
             print(f"Context: {_company_labels(context.companies)} · data: {shown} · fiscal years: {years}",
                   file=sys.stderr)
+        if session.pending is not None:
+            print(f"Pending: {session.pending.original_question} · asked: {session.pending.asked} · "
+                  f"attempts: {session.pending.attempts} of {MAX_CLARIFICATION_ATTEMPTS}", file=sys.stderr)
+        if session.parked is not None:
+            print(f"Parked: {session.parked.original_question} · /resume returns to it", file=sys.stderr)
+    elif command == "/cancel":
+        cancelled, replaced = session.cancel()
+        if cancelled is None:
+            print("Nothing is pending.", file=sys.stderr)
+        else:
+            print(f"Set aside: {cancelled.original_question} · /resume returns to it.", file=sys.stderr)
+            _print_replaced(replaced)
+    elif command == "/resume":
+        refused = session.resume()
+        if refused:
+            print(refused, file=sys.stderr)
+        else:
+            pending = session.pending
+            candidates = _company_labels(pending.candidates) or "none listed"
+            print(f"Resumed: {pending.original_question}\nThe question was: {pending.asked}\n"
+                  f"Candidates: {candidates}", file=sys.stderr)
     elif command == "/reset":
+        had_clarifications = bool(session.unresolved())
         session.reset()
         print(f"Context cleared. Session limits are unchanged: turn {session.turns} of {session.max_turns}, "
-              f"estimated cost recorded ${session.spent_usd:.4f} of the ${session.budget_usd:.2f} session budget.",
+              f"estimated cost recorded ${session.spent_usd:.4f} of the ${session.budget_usd:.2f} session budget."
+              + (" Pending and parked questions were cleared too." if had_clarifications else ""),
               file=sys.stderr)
     else:
         print(f"Unknown command {text!r}. {CHAT_COMMANDS}", file=sys.stderr)
     return True
 
 
-def _print_turn(outcome: TurnOutcome) -> None:
+def _print_turn(outcome: TurnOutcome, session: ChatSession, run_dir: Path) -> None:
     result = outcome.result
-    print(result.markdown)
-    t = result.trace
-    cost = f"${t.cost_usd:.4f}" if t.cost_known else "unknown"
-    status = "not run" if result.validation is None else ("passed" if result.validation.ok else "WARNINGS")
-    n = result.loop.model_calls if result.loop else 0
-    print(f"\n[{t.llm_calls} LLM calls · {t.input_tokens:,} in / {t.output_tokens:,} out tokens · est. {cost} at "
-          f"paid prices · validation {status}]\n[saved to {result.run_dir}]\n"
-          f"[mode agent · research ended: {outcome.ending} after {n} loop call{'' if n == 1 else 's'}]",
-          file=sys.stderr)
-    if outcome.ending == "clarification":
-        print("Answering this question in the chat is not supported yet: ask again and name the company, "
-              "for example by its ticker.", file=sys.stderr)
-    elif outcome.context_update == "unchanged":
+    if result is None:
+        print(f"[saved to {run_dir}]", file=sys.stderr)
+    else:
+        print(result.markdown)
+        t = result.trace
+        cost = f"${t.cost_usd:.4f}" if t.cost_known else "unknown"
+        status = "not run" if result.validation is None else ("passed" if result.validation.ok else "WARNINGS")
+        n = result.loop.model_calls if result.loop else 0
+        print(f"\n[{t.llm_calls} LLM calls · {t.input_tokens:,} in / {t.output_tokens:,} out tokens · est. {cost} "
+              f"at paid prices · validation {status}]\n[saved to {result.run_dir}]\n"
+              f"[mode agent · research ended: {outcome.ending} after {n} loop call{'' if n == 1 else 's'}]",
+              file=sys.stderr)
+
+    pending, parked = session.pending, session.parked
+    attempts = f"{pending.attempts} of {MAX_CLARIFICATION_ATTEMPTS} attempts" if pending else ""
+    transition = outcome.transition
+    if transition is None and outcome.ending == "clarification":
+        print("Answer the question above in your next message, or /cancel to set it aside.", file=sys.stderr)
+    elif transition is None and outcome.context_update == "unchanged":
         print("[the conversation context was not updated: the research ended early or the report has warnings]",
               file=sys.stderr)
+    elif transition == "T3":
+        print("[the pending question is answered]", file=sys.stderr)
+    elif transition == "T3i":
+        why = "the research ended early" if outcome.ending != "finished" else "the report has validation warnings"
+        names = ", ".join(c.company.name for c in result.data.companies)
+        print(f"This reply identified {names}, but the question was not completed ({why}). It is still pending "
+              f"({attempts}): reply again to retry, or /cancel.", file=sys.stderr)
+    elif transition == "T4":
+        print(f"The question is still pending ({attempts}). Answer it, or /cancel.", file=sys.stderr)
+    elif transition == "T5":
+        candidates = _company_labels(pending.candidates) or "a company"
+        print(f"Your reply did not identify one of: {candidates}. The question is still pending ({attempts}): "
+              f"{pending.asked} Reply with a name or ticker, or /cancel.", file=sys.stderr)
+    elif transition == "T6":
+        print(f"Your reply was answered as a new question. The earlier question was set aside: "
+              f"{parked.original_question} · /resume returns to it.", file=sys.stderr)
+    elif transition == "T6b":
+        print(f"Your reply raised a new clarification (answer it, or /cancel). The earlier question was set aside: "
+              f"{parked.original_question} · /resume returns to it.", file=sys.stderr)
+    elif transition == "T8":
+        print(f"No reply resolved the question after {MAX_CLARIFICATION_ATTEMPTS} attempts. It was set aside: "
+              f"{parked.original_question} · /resume tries again.", file=sys.stderr)
+    _print_replaced(outcome.replaced_parked)
     if outcome.precedence_review:
         print(f"[check: this answer used {_company_labels(outcome.usage.used)} from the earlier context together "
               f"with {_company_labels(outcome.usage.new)}, but the question has no comparison wording. "
               "If that was not intended, /reset clears the context.]", file=sys.stderr)
+
+
+def _print_replaced(replaced) -> None:
+    if replaced is not None:
+        print(f"(This replaced an earlier set-aside question, which is now dropped: {replaced.original_question})",
+              file=sys.stderr)
 
 
 def _company_labels(companies) -> str:

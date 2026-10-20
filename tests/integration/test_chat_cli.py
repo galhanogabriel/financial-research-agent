@@ -131,11 +131,13 @@ def test_ctrl_c_at_the_prompt_ends_the_session(tmp_path, monkeypatch, capsys):
 
 # --- endings and failures -------------------------------------------------------------------
 
-def test_a_clarification_is_shown_with_a_note_that_answers_are_not_continued_yet(tmp_path, monkeypatch, capsys):
+def test_a_clarification_waits_for_the_next_message_as_its_answer(tmp_path, monkeypatch, capsys):
+    # Step 2 printed "not supported yet" here; Step 3 replaces that temporary note.
     _, out, err, _ = chat(tmp_path, monkeypatch, capsys, ["How did Acme do?"],
                           [[[resolve("Acme")], [ask("Which Acme do you mean?")]]])
     assert "> Which Acme do you mean?" in out
-    assert "Answering this question in the chat is not supported yet" in err
+    assert "Answer the question above in your next message, or /cancel to set it aside." in err
+    assert "not supported yet" not in err
 
 
 @pytest.mark.parametrize(("failure", "message"), [(SourceUnavailable("HTTP 503"), "Turn failed (SourceUnavailable)"),
@@ -260,3 +262,81 @@ def test_full_stack_two_turns_send_no_earlier_messages_and_close_their_clients(t
         assert research.llm._client.is_closed and research.provider.http._client.is_closed
         with pytest.raises(sqlite3.ProgrammingError):
             research.provider.http.cache._conn.execute("SELECT 1")
+
+
+# --- Step 3: clarifications in the chat -----------------------------------------------------
+
+ACME_Q = "How did Acme do?"
+ACME_ASK = [[resolve("Acme")], [ask("Which Acme do you mean?")]]
+EXMP_RESEARCH = [[resolve("EXMP")], [financials(), indicators()], [finish()]]
+
+
+def test_an_answer_resolves_the_pending_question(tmp_path, monkeypatch, capsys):
+    _, out, err, built = chat(tmp_path, monkeypatch, capsys, [ACME_Q, "ACU", "/context"], [ACME_ASK, ACME_DATA])
+    assert "[pending: Which Acme do you mean? · your next message answers it; /cancel sets it aside]" in err
+    assert "[the pending question is answered]" in err
+    assert f"**Question:** {ACME_Q}" in out                       # the page shows the original question
+    assert "Context: Acme United Corp (ACU)" in err and "Pending:" not in err.split("/context")[-1]
+    assert built[1].question == "ACU"                             # the run folder is named after the reply
+
+
+def test_a_reply_that_identifies_no_candidate_is_asked_again_without_a_page(tmp_path, monkeypatch, capsys):
+    _, out, err, built = chat(tmp_path, monkeypatch, capsys, [ACME_Q, "the one that isn't ACU"],
+                              [ACME_ASK, EXMP_RESEARCH])
+    assert out.count("**Question:**") == 1                        # only the clarification page was printed
+    assert "Your reply did not identify one of: Acme United Corp (ACU); Acme Widgets Holdings Inc (ACMX)." in err
+    assert "still pending (1 of 3 attempts)" in err
+    assert f"[saved to {built[1].research.trace.dir}]" in err
+    assert "Unresolved questions (not saved; ask them again in a new session):\n- How did Acme do?" in err
+
+
+def test_cancel_and_resume(tmp_path, monkeypatch, capsys):
+    lines = [ACME_Q, "/resume", "/cancel", "/cancel", "/context", "/resume"]
+    _, _, err, built = chat(tmp_path, monkeypatch, capsys, lines, [ACME_ASK])
+    assert len(built) == 1
+    assert "A clarification is pending: answer it, or /cancel it first." in err
+    assert f"Set aside: {ACME_Q} · /resume returns to it." in err
+    assert "Nothing is pending." in err
+    assert f"Parked: {ACME_Q} · /resume returns to it" in err
+    assert f"Resumed: {ACME_Q}\nThe question was: Which Acme do you mean?\n" in err
+    assert "Candidates: Acme United Corp (ACU); Acme Widgets Holdings Inc (ACMX)" in err
+
+
+def test_a_new_question_after_cancel_is_an_ordinary_turn(tmp_path, monkeypatch, capsys):
+    _, out, err, _ = chat(tmp_path, monkeypatch, capsys, [ACME_Q, "/cancel", Q1], [ACME_ASK, NORMAL])
+    assert "# Example Corp: revenue and profitability" in out
+    assert "Unresolved questions" in err and f"- {ACME_Q}" in err        # still parked at the end
+
+
+def test_reset_clears_pending_and_parked(tmp_path, monkeypatch, capsys):
+    _, _, err, _ = chat(tmp_path, monkeypatch, capsys, [ACME_Q, "/reset", "/context"], [ACME_ASK])
+    assert "Pending and parked questions were cleared too." in err
+    assert "Unresolved questions" not in err
+
+
+def test_an_independent_request_is_answered_and_the_question_set_aside(tmp_path, monkeypatch, capsys):
+    _, out, err, _ = chat(tmp_path, monkeypatch, capsys, [ACME_Q, "EXMP revenue?"],
+                          [ACME_ASK, [*EXMP_RESEARCH, GOOD_REPORT]])
+    assert "**Question:** EXMP revenue?" in out
+    assert f"Your reply was answered as a new question. The earlier question was set aside: {ACME_Q}" in err
+
+
+def test_three_unresolved_replies_set_the_question_aside(tmp_path, monkeypatch, capsys):
+    lines = [ACME_Q, "the other", "hmm", "XYZQ"]
+    scripts = [ACME_ASK, EXMP_RESEARCH, [[resolve("Acme")], [ask("ACU or ACMX?")]], [[resolve("XYZQ")], [finish()]]]
+    _, _, err, _ = chat(tmp_path, monkeypatch, capsys, lines, scripts)
+    assert f"No reply resolved the question after 3 attempts. It was set aside: {ACME_Q} · /resume tries again." in err
+
+
+def test_a_failed_answer_keeps_the_question_pending(tmp_path, monkeypatch, capsys):
+    _, _, err, _ = chat(tmp_path, monkeypatch, capsys, [ACME_Q, "ACU", "/context"],
+                        [ACME_ASK, [[resolve("ACU")], SourceUnavailable("HTTP 503")]])
+    assert "Turn failed (SourceUnavailable)" in err
+    assert f"Pending: {ACME_Q} · asked: Which Acme do you mean? · attempts: 0 of 3" in err
+
+
+def test_a_session_limit_while_pending_prints_the_question(tmp_path, monkeypatch, capsys):
+    _, _, err, built = chat(tmp_path, monkeypatch, capsys, [ACME_Q, "ACU"], [ACME_ASK],
+                            session=ChatSession(max_turns=1))
+    assert len(built) == 1 and "Turn limit reached (1 of 1)" in err
+    assert f"- {ACME_Q}" in err

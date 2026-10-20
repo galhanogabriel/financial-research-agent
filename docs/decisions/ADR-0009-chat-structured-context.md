@@ -1,6 +1,6 @@
 # ADR-0009 — `fra chat`: follow-up questions through structured context, not replayed history
 
-- Status: accepted (design, 2026-10-19). Implemented in steps: Step 1 (context types and composition), branch `phase2.5/step1-chat-context`; Step 2 (`fra chat`, session and limits), branch `phase2.5/step2-chat-cli`
+- Status: accepted (design, 2026-10-19). Implemented in steps: Step 1 (context types and composition), branch `phase2.5/step1-chat-context`; Step 2 (`fra chat`, session and limits), branch `phase2.5/step2-chat-cli`; Step 3 (clarification state machine), branch `phase2.5/step3-clarification`
 - Date: 2026-10-19
 - Builds on: ADR-0008 (the agent and the default mode), PHASE-2 §9 decision 2 (option b, "Phase 2.5")
 
@@ -51,21 +51,33 @@ The chat calls `research(composed)` and `report(display_question, …)` directly
 
 States: `IDLE` (with or without context) and `AWAITING` (a pending clarification). One **parked** slot holds an unresolved request set aside by the user or by the attempt cap. A pending clarification keeps the **original research question** unchanged; `asked`, the candidates and an attempt counter are updated. It also stores the context in force when the question was asked, and an answer is composed with that context, not a newer one, so "compare it with Johnson" keeps its referent.
 
+Entering `AWAITING`: a turn in `IDLE` that ends with `ask_clarification` creates the pending request: the user's own words as the original question, the agent's question, the candidates from that turn's ambiguous resolutions (by id), the context offered to that turn, and 0 attempts. The context itself is unchanged.
+
+A reply is composed with the pending request (`compose(reply, pending=…)`); the page and `report.json` show the original question, the trace records the reply. The transition is decided from company ids, resolution records and the reply text, between `research()` and `report()`:
+
 | # | In `AWAITING` | Decided by | Next |
 |---|---|---|---|
 | T1 | `/cancel` | command | `IDLE`; pending parked, original printed |
-| T2 | `/reset` | command | `IDLE`, empty; pending and parked cleared |
-| T3 | Resolved: data for at least one candidate (if there were no candidates: any company with data) | company ids | `IDLE`, context from this turn |
-| T4 | Another clarification whose candidates overlap | company ids | stay, attempts + 1, original kept |
-| T5 | Not enough: no candidate in the data | company ids | stay, attempts + 1; no report is written |
-| T6 | Clearly unrelated new question | **conservative rule below** | the report is shown; `IDLE`; pending parked |
-| T6b | A new clarification with disjoint candidates | company ids | old pending parked; new one pending |
-| T7 | Outage, `BudgetExceeded`, `LLMOutputError`, Ctrl-C | the turn raised | no change; attempts unchanged |
-| T8 | Attempts reach 3 | counter | parked; `IDLE`; "answer with a ticker, or /resume" |
+| T2 | `/reset` | command | `IDLE`, empty; context, pending and parked cleared; limits unchanged |
+| T3 | **Resolved and completed**: a candidate's data (if there were no candidates: any company's data), the research ended with `finish_research` **and** the report passed validation | company ids, ending, validation | `IDLE`; pending cleared; context replaced (Decision 1 rule) |
+| T3i | **Identified, not completed**: a candidate's data, but an early ending (`text`, `stalled`, `max_calls`) or a report with validation warnings | same | the partial page is shown; stay, attempts + 1, original kept; context unchanged; the user may reply again to retry, or `/cancel` |
+| T4 | Another clarification, candidates overlapping (or either list empty) | company ids | clarification page; stay, attempts + 1, `asked` and candidates updated, original kept |
+| T5 | Anything else: no data, or a non-candidate's data from a reply that is not an independent request | company ids, reply | **no writer, no page**; a terminal `run_end` event with `"ended": "clarification_needed"`; stay, attempts + 1; the user is asked again with the candidates |
+| T6 | Independent request: rule below | data, resolutions, reply | the report, with the reply as its question; `IDLE`; pending parked; context by the Decision 1 rule |
+| T6b | A new clarification with candidates disjoint from the old | company ids | clarification page; old pending parked; the new one pending (original = the reply) |
+| T7 | Outage, `BudgetExceeded`, `LLMOutputError`, Ctrl-C | the turn raised | no change at all; attempts unchanged; cost counted once |
+| T8 | Attempts reach 3 after T3i, T4 or T5 | counter | parked; `IDLE`; "/resume tries again" |
 
-`/resume` restores the parked request. A newer parked request replaces the older, with a notice.
+`/resume` (refused while a request is pending) makes the parked request pending again with 0 attempts. A newer parked request replaces the older, with a notice. Pending and parked questions are printed when the session ends; nothing is saved between processes. A T5 turn's folder has the trace, `plan.json`, `data.json` and `context.json` but no report; `run_end` with `ended` tells it apart from a failed or interrupted run, which has no `run_end`.
 
-**Owner adjustment (conservative handling).** Data for a non-candidate company alone does **not** make an input an unrelated question. T6 applies only when both hold: the turn has data and none of it is a candidate's, **and** the input itself is an independent research request by a lightweight deterministic test: it names at least one metric or indicator from the closed vocabulary or a fixed en/pt synonym list, and it is not a short reply (a minimum word count). Otherwise the turn is T5: no report is written, the pending clarification is kept and the user is asked again. No LLM classifier and no general language parsing. "The one that isn't J&J" therefore stays pending even if the model picks a non-candidate. Remaining ambiguity: a long, metric-bearing answer that is really a reply can still be read as a new question; the original is then parked and printed, never lost.
+**Owner adjustment (conservative handling; independent requests).** Data for a non-candidate company alone does **not** make a reply a new question, and no word count is used: "Pfizer revenue?" is a legitimate request. T6 requires all three, with no extra model call or lookup:
+1. the turn returned data, and only for companies that are not candidates (an actual research outcome);
+2. each of those companies is named in the reply: the query that found it in this turn's resolutions, or its ticker, appears in the reply as whole words;
+3. the reply names a financial metric or indicator: a label or name from the closed metric and indicator vocabularies (en, pt) or a short fixed synonym list.
+
+"JNJ", "the pharma one" and "the one that isn't J&J" name no financial term, so they never reach T6; a reply whose company the model chose without the user naming it ("revenue of the other one") does not either. The reply template still tells the model to research the original question, so a new question typed while a request is pending usually comes back as T4; `/cancel` is the explicit path. Remaining ambiguity: a reply that names a company and a metric and gets the model to research a non-candidate is read as a new question; the original is parked and printed, never lost.
+
+**Owner adjustment (resolution versus completion).** A candidate in the data proves the company was identified, not that the original request was answered. Only T3 clears the pending request and updates the context; T3i keeps both, with no automatic retry.
 
 ## Decision 5 — Explicit company precedence
 

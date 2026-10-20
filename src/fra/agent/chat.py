@@ -9,9 +9,10 @@ survive between turns.
     previous turn's (plan, data) --turn_context--> TurnContext   (names, tickers, metric names, years)
     TurnContext + user input      --compose------> the loop's question
 
-Step 1 added the pure parts (types, `turn_context`, `compose`, `context_usage`). Step 2 adds
-the session and its limits (`ChatSession`) and one turn (`run_turn`). The clarification
-state machine comes in Step 3: until then a clarification ending leaves the context as it was.
+Step 1 added the pure parts (types, `turn_context`, `compose`, `context_usage`). Step 2 added
+the session and its limits (`ChatSession`) and one turn (`run_turn`). Step 3 adds the
+clarification state machine: IDLE or AWAITING an answer, one parked request, and the
+transitions of ADR-0009 Decision 4, decided from company ids and the reply text only.
 """
 
 from __future__ import annotations
@@ -180,8 +181,105 @@ def mentions_comparison(text: str) -> bool:
     return _COMPARISON.search(text) is not None
 
 
+
 # ----------------------------------------------------------------------------------------
-# The session and one turn (Step 2)
+# Clarification answers (Step 3): deterministic rules only (ADR-0009, Decision 4)
+# ----------------------------------------------------------------------------------------
+
+MAX_CLARIFICATION_ATTEMPTS = 3
+
+Transition = Literal["T3", "T3i", "T4", "T5", "T6", "T6b", "T8"]
+
+# Financial terms: every metric and indicator label in both languages (the closed vocabularies
+# the tools accept), their names, and a short fixed list of everyday synonyms.
+_SYNONYMS = ("revenue", "revenues", "sales", "profit", "profits", "profitability", "profitable", "earnings",
+             "income", "margin", "margins", "cash flow", "debt", "assets", "liabilities", "equity", "capex",
+             "growth", "roe", "roa", "receita", "receitas", "faturamento", "vendas", "lucro", "lucros",
+             "lucratividade", "margem", "margens", "fluxo de caixa", "dívida", "divida", "ativo", "ativos",
+             "passivo", "passivos", "patrimônio", "patrimonio", "crescimento", "liquidez")
+
+
+def _financial_terms() -> list[str]:
+    from fra.analysis.formulas import FORMULAS
+    from fra.data.provider import METRICS
+
+    terms = set(_SYNONYMS)
+    for item in [*METRICS.values(), *FORMULAS.values()]:
+        terms.add(item.name.replace("_", " "))
+        for label in (item.label_en, item.label_pt):
+            main, _, rest = label.partition("(")
+            terms.add(main.strip().lower())
+            inner = rest.rstrip(")").strip().lower()
+            if inner.isalpha():
+                terms.add(inner)                         # "ROE", "capex"
+    return sorted(terms, key=len, reverse=True)
+
+
+_FINANCIAL = re.compile(r"(?<!\w)(" + "|".join(re.escape(t) for t in _financial_terms()) + r")(?!\w)",
+                        re.IGNORECASE)
+
+
+def mentions_financial_term(text: str) -> bool:
+    return _FINANCIAL.search(text) is not None
+
+
+def _names_in(text: str, phrase: str) -> bool:
+    phrase = phrase.strip()
+    return len(phrase) >= 2 and re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", text, re.IGNORECASE) is not None
+
+
+def ambiguous_candidates(data: ResearchData) -> list[ContextCompany]:
+    """The companies the data source listed for ambiguous names in this turn, by id, in order."""
+    seen: dict[str, ContextCompany] = {}
+    for resolution in data.resolutions:
+        if resolution.status == "ambiguous":
+            for company in resolution.candidates:
+                seen.setdefault(company.source_company_id, context_company(company))
+    return list(seen.values())
+
+
+def is_independent_request(reply: str, data: ResearchData, candidate_ids: set[str]) -> bool:
+    """Whether a reply to a clarification is itself a research request about another company.
+
+    All three must hold, so that short answers ("JNJ", "the pharma one", "the one that isn't
+    J&J") stay attached to the pending question:
+    1. the turn returned data, and only for companies that are not candidates;
+    2. each of those companies is named in the reply: the query that found it in this turn,
+       or its ticker, appears in the reply as whole words (no extra lookup);
+    3. the reply names a financial metric or indicator.
+    """
+    reported = [c.company for c in data.companies]
+    if not reported or any(c.source_company_id in candidate_ids for c in reported):
+        return False
+    for company in reported:
+        queries = [r.query for r in data.resolutions
+                   if r.status == "found" and r.company and r.company.source_company_id == company.source_company_id]
+        if not any(_names_in(reply, phrase) for phrase in [*queries, *company.tickers]):
+            return False
+    return mentions_financial_term(reply)
+
+
+def classify_answer(pending: PendingClarification, *, ending: str, data: ResearchData,
+                    reply: str) -> Transition:
+    """What a turn answering a pending clarification did. Known before the report is written.
+
+    "T3" here means a candidate's data came back; whether the original request was completed
+    is judged after the report (`run_turn` turns an incomplete T3 into "T3i").
+    """
+    old = {c.company_id for c in pending.candidates}
+    if ending == "clarification":
+        new = {c.company_id for c in ambiguous_candidates(data)}
+        return "T6b" if old and new and not (old & new) else "T4"
+    reported = {c.company.source_company_id for c in data.companies}
+    if (reported & old) if old else reported:
+        return "T3"
+    if is_independent_request(reply, data, old):
+        return "T6"
+    return "T5"
+
+
+# ----------------------------------------------------------------------------------------
+# The session and one turn (Steps 2 and 3)
 # ----------------------------------------------------------------------------------------
 
 class TurnRefused(Exception):
@@ -190,13 +288,17 @@ class TurnRefused(Exception):
 
 @dataclass
 class ChatSession:
-    """What a chat remembers between turns: the context, and what the limits have used.
+    """What a chat remembers between turns: the context, a pending and a parked clarification,
+    and what the limits have used.
 
     `spent_usd` is the estimated cost of every model response received in the session,
-    including those of failed and interrupted turns. `reset()` clears the context only.
+    including those of failed and interrupted turns. `reset()` clears the context and the
+    clarifications, never the limits.
     """
 
     context: TurnContext | None = None
+    pending: PendingClarification | None = None      # set: the session is AWAITING an answer
+    parked: PendingClarification | None = None       # one unresolved request set aside
     turns: int = 0
     spent_usd: float = 0.0
     budget_usd: float = SESSION_BUDGET_USD
@@ -222,59 +324,130 @@ class ChatSession:
         return min(per_run_usd, self.remaining_usd)
 
     def reset(self) -> None:
-        self.context = None
+        self.context = self.pending = self.parked = None
+
+    def park(self, request: PendingClarification) -> PendingClarification | None:
+        """Set a request aside. Returns the older parked request it replaces, if any."""
+        replaced, self.parked = self.parked, request
+        return replaced
+
+    def cancel(self) -> tuple[PendingClarification | None, PendingClarification | None]:
+        """T1: park the pending request. Returns (cancelled, replaced parked request)."""
+        if self.pending is None:
+            return None, None
+        cancelled, self.pending = self.pending, None
+        return cancelled, self.park(cancelled)
+
+    def resume(self) -> str | None:
+        """Make the parked request pending again, with fresh attempts. Returns why not, or None."""
+        if self.pending is not None:
+            return "A clarification is pending: answer it, or /cancel it first."
+        if self.parked is None:
+            return "Nothing is parked."
+        self.pending, self.parked = self.parked.model_copy(update={"attempts": 0}), None
+        return None
+
+    def unresolved(self) -> list[str]:
+        """The original questions still waiting: pending first, then parked."""
+        return [p.original_question for p in (self.pending, self.parked) if p is not None]
 
 
 @dataclass
 class TurnOutcome:
-    result: RunResult
+    result: RunResult | None        # None for T5: no report was written
     composed: str
     ending: str
     usage: ContextUsage
     precedence_review: bool         # carried and new companies together, without comparison wording
     context_update: ContextUpdate
+    transition: Transition | None = None              # None for a turn that was not an answer
+    replaced_parked: PendingClarification | None = None   # an older parked request this turn replaced
 
 
 def run_turn(session: ChatSession, research: AgentResearch, text: str) -> TurnOutcome:
     """One chat turn: an ordinary agent run, with the composed text for the loop only.
 
-    The loop (and the classification call) get `compose(text, context)`; the writer, the page
-    and `report.json` get the user's own words (ADR-0009, Decision 3). Whatever happens, the
-    run's estimated cost is added to the session once, from its trace. The context changes
-    only after a turn that finished with a validated report, or finished with no data.
+    The loop (and the classification call) get the composed text; the writer, the page and
+    `report.json` get the user's own words, or for an answer to a clarification the original
+    research question (ADR-0009, Decision 3). Whatever happens, the run's estimated cost is
+    added to the session once, from its trace. The session changes only after the turn ended
+    without an error; an error leaves it exactly as it was (T7).
     """
     refusal = session.refusal()
     if refusal:
         raise TurnRefused(refusal)
-    offered = session.context
-    composed = compose(text, context=offered)
+    pending = session.pending
+    offered = pending.context if pending else session.context
+    composed = compose(text, context=session.context, pending=pending)
     session.turns += 1
     trace = research.trace
+    chat = {"turn": session.turns, "composed": composed, "context_offered": offered is not None}
+    saved = {"turn": session.turns, "original": text, "composed": composed,
+             "context_offered": offered.model_dump() if offered else None}
+    if pending:
+        chat["reply"] = text
+        saved["pending"] = pending.model_dump()
+    question = pending.original_question if pending else text
+    transition: Transition | None = None
+    result = None
     try:
         # The fields of ResearchWorkflow.run()'s run_start, plus what makes it a chat turn.
-        trace.event({"event": "run_start", "question": text, "lang": research.lang, "model": research.llm.model,
-                     "provider": research.provider.name, "mode": research.mode,
-                     "chat": {"turn": session.turns, "composed": composed, "context_offered": offered is not None}})
-        trace.save("context.json", json.dumps(
-            {"turn": session.turns, "original": text, "composed": composed,
-             "context_offered": offered.model_dump() if offered else None}, indent=2, ensure_ascii=False))
+        trace.event({"event": "run_start", "question": question, "lang": research.lang, "model": research.llm.model,
+                     "provider": research.provider.name, "mode": research.mode, "chat": chat})
+        trace.save("context.json", json.dumps(saved, indent=2, ensure_ascii=False))
         plan, data = research.research(composed)
-        result = research.report(text, plan, data)
+        ending = research.outcome.ending
+        if pending:
+            transition = classify_answer(pending, ending=ending, data=data, reply=text)
+            if transition in ("T6", "T6b"):
+                question = text                     # a new question: the page shows the reply itself
+        if transition == "T5":
+            # Intentionally no writer and no page: the reply did not answer the question.
+            trace.event({"event": "run_end", "llm_calls": trace.llm_calls, "input_tokens": trace.input_tokens,
+                         "output_tokens": trace.output_tokens,
+                         "cost_usd": trace.cost_usd if trace.cost_known else None, "validation_ok": None,
+                         "ended": "clarification_needed"})
+        else:
+            result = research.report(question, plan, data)
     finally:
         session.spent_usd += trace.cost_usd      # every response that came back, once; none in flight
 
-    ending = research.outcome.ending
-    validated = result.validation is not None and result.validation.ok
-    if ending == "finished" and validated:
-        session.context, update = turn_context(plan, data), "replaced"
-    elif ending == "finished" and not data.companies:
-        session.context, update = None, "cleared"
-    else:                       # a clarification, an early ending, or a report with warnings
-        update = "unchanged"
+    # From here on nothing can fail: the session changes only for a turn that ended normally.
+    completed = ending == "finished" and result is not None and result.validation is not None and result.validation.ok
+    update: ContextUpdate = "unchanged"
+    if transition is None or transition in ("T3", "T6"):
+        if completed:
+            session.context, update = turn_context(plan, data), "replaced"
+        elif ending == "finished" and not data.companies:
+            session.context, update = None, "cleared"
+    replaced = None
+    if transition is None and ending == "clarification":
+        session.pending = PendingClarification(original_question=text, asked=research.outcome.clarification,
+                                               candidates=ambiguous_candidates(data), context=session.context)
+    elif transition == "T3" and not completed:
+        transition = "T3i"                          # a candidate identified, the request not completed
+    if transition == "T3":
+        session.pending = None
+    elif transition == "T6":
+        session.pending, replaced = None, session.park(pending)
+    elif transition == "T6b":
+        replaced = session.park(pending)
+        session.pending = PendingClarification(original_question=text, asked=research.outcome.clarification,
+                                               candidates=ambiguous_candidates(data), context=session.context)
+    elif transition in ("T3i", "T4", "T5"):
+        update_fields: dict = {"attempts": pending.attempts + 1}
+        if transition == "T4":
+            update_fields["asked"] = research.outcome.clarification
+            update_fields["candidates"] = ambiguous_candidates(data) or pending.candidates
+        session.pending = pending.model_copy(update=update_fields)
+        if session.pending.attempts >= MAX_CLARIFICATION_ATTEMPTS:
+            transition = "T8"
+            session.pending, replaced = None, session.park(session.pending)
 
     usage = context_usage(offered, data)
     review = bool(usage.used and usage.new and not mentions_comparison(text))
     trace.event({"event": "chat_turn", "used": [c.name for c in usage.used], "new": [c.name for c in usage.new],
-                 "precedence_review": review, "context_update": update})
+                 "precedence_review": review, "context_update": update, "transition": transition,
+                 "state": "AWAITING" if session.pending else "IDLE"})
     return TurnOutcome(result=result, composed=composed, ending=ending, usage=usage, precedence_review=review,
-                       context_update=update)
+                       context_update=update, transition=transition, replaced_parked=replaced)
