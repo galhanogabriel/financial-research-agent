@@ -1,6 +1,6 @@
 # ADR-0009 — `fra chat`: follow-up questions through structured context, not replayed history
 
-- Status: accepted (design, 2026-10-19). Implemented in steps: Step 1 (context types and composition), branch `phase2.5/step1-chat-context`; Step 2 (`fra chat`, session and limits), branch `phase2.5/step2-chat-cli`; Step 3 (clarification state machine), branch `phase2.5/step3-clarification`; Step 4a (offline evaluation infrastructure), branch `phase2.5/step4a-chat-eval`; Step 4b (live evaluation), branch `phase2.5/step4b-live-eval`
+- Status: accepted (design, 2026-10-19). Implemented in steps: Step 1 (context types and composition), branch `phase2.5/step1-chat-context`; Step 2 (`fra chat`, session and limits), branch `phase2.5/step2-chat-cli`; Step 3 (clarification state machine), branch `phase2.5/step3-clarification`; Step 4a (offline evaluation infrastructure), branch `phase2.5/step4a-chat-eval`; Step 4b (live evaluation), branch `phase2.5/step4b-live-eval`; Step 5 (documentation), branch `phase2.5/step5-docs`
 - Date: 2026-10-19
 - Builds on: ADR-0008 (the agent and the default mode), PHASE-2 §9 decision 2 (option b, "Phase 2.5")
 
@@ -99,6 +99,12 @@ What code enforces: what is offered (Decision 1), the one-turn window, re-resolu
 
 - **Offline (must pass):** composition and context rules; every state transition including "the one that isn't J&J"; no request carrying an earlier turn's assistant or tool message; the split between composed and display question; errors and limits; all existing tests, golden runs, snapshots and fixtures unchanged; `agent.md` unchanged.
 - **Live (once, after offline work, scope and budget re-approved before running):** six scenarios (pronoun follow-up, same company, new explicit company, comparison, unrelated question, ambiguity → clarification → continuation), 3 conversations each and 5 for the clarification scenario; checks by code; about $0.10 estimated. A **$0.15 guard** (`CostGuard`) applies to this probe only, never to normal chat sessions. Every conversation must pass; it is evidence of behaviour, not a reliability estimate.
+
+**Clarification (Step 5): what "every conversation must pass" meant as applied.** This restates the rule fixed in code at `ae0a9de` (`fra.chat_eval._conversation_verdict` and `acceptance`), committed before the live run; it changes neither the criteria nor any verdict.
+- **Functional acceptance** applies to evaluable conversations: every one of them must pass every turn on plumbing, grounding and behaviour.
+- A conversation with a turn whose category is an **environment** failure (model API outage after retries, SEC outage, a configuration, authentication or rejected-request error, an evaluation stop, a session-limit refusal) is **excluded** from the functional verdict and reported separately, as an operational completion failure. In Step 4b all five exclusions were model-API outages (HTTP 503).
+- **Not excluded:** `data_unavailable` (an expected company's source data missing) is reported apart from interpretation failures but still fails the conversation, as do plumbing, grounding and interpretation failures, a turn over the per-turn evaluation limit (`runaway`) and any other error (`system_failure`).
+- The functional result (18/18) and the operational completion rate (18/23) are therefore always stated side by side, never merged.
 
 **Step 4a as built (offline infrastructure; owner-approved plan D4-1 to D4-5 with three adjustments).**
 - **Cases** (`evals/chat_cases.toml`, its sha256 recorded in every result): 20 core conversations (S1–S5 × 3, S6 × 5) and 3 focused ones (F1 conservative reply, F2 short request while pending, F3 a new company without comparison wording), 46 turns. Every turn, first turns included, states its expected companies (by CIK), metrics or indicators, ending, transition, state and page; a turn may list several acceptable outcomes (focused cases only). F3 expects Microsoft alone: researching Apple and Microsoft is a behaviour failure even though the precedence flag is then raised (owner adjustment 1). Every turn has a tested passing and a tested failing outcome (`tests/unit/test_chat_eval_cases.py`).

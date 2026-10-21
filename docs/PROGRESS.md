@@ -4,7 +4,7 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
-## 2026-10-19/21 — Phase 2.5, Steps 1–4b: chat context, `fra chat`, clarifications, live evaluation
+## 2026-10-19/21 — Phase 2.5, Steps 1–5: chat context, `fra chat`, clarifications, live evaluation, documentation
 
 Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 design approved by the owner on 2026-10-19 with adjustments, recorded in **ADR-0009** (structured context, no replay of earlier assistant or tool messages; agent only; original vs composed question; conservative clarification handling; explicit company precedence; session limits on estimated cost).
 
@@ -38,7 +38,7 @@ Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 
 - `evals/run_chat_eval.py` (`--dry-run` makes no call; scope: core 40 turns est. $0.1026, focused 6 turns est. $0.0132) and `evals/chat_report.py` (offline).
 - Tests 738 → **829**: `tests/unit/test_chat_eval_cases.py` (a passing and a failing outcome for every turn), `tests/unit/test_chat_eval_checks.py`, `tests/integration/test_chat_eval_runner.py` (pass/fail conversations, ledgers, guards and overshoot, stops, outages, interruption, supplement, recomputation, scripts).
 
-### Step 4b (branch `phase2.5/step4b-live-eval`, from `ae0a9de`): the live evaluation, 2026-10-20
+### Step 4b (committed `42077d4`, branch `phase2.5/step4b-live-eval`, from `ae0a9de`, pushed): the live evaluation, 2026-10-20
 - `uv run python evals/run_chat_eval.py --pause 10` on `ae0a9de`, owner-authorized; dry run first (scope as approved). Configuration: `gemini-3.1-flash-lite`, `reasoning_effort` unset, `MAX_COST_PER_RUN_USD` 0.10, `json_schema`; cases sha256 `726dc152…`. Not stopped; no re-run.
 - Result: `evals/results/20261020-1613-ae0a9de-gemini-3.1-flash-lite-chat.json` and `.report.md` (regenerated offline: 40 completed turns recomputed, 0 differences).
 - **Functional:** 18/18 conversations that completed passed (core 15/15, focused 3/3); 40/40 completed turns passed plumbing, grounding and behaviour.
@@ -47,6 +47,17 @@ Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 
 - 32 written reports, all grounded on the first draft (196 numbers checked, 0 issues, no correction call); no `llm_fallback`; 0 precedence flags; cost ledgers agreed on every turn.
 - Focused: F1 asked again, naming only the two remaining candidates (T4); F2 answered "Pfizer revenue?" as a new question (T6), parking the Johnson question; F3 researched Microsoft only.
 - Two answer turns failed by outage after the research (S6 run 1 after `resolve_company`, run 4 at the writer) and kept the pending question with 0 attempts: T7 observed live.
+- **Owner decision: Step 4b formally closed.** The five exclusions are not re-run. Limitations kept on record: the exclusions, the high retry count, the small sample (2–3 completed runs per core scenario, 1 per focused case), and T3i, T8, `/cancel` and `/resume` covered only offline.
+
+### Step 5 (branch `phase2.5/step5-docs`, from `42077d4`): documentation closure, 2026-10-21
+- Documentation only; no code, test, prompt, case, result, baseline, fixture or snapshot changed; no live call.
+- `CLAUDE.md`: status line (Phase 2 merged as `1ad8908`; Phase 2.5 status, not merged); the `fra chat`, `run_chat_eval.py` and `chat_report.py` commands; a standing rule that `evals/chat_cases.toml` and recorded chat results are frozen. Hard rules unchanged.
+- `docs/ARCHITECTURE.md`: current as of Phase 2.5; rows for `fra.agent.chat` and `fra.chat_eval`; `fra chat` in the `fra.cli` row; an operational section on `fra chat` (limits as estimated cost, the one-call overshoot, when the context changes, the state machine, precedence as observation); an extension-point row. Points to ADR-0009 rather than repeating it.
+- `docs/LEARNING_NOTES.md`: §21–§28 and the Phase 2.5 self-check.
+- ADR-0009: status line names Step 5; Decision 7 gains a clarification (owner-requested) of "every conversation must pass" as applied: functional acceptance covers evaluable conversations; environment failures are excluded and reported as operational completion failures; `data_unavailable` still fails. It restates the rule committed at `ae0a9de` before the live run; no criterion or verdict changed.
+- Owner-requested warning (`CLAUDE.md`, `ARCHITECTURE.md`): `evals/chat_report.py` overwrites the `.report.md` beside a recorded result; run it on one only with authorisation. The script is unchanged.
+- Tests: **829 passing**, unchanged.
+- Owner review: approved with the two clarifications above; committed and pushed on `phase2.5/step5-docs`.
 
 ### Open issues
 - In-flight model calls interrupted by Ctrl-C have no usage data and are not counted.
@@ -56,7 +67,8 @@ Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 
 - Pending and parked questions do not survive the process.
 
 ### Next
-- Owner assessment of Step 4b and the decision on closing it. No re-run, fix or merge without approval.
+- An offline regression gate over the whole Phase 2.5 stack (no live call); scope to be approved by the owner before it runs.
+- Then, separately, the owner's decision on merging Phase 2.5 into `master`.
 
 ---
 

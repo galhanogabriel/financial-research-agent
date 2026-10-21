@@ -628,3 +628,161 @@ Each has a different outcome on purpose. A model that stops early still leaves r
 5. Explain how you know the workflow's output did not change during Phase 2.
 6. Read the campaign report and state the gate result, the cost ratio and two limits of the evidence.
 7. Explain the default-mode decision in ADR-0008 and one reason that would make you reconsider it.
+
+## Phase 2.5 — `fra chat`: follow-ups and clarifications (ADR-0009)
+
+### 21. Structured state versus replayed history
+
+**Concept.** A chat needs the second question to know about the first. The usual way is to resend the whole conversation: every earlier user message, model answer and tool result. The other way is to keep a small, typed summary of what was done and give the model only that. `fra chat` does the second: each turn is an ordinary agent run, and code adds a labelled context block (companies with tickers, metric and indicator names, fiscal years) built from the last validated turn's `ResearchData` and plan.
+
+**Why not replay.** Three problems, each concrete in this code:
+- **The page could be empty.** The report is built from the current run's `ResearchState`. A model that has seen last turn's tool results may answer "and its margin?" without calling a tool, and code would then have nothing to report.
+- **Figures would come back as text.** Earlier report prose contains numbers. Resent as conversation, they become something the model could repeat without a tool, which is exactly what the hard rules forbid.
+- **Provider data would have to survive.** Gemini attaches a `thought_signature` to tool calls and rejects a follow-up request without it. Inside one run the adapter keeps it (`ToolCall.provider_extra`). Across runs nothing is kept.
+
+**What was established by reading the code, and what was not.** By inspection: every request a run makes starts from `[system, question]`; the loop's messages are thrown away at the end of a run; provider data on text messages is never stored. So a design with no replay needs no signature to survive between turns: a fact about our code. Whether Gemini would *accept* replayed past turns without their signatures is a fact about the provider; it was not tested, and the design does not depend on it. The Step 4b plumbing check confirmed the first part live: no request carried a message from an earlier turn.
+
+**The alternative not taken.** Replay the last N exchanges (ADR-0009, option C). It keeps more of the wording, but brings all three problems back for N turns and adds a choice of what to cut. No target follow-up needed it.
+
+**Limitations you should be able to state.**
+- A follow-up costs about one agent run: the company is resolved again, because ids are accepted only after `resolve_company` shows them in the current run.
+- One turn of context only: "the company before last" has no referent.
+- Nothing survives the process.
+
+**Explain it yourself**
+- Why does replaying the conversation risk an empty page, even if the model's answer is correct?
+- Which part of the thought-signature question is settled by reading our code, and which would need a live test?
+- The context holds fiscal years but no other numbers. Why are years allowed?
+
+### 22. Composed versus original question: who reads which
+
+**Concept.** One turn has three texts: what the user typed (`original`); what the page should show (`display_question`: the original, or on a clarification answer the original research question); and what the loop receives (`composed`: context block + input). Each reader gets exactly one of them.
+
+**In this code.** `run_turn` calls `research(composed)` and `report(display_question, …)` directly; `run()`, the writer, the validator and the renderer did not change. The trace and `context.json` record the original and the composed text.
+
+**Keeping tool-supplied context from reading as user facts.** The block is fixed code text, labelled as supplied by the research tool and not part of the user's question, and separated from a "[Current question from the user]" line. It carries no earlier question text, so nothing a user or model wrote in a previous turn can come back looking like an instruction or a fact. The writer never sees the block: the page answers what the user asked, not what code added.
+
+**The alternative not taken.** Ask the model to rewrite the follow-up as a standalone question ("And its margin?" → "What is Apple's net margin?"). Readable, and one text instead of three. But it is one more model call per turn, and the rewritten question would be model text naming a company the user never typed, which the page would then present as the user's question.
+
+**Limitations you should be able to state.**
+- The saved page does not show the carried context; the CLI prints it and the run folder records it.
+- A clarification's `plan.json` interpretation is the composed text.
+
+**Explain it yourself**
+- On a clarification-answer turn, which question does the page show, which does the trace record, and which does the loop get?
+- Why is the earlier question not carried verbatim, even though it would help the model?
+- Why does the writer never see the context block?
+
+### 23. A small deterministic state machine
+
+**Concept.** "Which Johnson did you mean?" makes the next input an answer, not a question. Something must decide which it is. Here code decides, from company ids, resolution records and the reply text, between `research()` and `report()`, with no extra model call.
+
+**In this code.** Two states (`IDLE`, `AWAITING`) and one parked slot; transitions T1–T8 (ADR-0009 Decision 4). Three choices are worth being able to defend:
+- **A conservative T6.** A reply counts as an independent new question only if all three hold: the data is only for non-candidate companies, each of those companies is named in the reply (its resolving query or ticker, as whole words), and the reply names a financial term. The first design also had a minimum word count; the owner dropped it because "Pfizer revenue?" is two words and a legitimate request. Length measured nothing the three conditions do not.
+- **Resolution versus completion (T3/T3i).** A candidate in the data proves the company was identified, not that the question was answered. Only a finished, validated report (T3) clears the pending question and replaces the context. An early ending or a report with warnings is T3i: the page is shown, and the question stays pending.
+- **An explicit end for T5.** When the reply identified nothing, no writer runs and no page is written, but the trace still ends with `run_end` `"ended": "clarification_needed"`. Without it, a T5 folder would look like a crashed run, which has no `run_end`.
+
+**The trade-off.** The rules are cheap, testable and never guess, but they can misread a reply: one that names a non-candidate and a metric is read as a new question (T6). The original question is parked and printed, never lost; `/resume` brings it back.
+
+**The alternative not taken.** Ask the model to classify the reply ("answer, new question, or unclear?"). It would read intent better, but it is one more call per answer, one more exposure to outages, and a judgement no unit test can pin down.
+
+**Limitations you should be able to state.**
+- T3i, T8, `/cancel` and `/resume` were exercised only offline; Step 4b saw T3, T4, T5, T6 and T7 live.
+- Pending and parked questions do not survive the process.
+
+**Explain it yourself**
+- The user replies "JNJ" to "which Johnson?". Why can this never be T6?
+- Why was the word-count rule dropped, and which condition does its job now?
+- A reply leads to Johnson & Johnson's data, but the loop stops at the call limit. Which transition is it, and what happens to the pending question and the context?
+- How do you tell a T5 run folder from a crashed one?
+
+### 24. Observability is not correctness
+
+**Concept.** A rule such as "a company the user names wins over carried context" can be *enforced* by code, *instructed* to the model, or *observed* after the fact. These are different guarantees.
+
+**In this code.** Code enforces what is offered (one turn of context, no ids) and that every company is resolved again. Precedence itself is only instructed, in the context block. After each turn code compares the companies in the data with the carried ones: carried and new together, without comparison wording, raises a flag in the CLI and the `chat_turn` event. The flag changes nothing.
+
+**Why the flag is not the test.** F3 (a new company without comparison wording) expects Microsoft alone. A run that researched Apple and Microsoft would raise the flag and still be a behaviour failure: the evaluation checks the companies against the frozen expectation, not whether a warning appeared. In Step 4b, F3 researched Microsoft only and no turn raised the flag. One run of F3 shows the instruction worked once, not that it always does.
+
+**The alternative not taken.** Enforce precedence by dropping carried companies the user did not name. Deciding "did not name" from free text needs entity extraction, which is out of scope, and a wrong guess would silently remove a company the user wanted.
+
+**Explain it yourself**
+- Which parts of precedence are enforced, which instructed, which observed?
+- A turn raises the precedence flag. Has something gone wrong? How would you find out?
+- Why does F3 fail on "Apple and Microsoft" even though the flag works as designed?
+
+### 25. Cost ledgers: session, evaluation, trace
+
+**Concept.** Three ledgers count the same responses for different readers:
+- the **trace** (`RunTrace.cost_usd`): what one run used;
+- the **session** (`ChatSession.spent_usd`): what a chat has used, added once per turn from the trace, however the turn ended;
+- the **evaluation** (`CostGuard`, reused unchanged from `fra.campaign`): what the evaluation spent, health check included.
+
+The evaluation's record checks that they agree on every turn; in Step 4b they did.
+
+**Check before the call, and the one-call overshoot.** Every limit is checked *before* a model call, because a call's cost is known only after it. So a limit can be passed by the cost of one call, never by more. A test pins this ("one call over" in `tests/integration/test_chat_eval_runner.py`).
+
+**Estimate, not bill.** All three use provider-reported tokens at list prices. The actual bill can differ, and a call interrupted in flight (Ctrl-C, a dropped connection) returns no usage, so it is in none of the ledgers. That is why the CLI says "estimated cost" and "session budget", never "charged".
+
+**Two limits that sound alike.** The session's $0.10 is part of the product and applies to every `fra chat`. The evaluation's $0.15 guard protects the person paying for the evaluation and applies to `run_chat_eval.py` only.
+
+**The alternative not taken.** Check the session budget only between turns. Simpler, but one runaway turn could then spend up to the full per-run limit past the session's end. Passing `min(MAX_COST_PER_RUN_USD, what is left)` as the run's limit reuses the existing check before every call.
+
+**Explain it yourself**
+- The session has $0.006 left and a call costs about $0.004. Can the session end above $0.10? By how much at most?
+- Why are failed and interrupted turns counted, and what about the call that was interrupted?
+- Why does the session pass its remainder to the run as a limit, rather than check only between turns?
+
+### 26. Four evaluation axes, kept apart
+
+**Concept.** A chat turn can go wrong in different ways, and one merged score hides which. Each turn is judged on four axes that are never combined:
+- **plumbing:** did the code do what the design says (composed text, no replayed messages, page question, transition, context update, one `run_end`, ledgers agree)? Re-derived independently of `run_turn`;
+- **grounding:** did the final report pass the unchanged validator?
+- **behaviour:** did the model reach the expected companies (by CIK), metrics, ending and transition?
+- **environment:** did something outside the system fail (model API outage, SEC outage, configuration, an evaluation stop, a session limit)?
+
+**Environment is never interpretation.** An HTTP 503 says nothing about whether the model understood "the pharma one", so a conversation with an environment failure is excluded from the functional verdict; it is not hidden either: it is listed in the report and counted in the operational completion rate. Missing source data for an expected company is different: the turn still fails behaviour and the conversation fails, but its category is `data_unavailable`, not an interpretation failure, so the report never blames the model's reading for a gap in the filings.
+
+**A validated report is not the right company.** Grounding proves every number in the prose exists in the data. It cannot tell whether the data is for the company the user meant: a perfectly grounded report on Johnson Controls is still the wrong answer to "the pharma one". That is why behaviour is a separate axis.
+
+**Explain it yourself**
+- A turn's report passes the validator but is about the wrong company. Which axes pass and which fail?
+- Why is an outage excluded rather than counted as a failure, and where does it still appear?
+- Why are the plumbing checks re-derived instead of trusting what `run_turn` returned?
+
+### 27. Expectations frozen before the run, and recomputed from artifacts
+
+**Concept.** An expectation written after seeing the output measures nothing. Every turn's expectation (companies by CIK, metrics, ending, transition, state, page) was written in `evals/chat_cases.toml` before the live run, and the file's sha256 is recorded in every result.
+
+**Each expectation is itself tested.** For every turn there is a passing and a failing outcome in `tests/unit/test_chat_eval_cases.py`. An expectation that accepted everything would pass its good example and fail on its bad one. This is §15's lesson again: an expectation is code, and can be the part that is wrong.
+
+**Recomputation.** `evals/chat_report.py` recomputes every verdict from the saved run folders and the cases file, and reports differences; it warns if the cases file no longer matches the recorded hash. In Step 4b: 40 turns, 0 differences. The verdicts are reproducible from artifacts, not only from the process that wrote them.
+
+**Explain it yourself**
+- Why is the cases file's hash recorded in every result, and what happens if it no longer matches?
+- What would a test of only the passing outcome fail to catch?
+- What does "0 differences on recomputation" prove, and what does it not?
+
+### 28. What Step 4b does and does not show
+
+**What it shows.** Every conversation that completed passed (18/18: core 15/15, focused 3/3); 40/40 completed turns passed plumbing, grounding and behaviour; 32 reports were grounded on the first draft; no `llm_fallback`; T7 was seen live (two outages after the research left the pending question intact).
+
+**What it does not show.**
+- **Reliability.** 2–3 completed runs per core scenario and 1 per focused case: evidence that the design works, not how often.
+- **The five excluded conversations.** Each ended with an HTTP 503 after retries; by owner decision they were not re-run. Operationally 18/23 completed.
+- **A healthy provider.** 103 retries for 150 calls, inside 53 minutes that also include a 10-second pause between turns. The retries measure exposure to the provider, not the design.
+- **Some paths at all.** T3i, T8, `/cancel` and `/resume` were exercised only offline.
+
+**Explain it yourself**
+- State the functional and the operational result of Step 4b in one sentence each, and say why they are kept apart.
+- Why were the five exclusions not re-run, and what could a re-run have changed in the conclusion?
+- Name two behaviours you would still want to see live.
+
+## Phase 2.5 self-check
+
+1. Draw two chat turns: what `compose` produces, what the loop, the writer and the page each receive, and where the session changes.
+2. Explain why `fra chat` never resends earlier messages, and which part of that argument was not tested live.
+3. A session is asked "which Johnson?". Walk these replies through the state machine, naming each transition and the state after it: "Pfizer revenue?", then `/resume`, then "the pharma one" (with a validated report).
+4. Explain the difference between the precedence flag and the F3 expectation.
+5. Explain the three cost ledgers, the one-call overshoot, and why the figures are estimates.
+6. Read the Step 4b report and state its functional result, its operational result and three limits of the evidence.
