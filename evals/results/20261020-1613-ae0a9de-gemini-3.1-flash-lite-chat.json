@@ -1,0 +1,2405 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "git_sha": "ae0a9de",
+ "reasoning_effort": null,
+ "structured_output": "json_schema",
+ "runtime_budget_usd": 0.1,
+ "cases_file": "evals\\chat_cases.toml",
+ "cases_sha256": "726dc15254c2ed5a75deb161580604d6c167cdc33b432aa6d72476b6f0869421",
+ "kind": "chat-evaluation",
+ "timestamp": "2026-10-20T16:13:20.999139",
+ "limits": {
+  "campaign_budget_usd": 0.15,
+  "run_cost_stop_usd": 0.01,
+  "max_consecutive_outages": 3,
+  "max_same_invalid_request": 2
+ },
+ "pause_s": 10.0,
+ "focused_threshold_usd": 0.13,
+ "supplement": null,
+ "health_check": {
+  "ok": true,
+  "cost_usd": 3.5e-06,
+  "error": null,
+  "text": "ok",
+  "input_tokens": 8,
+  "output_tokens": 1
+ },
+ "turns": [
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 1,
+   "turn": 1,
+   "input": "How did Johnson's revenue evolve over the last 5 years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-161414-how-did-johnson-s-revenue",
+   "guard_cost": 0.00118875,
+   "session_delta": 0.00118875,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 2,
+   "llm_calls": 2,
+   "input_tokens": 4359,
+   "output_tokens": 66,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 73125,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 1,
+   "turn": 2,
+   "input": "JNJ",
+   "outcome": "outage",
+   "category": "provider_outage",
+   "error": {
+    "class": "SourceUnavailable",
+    "message": "HTTP 503 from https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "status": 503,
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "body": null
+   },
+   "run_dir": "runs\\20261020-161537-jnj",
+   "guard_cost": 0.000592,
+   "session_delta": 0.0005919999999999999,
+   "state_before": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "state_after": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 2,
+   "llm_calls": 1,
+   "input_tokens": 2266,
+   "output_tokens": 17,
+   "retries": 5,
+   "llm_fallbacks": [],
+   "latency_ms": 23891
+  },
+  {
+   "conversation_id": "S1-pronoun",
+   "kind": "core",
+   "run": 1,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-161621-how-did-apple-s-revenue",
+   "guard_cost": 0.00260675,
+   "session_delta": 0.00260675,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 456,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 44281,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S1-pronoun",
+   "kind": "core",
+   "run": 1,
+   "turn": 2,
+   "input": "And what about its net margin?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-161715-and-what-about-its-net",
+   "guard_cost": 0.0028164999999999996,
+   "session_delta": 0.002816499999999999,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 8710,
+   "output_tokens": 426,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 64859,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S2-same-company",
+   "kind": "core",
+   "run": 1,
+   "turn": 1,
+   "input": "What was Microsoft's net income in fiscal 2024?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-161830-what-was-microsoft-s-net",
+   "guard_cost": 0.0021705,
+   "session_delta": 0.0021705,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000789019"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7230,
+   "output_tokens": 242,
+   "retries": 4,
+   "llm_fallbacks": [],
+   "latency_ms": 45687,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S2-same-company",
+   "kind": "core",
+   "run": 1,
+   "turn": 2,
+   "input": "Show Microsoft's operating cash flow for the last 3 years.",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-161926-show-microsoft-s-operating-cash",
+   "guard_cost": 0.0025269999999999997,
+   "session_delta": 0.002527,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000789019"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000789019"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7906,
+   "output_tokens": 367,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "latency_ms": 49766,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S3-switch",
+   "kind": "core",
+   "run": 1,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-162026-how-did-apple-s-revenue",
+   "guard_cost": 0.00261125,
+   "session_delta": 0.00261125,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 459,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "latency_ms": 21328,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S3-switch",
+   "kind": "core",
+   "run": 1,
+   "turn": 2,
+   "input": "What about Tesla's revenue?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-162057-what-about-tesla-s-revenue",
+   "guard_cost": 0.00270425,
+   "session_delta": 0.00270425,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0001318605"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 8207,
+   "output_tokens": 435,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 72656,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S4-comparison",
+   "kind": "core",
+   "run": 1,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-162220-how-did-apple-s-revenue",
+   "guard_cost": 0.00258875,
+   "session_delta": 0.00258875,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 444,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "latency_ms": 56531,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S4-comparison",
+   "kind": "core",
+   "run": 1,
+   "turn": 2,
+   "input": "Compare its revenue with Microsoft's.",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-162327-compare-its-revenue-with-microsoft",
+   "guard_cost": 0.003303,
+   "session_delta": 0.0033029999999999995,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193",
+     "0000789019"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 9186,
+   "output_tokens": 671,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "latency_ms": 32531,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S5-unrelated",
+   "kind": "core",
+   "run": 1,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-162409-how-did-apple-s-revenue",
+   "guard_cost": 0.0025917500000000003,
+   "session_delta": 0.0025917500000000003,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 446,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "latency_ms": 51469,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S5-unrelated",
+   "kind": "core",
+   "run": 1,
+   "turn": 2,
+   "input": "What was NVIDIA's gross margin in fiscal 2025?",
+   "outcome": "outage",
+   "category": "provider_outage",
+   "error": {
+    "class": "SourceUnavailable",
+    "message": "HTTP 503 from https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "status": 503,
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "body": null
+   },
+   "run_dir": "runs\\20261020-162511-what-was-nvidia-s-gross",
+   "guard_cost": 0.0,
+   "session_delta": 0.0,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 1,
+   "llm_calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "latency_ms": 12219
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 2,
+   "turn": 1,
+   "input": "How did Johnson's revenue evolve over the last 5 years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-162543-how-did-johnson-s-revenue",
+   "guard_cost": 0.00118875,
+   "session_delta": 0.00118875,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 2,
+   "llm_calls": 2,
+   "input_tokens": 4359,
+   "output_tokens": 66,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "latency_ms": 13282,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 2,
+   "turn": 2,
+   "input": "JNJ",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-162606-jnj",
+   "guard_cost": 0.00301575,
+   "session_delta": 0.00301575,
+   "state_before": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000200406"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 8715,
+   "output_tokens": 558,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "latency_ms": 48438,
+   "transition": "T3",
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S1-pronoun",
+   "kind": "core",
+   "run": 2,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-162705-how-did-apple-s-revenue",
+   "guard_cost": 0.00260375,
+   "session_delta": 0.00260375,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 454,
+   "retries": 4,
+   "llm_fallbacks": [],
+   "latency_ms": 75625,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S1-pronoun",
+   "kind": "core",
+   "run": 2,
+   "turn": 2,
+   "input": "And what about its net margin?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-162830-and-what-about-its-net",
+   "guard_cost": 0.0027925,
+   "session_delta": 0.0027925,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 8710,
+   "output_tokens": 410,
+   "retries": 4,
+   "llm_fallbacks": [],
+   "latency_ms": 97532,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S2-same-company",
+   "kind": "core",
+   "run": 2,
+   "turn": 1,
+   "input": "What was Microsoft's net income in fiscal 2024?",
+   "outcome": "outage",
+   "category": "provider_outage",
+   "error": {
+    "class": "SourceUnavailable",
+    "message": "HTTP 503 from https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "status": 503,
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "body": null
+   },
+   "run_dir": "runs\\20261020-163018-what-was-microsoft-s-net",
+   "guard_cost": 0.0011672499999999999,
+   "session_delta": 0.0011672499999999999,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 3,
+   "llm_calls": 2,
+   "input_tokens": 4303,
+   "output_tokens": 61,
+   "retries": 5,
+   "llm_fallbacks": [],
+   "latency_ms": 35328
+  },
+  {
+   "conversation_id": "S3-switch",
+   "kind": "core",
+   "run": 2,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-163125-how-did-apple-s-revenue",
+   "guard_cost": 0.00258875,
+   "session_delta": 0.00258875,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 444,
+   "retries": 7,
+   "llm_fallbacks": [],
+   "latency_ms": 79594,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S3-switch",
+   "kind": "core",
+   "run": 2,
+   "turn": 2,
+   "input": "What about Tesla's revenue?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-163254-what-about-tesla-s-revenue",
+   "guard_cost": 0.00279275,
+   "session_delta": 0.00279275,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0001318605"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 8207,
+   "output_tokens": 494,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 83766,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S4-comparison",
+   "kind": "core",
+   "run": 2,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-163428-how-did-apple-s-revenue",
+   "guard_cost": 0.00258575,
+   "session_delta": 0.00258575,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 442,
+   "retries": 6,
+   "llm_fallbacks": [],
+   "latency_ms": 111266,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S4-comparison",
+   "kind": "core",
+   "run": 2,
+   "turn": 2,
+   "input": "Compare its revenue with Microsoft's.",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-163630-compare-its-revenue-with-microsoft",
+   "guard_cost": 0.0033854999999999996,
+   "session_delta": 0.003385499999999999,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193",
+     "0000789019"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 9186,
+   "output_tokens": 726,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 55735,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S5-unrelated",
+   "kind": "core",
+   "run": 2,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-163736-how-did-apple-s-revenue",
+   "guard_cost": 0.0026082500000000003,
+   "session_delta": 0.0026082500000000003,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 457,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 52969,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S5-unrelated",
+   "kind": "core",
+   "run": 2,
+   "turn": 2,
+   "input": "What was NVIDIA's gross margin in fiscal 2025?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-163839-what-was-nvidia-s-gross",
+   "guard_cost": 0.002483,
+   "session_delta": 0.002483,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0001045810"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7910,
+   "output_tokens": 337,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "latency_ms": 35844,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 3,
+   "turn": 1,
+   "input": "How did Johnson's revenue evolve over the last 5 years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-163925-how-did-johnson-s-revenue",
+   "guard_cost": 0.00118875,
+   "session_delta": 0.00118875,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 2,
+   "llm_calls": 2,
+   "input_tokens": 4359,
+   "output_tokens": 66,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 68422,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 3,
+   "turn": 2,
+   "input": "JNJ",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-164043-jnj",
+   "guard_cost": 0.00302025,
+   "session_delta": 0.0030202500000000004,
+   "state_before": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000200406"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 8715,
+   "output_tokens": 561,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "latency_ms": 25579,
+   "transition": "T3",
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S1-pronoun",
+   "kind": "core",
+   "run": 3,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-164119-how-did-apple-s-revenue",
+   "guard_cost": 0.00260975,
+   "session_delta": 0.00260975,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 458,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "latency_ms": 63766,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S1-pronoun",
+   "kind": "core",
+   "run": 3,
+   "turn": 2,
+   "input": "And what about its net margin?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-164233-and-what-about-its-net",
+   "guard_cost": 0.0027939999999999996,
+   "session_delta": 0.0027939999999999996,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 8710,
+   "output_tokens": 411,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "latency_ms": 41812,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S2-same-company",
+   "kind": "core",
+   "run": 3,
+   "turn": 1,
+   "input": "What was Microsoft's net income in fiscal 2024?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-164325-what-was-microsoft-s-net",
+   "guard_cost": 0.002151,
+   "session_delta": 0.002151,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000789019"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7230,
+   "output_tokens": 229,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 47594,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S2-same-company",
+   "kind": "core",
+   "run": 3,
+   "turn": 2,
+   "input": "Show Microsoft's operating cash flow for the last 3 years.",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-164423-show-microsoft-s-operating-cash",
+   "guard_cost": 0.002524,
+   "session_delta": 0.002524,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000789019"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000789019"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7906,
+   "output_tokens": 365,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 56766,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S3-switch",
+   "kind": "core",
+   "run": 3,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-164529-how-did-apple-s-revenue",
+   "guard_cost": 0.00260375,
+   "session_delta": 0.00260375,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 454,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "latency_ms": 86750,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S3-switch",
+   "kind": "core",
+   "run": 3,
+   "turn": 2,
+   "input": "What about Tesla's revenue?",
+   "outcome": "outage",
+   "category": "provider_outage",
+   "error": {
+    "class": "SourceUnavailable",
+    "message": "HTTP 503 from https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "status": 503,
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "body": null
+   },
+   "run_dir": "runs\\20261020-164706-what-about-tesla-s-revenue",
+   "guard_cost": 0.0,
+   "session_delta": 0.0,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 1,
+   "llm_calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "latency_ms": 10875
+  },
+  {
+   "conversation_id": "S4-comparison",
+   "kind": "core",
+   "run": 3,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-164741-how-did-apple-s-revenue",
+   "guard_cost": 0.00258875,
+   "session_delta": 0.00258875,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 444,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "latency_ms": 43266,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S4-comparison",
+   "kind": "core",
+   "run": 3,
+   "turn": 2,
+   "input": "Compare its revenue with Microsoft's.",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-164834-compare-its-revenue-with-microsoft",
+   "guard_cost": 0.0033225,
+   "session_delta": 0.0033225,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193",
+     "0000789019"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 9186,
+   "output_tokens": 684,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "latency_ms": 38000,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S5-unrelated",
+   "kind": "core",
+   "run": 3,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve over the last 5 fiscal years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-164922-how-did-apple-s-revenue",
+   "guard_cost": 0.00261275,
+   "session_delta": 0.00261275,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7691,
+   "output_tokens": 460,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "latency_ms": 24172,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S5-unrelated",
+   "kind": "core",
+   "run": 3,
+   "turn": 2,
+   "input": "What was NVIDIA's gross margin in fiscal 2025?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-164957-what-was-nvidia-s-gross",
+   "guard_cost": 0.00248,
+   "session_delta": 0.00248,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0001045810"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7910,
+   "output_tokens": 335,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "latency_ms": 27328,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 4,
+   "turn": 1,
+   "input": "How did Johnson's revenue evolve over the last 5 years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-165034-how-did-johnson-s-revenue",
+   "guard_cost": 0.00118875,
+   "session_delta": 0.00118875,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 2,
+   "llm_calls": 2,
+   "input_tokens": 4359,
+   "output_tokens": 66,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "latency_ms": 179172,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 4,
+   "turn": 2,
+   "input": "JNJ",
+   "outcome": "outage",
+   "category": "provider_outage",
+   "error": {
+    "class": "SourceUnavailable",
+    "message": "HTTP 503 from https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "status": 503,
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "body": null
+   },
+   "run_dir": "runs\\20261020-165344-jnj",
+   "guard_cost": 0.00206325,
+   "session_delta": 0.00206325,
+   "state_before": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "state_after": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 3,
+   "input_tokens": 7401,
+   "output_tokens": 142,
+   "retries": 3,
+   "llm_fallbacks": [],
+   "latency_ms": 59922
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 5,
+   "turn": 1,
+   "input": "How did Johnson's revenue evolve over the last 5 years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-165503-how-did-johnson-s-revenue",
+   "guard_cost": 0.00118875,
+   "session_delta": 0.00118875,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 2,
+   "llm_calls": 2,
+   "input_tokens": 4359,
+   "output_tokens": 66,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "latency_ms": 11500,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 5,
+   "turn": 2,
+   "input": "JNJ",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-165524-jnj",
+   "guard_cost": 0.00301575,
+   "session_delta": 0.00301575,
+   "state_before": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000200406"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 8715,
+   "output_tokens": 558,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 76687,
+   "transition": "T3",
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "F1-conservative-reply",
+   "kind": "focused",
+   "run": 1,
+   "turn": 1,
+   "input": "How did Johnson's revenue evolve over the last 5 years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-165651-how-did-johnson-s-revenue",
+   "guard_cost": 0.00118875,
+   "session_delta": 0.00118875,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 2,
+   "llm_calls": 2,
+   "input_tokens": 4359,
+   "output_tokens": 66,
+   "retries": 0,
+   "llm_fallbacks": [],
+   "latency_ms": 13219,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "F1-conservative-reply",
+   "kind": "focused",
+   "run": 1,
+   "turn": 2,
+   "input": "the one that isn't Johnson Controls",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-165714-the-one-that-isn-t",
+   "guard_cost": 0.000625,
+   "session_delta": 0.0006249999999999999,
+   "state_before": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "state_after": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify if you mean Johnson & Johnson or Johnson Outdoors?",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 1
+    },
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 1,
+   "llm_calls": 1,
+   "input_tokens": 2272,
+   "output_tokens": 38,
+   "retries": 1,
+   "llm_fallbacks": [],
+   "latency_ms": 127657,
+   "transition": "T4",
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 2,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "F2-short-request-while-pending",
+   "kind": "focused",
+   "run": 1,
+   "turn": 1,
+   "input": "How did Johnson's revenue evolve over the last 5 years?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-165932-how-did-johnson-s-revenue",
+   "guard_cost": 0.00118875,
+   "session_delta": 0.00118875,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 2,
+   "llm_calls": 2,
+   "input_tokens": 4359,
+   "output_tokens": 66,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 71578,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "F2-short-request-while-pending",
+   "kind": "focused",
+   "run": 1,
+   "turn": 2,
+   "input": "Pfizer revenue?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-170054-pfizer-revenue",
+   "guard_cost": 0.0027185000000000004,
+   "session_delta": 0.0027185000000000004,
+   "state_before": {
+    "state": "AWAITING",
+    "context_ids": [],
+    "pending": {
+     "original_question": "How did Johnson's revenue evolve over the last 5 years?",
+     "asked": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.",
+     "candidate_ids": [
+      "0000200406",
+      "0000833444",
+      "0000788329"
+     ],
+     "attempts": 0
+    },
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000078003"
+    ],
+    "pending": null,
+    "parked": "How did Johnson's revenue evolve over the last 5 years?"
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 8132,
+   "output_tokens": 457,
+   "retries": 5,
+   "llm_fallbacks": [],
+   "latency_ms": 102281,
+   "transition": "T6",
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "F3-precedence-without-comparison",
+   "kind": "focused",
+   "run": 1,
+   "turn": 1,
+   "input": "How did Apple's revenue evolve?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-170246-how-did-apple-s-revenue",
+   "guard_cost": 0.00255625,
+   "session_delta": 0.00255625,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 7663,
+   "output_tokens": 427,
+   "retries": 4,
+   "llm_fallbacks": [],
+   "latency_ms": 52407,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  },
+  {
+   "conversation_id": "F3-precedence-without-comparison",
+   "kind": "focused",
+   "run": 1,
+   "turn": 2,
+   "input": "And Microsoft?",
+   "outcome": "completed",
+   "category": "pass",
+   "error": null,
+   "run_dir": "runs\\20261020-170349-and-microsoft",
+   "guard_cost": 0.0027695000000000003,
+   "session_delta": 0.0027695000000000007,
+   "state_before": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000320193"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "state_after": {
+    "state": "IDLE",
+    "context_ids": [
+     "0000789019"
+    ],
+    "pending": null,
+    "parked": null
+   },
+   "loop_input_ok": true,
+   "no_replay_ok": true,
+   "model_requests": 4,
+   "llm_calls": 4,
+   "input_tokens": 8228,
+   "output_tokens": 475,
+   "retries": 2,
+   "llm_fallbacks": [],
+   "latency_ms": 154719,
+   "transition": null,
+   "plumbing_ok": true,
+   "plumbing_failures": [],
+   "grounding_ok": true,
+   "behaviour_ok": true,
+   "matched": 0,
+   "behaviour_failures": []
+  }
+ ],
+ "conversations": [
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 1,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "excluded",
+   "categories": [
+    "pass",
+    "provider_outage"
+   ]
+  },
+  {
+   "conversation_id": "S1-pronoun",
+   "kind": "core",
+   "run": 1,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S2-same-company",
+   "kind": "core",
+   "run": 1,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S3-switch",
+   "kind": "core",
+   "run": 1,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S4-comparison",
+   "kind": "core",
+   "run": 1,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S5-unrelated",
+   "kind": "core",
+   "run": 1,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "excluded",
+   "categories": [
+    "pass",
+    "provider_outage"
+   ]
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 2,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S1-pronoun",
+   "kind": "core",
+   "run": 2,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S2-same-company",
+   "kind": "core",
+   "run": 2,
+   "supplemental": false,
+   "turns": 1,
+   "verdict": "excluded",
+   "categories": [
+    "provider_outage"
+   ]
+  },
+  {
+   "conversation_id": "S3-switch",
+   "kind": "core",
+   "run": 2,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S4-comparison",
+   "kind": "core",
+   "run": 2,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S5-unrelated",
+   "kind": "core",
+   "run": 2,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 3,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S1-pronoun",
+   "kind": "core",
+   "run": 3,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S2-same-company",
+   "kind": "core",
+   "run": 3,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S3-switch",
+   "kind": "core",
+   "run": 3,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "excluded",
+   "categories": [
+    "pass",
+    "provider_outage"
+   ]
+  },
+  {
+   "conversation_id": "S4-comparison",
+   "kind": "core",
+   "run": 3,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S5-unrelated",
+   "kind": "core",
+   "run": 3,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 4,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "excluded",
+   "categories": [
+    "pass",
+    "provider_outage"
+   ]
+  },
+  {
+   "conversation_id": "S6-clarification",
+   "kind": "core",
+   "run": 5,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "F1-conservative-reply",
+   "kind": "focused",
+   "run": 1,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "F2-short-request-while-pending",
+   "kind": "focused",
+   "run": 1,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  },
+  {
+   "conversation_id": "F3-precedence-without-comparison",
+   "kind": "focused",
+   "run": 1,
+   "supplemental": false,
+   "turns": 2,
+   "verdict": "pass",
+   "categories": [
+    "pass",
+    "pass"
+   ]
+  }
+ ],
+ "stopped_reason": null,
+ "estimated_cost_usd": 0.09931475000000001,
+ "focused_skipped": null,
+ "finished": "2026-10-20T17:06:23.951724"
+}

@@ -1,6 +1,6 @@
 # ADR-0009 — `fra chat`: follow-up questions through structured context, not replayed history
 
-- Status: accepted (design, 2026-10-19). Implemented in steps: Step 1 (context types and composition), branch `phase2.5/step1-chat-context`; Step 2 (`fra chat`, session and limits), branch `phase2.5/step2-chat-cli`; Step 3 (clarification state machine), branch `phase2.5/step3-clarification`; Step 4a (offline evaluation infrastructure), branch `phase2.5/step4a-chat-eval`
+- Status: accepted (design, 2026-10-19). Implemented in steps: Step 1 (context types and composition), branch `phase2.5/step1-chat-context`; Step 2 (`fra chat`, session and limits), branch `phase2.5/step2-chat-cli`; Step 3 (clarification state machine), branch `phase2.5/step3-clarification`; Step 4a (offline evaluation infrastructure), branch `phase2.5/step4a-chat-eval`; Step 4b (live evaluation), branch `phase2.5/step4b-live-eval`
 - Date: 2026-10-19
 - Builds on: ADR-0008 (the agent and the default mode), PHASE-2 §9 decision 2 (option b, "Phase 2.5")
 
@@ -110,6 +110,8 @@ What code enforces: what is offered (Decision 1), the one-turn window, re-resolu
 - **Cost:** one evaluation ledger (`CostGuard`, reused unchanged from `fra.campaign`) for the health check and every turn; the session ledger inside each conversation; the trace. Each response is counted once in each, and the record checks that they agree. Each turn is built with `session.turn_limit(MAX_COST_PER_RUN_USD)`, as `fra chat` does. Recorded figures are provider-reported usage at list prices; a call interrupted in flight returns no usage and is in none of them.
 - **Stops:** the evaluation budget, a turn over $0.01, 3 outages in a row, quota, authentication or configuration, the same `InvalidRequest` twice, any plumbing failure, any grounding failure, a session-limit refusal. Focused cases are skipped if the core part spent more than $0.13.
 - **Records:** one JSON file rewritten atomically after every turn (`fra.campaign._write`); an interrupted or budget-stopped evaluation leaves a complete, reportable file. `evals/chat_report.py` recomputes every verdict offline from the run folders and reports differences; `--supplement` writes a new flagged file.
+
+**Step 4b result (live, 2026-10-20, `ae0a9de`).** `evals/results/20261020-1613-ae0a9de-gemini-3.1-flash-lite-chat.json` (+ `.report.md`). Every conversation that completed passed: core 15/15, focused 3/3; 40/40 completed turns passed plumbing, grounding and behaviour; 0 differences on offline recomputation. Five conversations were excluded by model-API outages (HTTP 503 after retries), so the operational completion rate was 18/23. Estimated $0.0993 of the $0.15 budget. A small sample (2–3 completed runs per core scenario, 1 per focused case): evidence of behaviour, not a reliability estimate.
 
 ## Non-goals
 

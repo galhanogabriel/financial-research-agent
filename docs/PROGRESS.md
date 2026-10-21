@@ -4,7 +4,7 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
-## 2026-10-19/20 — Phase 2.5, Steps 1–4a: chat context, `fra chat`, clarifications, evaluation infrastructure
+## 2026-10-19/21 — Phase 2.5, Steps 1–4b: chat context, `fra chat`, clarifications, live evaluation
 
 Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 design approved by the owner on 2026-10-19 with adjustments, recorded in **ADR-0009** (structured context, no replay of earlier assistant or tool messages; agent only; original vs composed question; conservative clarification handling; explicit company precedence; session limits on estimated cost).
 
@@ -31,12 +31,22 @@ Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 
 - **Owner adjustments applied:** no word-count rule; resolution vs completion (T3i); an explicit T5 terminal event.
 - Tests 661 → **738**: `tests/unit/test_chat_clarification.py`; Step 3 sections in `test_chat_turns.py` and `test_chat_cli.py`. One Step 2 CLI test deliberately updated (the temporary "not supported yet" note is gone). Golden replays, snapshots, prompts and `fra ask` unchanged.
 
-### Step 4a (branch `phase2.5/step4a-chat-eval`, from Step 3; not committed yet)
+### Step 4a (committed `ae0a9de`, branch `phase2.5/step4a-chat-eval`, from Step 3, pushed)
 - Offline evaluation infrastructure for the live chat evaluation (owner-approved D4-1 to D4-5 and three adjustments; ADR-0009 Decision 7). **No live call.**
 - `evals/chat_cases.toml`: 20 core conversations (S1–S5 × 3, S6 × 5) and 3 focused (F1–F3), 46 turns; explicit expectations for every turn (companies by CIK, metrics, ending, transition, state, page). CIKs confirmed offline (saved runs, cached SEC company list).
 - `src/fra/chat_eval.py`: loader; pure checks on four axes (plumbing, grounding, behaviour, environment), with data unavailability separate from interpretation; the runner over the production `run_turn` with `CostGuard` reused unchanged; health check in the evaluation ledger; stop conditions; atomic per-turn record; offline recomputation; report. `campaign.py` unchanged.
 - `evals/run_chat_eval.py` (`--dry-run` makes no call; scope: core 40 turns est. $0.1026, focused 6 turns est. $0.0132) and `evals/chat_report.py` (offline).
 - Tests 738 → **829**: `tests/unit/test_chat_eval_cases.py` (a passing and a failing outcome for every turn), `tests/unit/test_chat_eval_checks.py`, `tests/integration/test_chat_eval_runner.py` (pass/fail conversations, ledgers, guards and overshoot, stops, outages, interruption, supplement, recomputation, scripts).
+
+### Step 4b (branch `phase2.5/step4b-live-eval`, from `ae0a9de`): the live evaluation, 2026-10-20
+- `uv run python evals/run_chat_eval.py --pause 10` on `ae0a9de`, owner-authorized; dry run first (scope as approved). Configuration: `gemini-3.1-flash-lite`, `reasoning_effort` unset, `MAX_COST_PER_RUN_USD` 0.10, `json_schema`; cases sha256 `726dc152…`. Not stopped; no re-run.
+- Result: `evals/results/20261020-1613-ae0a9de-gemini-3.1-flash-lite-chat.json` and `.report.md` (regenerated offline: 40 completed turns recomputed, 0 differences).
+- **Functional:** 18/18 conversations that completed passed (core 15/15, focused 3/3); 40/40 completed turns passed plumbing, grounding and behaviour.
+- **Operational:** 18/23 conversations completed; 5 excluded, each by an HTTP 503 from the model API after retries (S6 runs 1 and 4, S5 run 1, S2 run 2, S3 run 3). No SEC outage. 45 of 46 planned turns ran (S2 run 2 stopped after its first turn).
+- 150 model calls (149 + health check), 103 provider retries, 305,409 input / 15,306 output tokens, estimated $0.0993 at list prices (budget $0.15), 53 minutes.
+- 32 written reports, all grounded on the first draft (196 numbers checked, 0 issues, no correction call); no `llm_fallback`; 0 precedence flags; cost ledgers agreed on every turn.
+- Focused: F1 asked again, naming only the two remaining candidates (T4); F2 answered "Pfizer revenue?" as a new question (T6), parking the Johnson question; F3 researched Microsoft only.
+- Two answer turns failed by outage after the research (S6 run 1 after `resolve_company`, run 4 at the writer) and kept the pending question with 0 attempts: T7 observed live.
 
 ### Open issues
 - In-flight model calls interrupted by Ctrl-C have no usage data and are not counted.
@@ -46,7 +56,7 @@ Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 
 - Pending and parked questions do not survive the process.
 
 ### Next
-- Owner review of Step 4a, then commit. **Step 4b:** the live evaluation, only with explicit approval of its command, scope and budget.
+- Owner assessment of Step 4b and the decision on closing it. No re-run, fix or merge without approval.
 
 ---
 
