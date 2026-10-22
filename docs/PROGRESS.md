@@ -47,7 +47,7 @@ Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 
 - 32 written reports, all grounded on the first draft (196 numbers checked, 0 issues, no correction call); no `llm_fallback`; 0 precedence flags; cost ledgers agreed on every turn.
 - Focused: F1 asked again, naming only the two remaining candidates (T4); F2 answered "Pfizer revenue?" as a new question (T6), parking the Johnson question; F3 researched Microsoft only.
 - Two answer turns failed by outage after the research (S6 run 1 after `resolve_company`, run 4 at the writer) and kept the pending question with 0 attempts: T7 observed live.
-- **Owner decision: Step 4b formally closed.** The five exclusions are not re-run. Limitations kept on record: the exclusions, the high retry count, the small sample (2–3 completed runs per core scenario, 1 per focused case), and T3i, T8, `/cancel` and `/resume` covered only offline.
+- **Owner decision: Step 4b formally closed.** The five exclusions are not re-run. Limitations kept on record: the exclusions, the high retry count, the small sample (2–3 completed runs per core scenario, 1 per focused case), and the paths covered only offline: T3i, T5, T6b, T8, `/cancel`, `/resume` and `/reset` (corrected 2026-10-22 after the offline regression gate: T5 was omitted here and wrongly listed as seen live in LEARNING_NOTES §23; the Step 4b traces record only T3 ×3, T4 ×1, T6 ×1 and T7 ×2).
 
 ### Step 5 (branch `phase2.5/step5-docs`, from `42077d4`): documentation closure, 2026-10-21
 - Documentation only; no code, test, prompt, case, result, baseline, fixture or snapshot changed; no live call.

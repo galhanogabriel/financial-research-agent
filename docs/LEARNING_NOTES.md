@@ -687,7 +687,7 @@ Each has a different outcome on purpose. A model that stops early still leaves r
 **The alternative not taken.** Ask the model to classify the reply ("answer, new question, or unclear?"). It would read intent better, but it is one more call per answer, one more exposure to outages, and a judgement no unit test can pin down.
 
 **Limitations you should be able to state.**
-- T3i, T8, `/cancel` and `/resume` were exercised only offline; Step 4b saw T3, T4, T5, T6 and T7 live.
+- Live coverage is partial. The Step 4b traces record T3 (3 turns), T4 (1, F1) and T6 (1, F2), and T7 as two answer turns that failed by outage and left the pending question unchanged. T3i, T5, T6b, T8 and the commands (`/cancel`, `/resume`, `/reset`) never occurred live; they are covered by offline tests only. T5 was among the acceptable outcomes of the two focused answer turns (F1, F2), but did not occur in either.
 - Pending and parked questions do not survive the process.
 
 **Explain it yourself**
@@ -765,13 +765,13 @@ The evaluation's record checks that they agree on every turn; in Step 4b they di
 
 ### 28. What Step 4b does and does not show
 
-**What it shows.** Every conversation that completed passed (18/18: core 15/15, focused 3/3); 40/40 completed turns passed plumbing, grounding and behaviour; 32 reports were grounded on the first draft; no `llm_fallback`; T7 was seen live (two outages after the research left the pending question intact).
+**What it shows.** Every conversation that completed passed (18/18: core 15/15, focused 3/3); 40/40 completed turns passed plumbing, grounding and behaviour; 32 reports were grounded on the first draft; no `llm_fallback`; transitions recorded live: T3 (3 turns), T4 (1) and T6 (1), plus T7 (two outages after the research left the pending question intact).
 
 **What it does not show.**
 - **Reliability.** 2–3 completed runs per core scenario and 1 per focused case: evidence that the design works, not how often.
 - **The five excluded conversations.** Each ended with an HTTP 503 after retries; by owner decision they were not re-run. Operationally 18/23 completed.
 - **A healthy provider.** 103 retries for 150 calls, inside 53 minutes that also include a 10-second pause between turns. The retries measure exposure to the provider, not the design.
-- **Some paths at all.** T3i, T8, `/cancel` and `/resume` were exercised only offline.
+- **Some paths at all.** T3i, T5, T6b, T8, `/cancel`, `/resume` and `/reset` never occurred live; they are exercised only offline. No live trace contains `"ended": "clarification_needed"`.
 
 **Explain it yourself**
 - State the functional and the operational result of Step 4b in one sentence each, and say why they are kept apart.
