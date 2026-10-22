@@ -1,6 +1,6 @@
 # Architecture
 
-*Living document. Current as of Phase 2.5, step 5 (`fra ask`: the default run is the Phase 1 workflow, `--mode agent` runs the agent, ADR-0008; `fra chat`: multi-turn sessions over the agent, ADR-0009). The full Phase 0 analysis (alternatives, costs, roadmap) is in the project's design notes; decisions are recorded in `docs/decisions/`.*
+*Living document. Current as of Phase 2.5, merged into `master` at `157dc8a` (tag `phase2.5-complete`). `fra ask`: the default run is the Phase 1 workflow, `--mode agent` runs the agent (ADR-0008); `fra chat`: multi-turn sessions over the agent (ADR-0009). The full Phase 0 analysis (alternatives, costs, roadmap) is in the project's design notes; decisions are recorded in `docs/decisions/`.*
 
 ## One-paragraph summary
 

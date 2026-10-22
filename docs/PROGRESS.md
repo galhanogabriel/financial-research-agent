@@ -4,6 +4,43 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-21/22 — Phase 2.5 regression gate, T5 correction, merge into `master`
+
+All owner-approved. No live call, no evaluation re-run, no change to code, tests, cases, results, baselines, fixtures or snapshots.
+
+### Offline regression gate G0–G8 (on `c3a41c9`): PASS
+- Network blocked for the scripted checks (proxy variables pointed at a closed local port, shown to block `sec.gov` and the Gemini host); `uv run --offline --no-sync`, so nothing was installed.
+- G1: 829 passed; golden replays and render snapshots 15/15; chat tests 268 passed.
+- G2: the seven Phase 2.5 commits form a linear stack on `1ad8908` (each the direct parent of the next, no merges); `master` could fast-forward. In `cli.py`, `build_workflow`, `cmd_ask`, `cmd_trace`, `cmd_cache` and `cmd_golden` are AST-identical to `master`; `main()` gains only the `chat` subcommand.
+- G3: cases sha256 `726dc152…` equal to the copy at `ae0a9de` and to the value recorded in the Step 4b result; no earlier result, case, baseline, fixture or prompt modified; tags unchanged.
+- G4: baseline v2 re-scored 23/23 identical, validator output equal 23/23; 1 known outage run not re-scorable.
+- G5: chat recomputation on a scratch copy: 40 turns, 0 differences; the regenerated report byte-identical to the committed one; frozen files unchanged.
+- G6: the Phase 2 campaign report regenerated identically (after normalising Windows line endings); gate verdict PASS, 24/24 vs 23/23, 1.95×.
+- G7: `run_chat_eval.py --dry-run` printed the approved scope with no call; all `fra … --help` exit 0; `fra trace` reads recorded chat turns.
+- G8: tree clean, nothing written in the repository. All run folders named by the three result files exist locally under `runs/` (git-ignored): these checks are reproducible only where `runs/` is present.
+
+### T5 documentation correction (`157dc8a`)
+- Found by G7: LEARNING_NOTES §23 said T5 was seen live. The Step 4b traces record only T3 ×3, T4 ×1, T6 ×1 and T7 ×2; no trace contains `"ended": "clarification_needed"`.
+- §23, §28 and the Step 4b closure entry corrected: T3i, T5, T6b, T8, `/cancel`, `/resume` and `/reset` are covered only offline. Documentation only; the gate remains applicable (nothing executable reads these files).
+
+### Integration (M0–M4)
+- M0: `master` = `origin/master` = `1ad8908`; branch = remote = `157dc8a`; tree clean; 7 single-parent commits; baseline tags unchanged.
+- M1: `git merge --ff-only phase2.5/step5-docs`: `master` = `157dc8a`, no merge commit.
+- M2 (offline, before pushing): 829 passed; golden and snapshots 15/15; baseline v2 23/23 identical; cases sha256 unchanged; `master`'s tree identical to the approved branch (`554a360`).
+- M3: pushed without force; `origin/master` = `157dc8a`; baseline tags and the six Phase 2.5 step branches unchanged.
+- M4: annotated tag **`phase2.5-complete`** → `157dc8a`, pushed. A release marker, not an evaluation baseline; it records ADR-0009, the Step 4b results, the gate and the limitations below.
+
+### Limitations kept on record
+- Operational completion 18/23: five conversations excluded by model-API HTTP 503 outages, not re-run; 103 retries for 150 calls.
+- Small sample: 2–3 completed runs per core scenario, 1 per focused case; evidence of behaviour, not a reliability estimate.
+- Live transitions T3, T4, T6 and T7 only; T3i, T5, T6b, T8, `/cancel`, `/resume` and `/reset` covered by offline tests only.
+- Precedence is instructed and flagged, not enforced. Costs are estimates at list prices; a call interrupted in flight is not counted. The page does not show the carried context. Pending and parked questions do not survive the process.
+
+### Next
+- **Phase 3 has not started.** It needs a separate planning decision by the owner.
+
+---
+
 ## 2026-10-19/21 — Phase 2.5, Steps 1–5: chat context, `fra chat`, clarifications, live evaluation, documentation
 
 Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 design approved by the owner on 2026-10-19 with adjustments, recorded in **ADR-0009** (structured context, no replay of earlier assistant or tool messages; agent only; original vs composed question; conservative clarification handling; explicit company precedence; session limits on estimated cost).
@@ -67,8 +104,7 @@ Phase 2 merged into `master` (`1ad8908`, fast-forward) on 2026-10-18. Phase 2.5 
 - Pending and parked questions do not survive the process.
 
 ### Next
-- An offline regression gate over the whole Phase 2.5 stack (no live call); scope to be approved by the owner before it runs.
-- Then, separately, the owner's decision on merging Phase 2.5 into `master`.
+- Done: the offline regression gate and the merge into `master` (entry above, 2026-10-21/22).
 
 ---
 

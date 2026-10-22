@@ -1,6 +1,6 @@
 # ADR-0009 — `fra chat`: follow-up questions through structured context, not replayed history
 
-- Status: accepted (design, 2026-10-19). Implemented in steps: Step 1 (context types and composition), branch `phase2.5/step1-chat-context`; Step 2 (`fra chat`, session and limits), branch `phase2.5/step2-chat-cli`; Step 3 (clarification state machine), branch `phase2.5/step3-clarification`; Step 4a (offline evaluation infrastructure), branch `phase2.5/step4a-chat-eval`; Step 4b (live evaluation), branch `phase2.5/step4b-live-eval`; Step 5 (documentation), branch `phase2.5/step5-docs`
+- Status: accepted (design, 2026-10-19). Implemented in steps: Step 1 (context types and composition), branch `phase2.5/step1-chat-context`; Step 2 (`fra chat`, session and limits), branch `phase2.5/step2-chat-cli`; Step 3 (clarification state machine), branch `phase2.5/step3-clarification`; Step 4a (offline evaluation infrastructure), branch `phase2.5/step4a-chat-eval`; Step 4b (live evaluation), branch `phase2.5/step4b-live-eval`; Step 5 (documentation), branch `phase2.5/step5-docs`. Merged into `master` by fast-forward at `157dc8a` (2026-10-22), tag `phase2.5-complete`
 - Date: 2026-10-19
 - Builds on: ADR-0008 (the agent and the default mode), PHASE-2 §9 decision 2 (option b, "Phase 2.5")
 
