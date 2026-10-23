@@ -4,6 +4,34 @@ Update at the end of every working session: what was done, what's next, open iss
 
 ---
 
+## 2026-10-23 — Milestone V (Validation and Portfolio Readiness), S0: README and public-readiness review
+
+After Phase 2.5, a strategic review (owner-approved with adjustments) chose a validation and presentation milestone instead of Phase 3. Goals: know and state where the FRA's figures can be trusted, present the project accurately, and build the owner's hands-on understanding. Zero additional spending; no live LLM calls; the repository stays private.
+
+### Milestone V plan
+- **S0** README and public-readiness review (this entry) · **S1** minimal offline CI (GitHub Actions, free allowance) · **S2** curated example reports and an offline replay demo · **S3** financial-correctness pilot on about 12 stratified companies (SEC data only; company list, method and classification rules approved before collection) · **S4** attribution investigation on recorded reports (no validator change) · **S5** results write-up.
+- **Learning** is built into the stages: short predict, break and diagnose exercises on traces, financial data and common failures.
+- **Out of scope:** new agent features, persistent sessions, a web UI or hosting, new financial data types, CVM, RAG, validator or evaluator changes, paid API use, live evaluation re-runs, publishing `runs/` or release archives.
+
+### Review process (owner-approved, 2026-10-23)
+| Tier | Covers | Process |
+|---|---|---|
+| 1, low | Documentation, presentation, examples index, learning notes | One approval covers plan, diff, commit, push and fast-forward; lightweight checks (scope, links, line endings, sensitive data, test collection) |
+| 2, medium | CI configuration, new scripts or tests that do not change runtime behaviour, published artifacts | Approve a short plan; one review of the result (offline suite and CI green), which also authorises commit, push and merge |
+| 3, high | Runtime behaviour, data mapping, validator or evaluator, prompts, frozen artifacts and baselines, security remediation, publication, any live call | Design and alternatives first, explicit approval, regression gate, ADR where a hard rule is involved, learning note |
+
+Always: frozen artifacts and tags untouched without Tier 3 approval; hard rules; one branch per stage; fast-forward merges only; escalate when a change exceeds its tier.
+
+### S0 done (branch `milestone-v/s0-readme`)
+- **README rewritten:** current status, three entry points, exact scope (13 metrics, 10 indicators, annual US-GAAP USD), how it works, the live evaluation evidence and what it does not show (data retrieved live for seven large companies only; one model on the free tier; small samples), limitations, setup, commands, the AI-assisted development process, roadmap with Milestone V.
+- **Public-readiness review** (`docs/reviews/PUBLIC-READINESS-2026-10.md`), inspection only: all 43 commits on every ref scanned without printing values. No real key, SEC User-Agent value, `.env`, database, cache or run folder in history; the local `runs/` and `.cache/` hold neither. Open findings: **F1** personal email address in the metadata of the first 20 commits (options: accept, or a fresh public repository; rewriting history is not recommended because it breaks the frozen tags); **F3** synthetic key-shaped strings in the redaction test may trip public scanners. F2 (a redundant bundle file in history) accepted; F7 (GitHub settings) not checked.
+- No source, test, case, result, baseline or tag changed; 829 tests collected offline.
+
+### Next
+- S1 proposal for owner approval. Publication decisions (F1, F3, license holder, provider terms, GitHub settings) remain open and separate.
+
+---
+
 ## 2026-10-21/22 — Phase 2.5 regression gate, T5 correction, merge into `master`
 
 All owner-approved. No live call, no evaluation re-run, no change to code, tests, cases, results, baselines, fixtures or snapshots.
@@ -37,7 +65,7 @@ All owner-approved. No live call, no evaluation re-run, no change to code, tests
 - Precedence is instructed and flagged, not enforced. Costs are estimates at list prices; a call interrupted in flight is not counted. The page does not show the carried context. Pending and parked questions do not survive the process.
 
 ### Next
-- **Phase 3 has not started.** It needs a separate planning decision by the owner.
+- **Phase 3 has not started.** It needs a separate planning decision by the owner. (2026-10-23: Milestone V comes before any Phase 3 decision; entry above.)
 
 ---
 
