@@ -1,0 +1,50 @@
+# Offline test suite on every push to master or a milestone branch, on pull requests, and on demand.
+# No secrets: the tests need no API key and no SEC User-Agent, and never call the SEC or an LLM.
+name: tests
+
+on:
+  push:
+    branches: [master, "milestone-v/*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Third-party actions are pinned to exact commits; the tag is in the comment.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.12.19"
+
+      # Fails if uv.lock does not match pyproject.toml. Python 3.12 comes from .python-version.
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      # Defence in depth, not isolation: clients that honour proxy variables (httpx, urllib) are sent to a
+      # closed local port, so an accidental request fails instead of reaching the network. Code that opens
+      # sockets directly or ignores these variables is not blocked.
+      - name: Run offline tests
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+          ALL_PROXY: http://127.0.0.1:9
+          http_proxy: http://127.0.0.1:9
+          https_proxy: http://127.0.0.1:9
+          all_proxy: http://127.0.0.1:9
+          NO_PROXY: ""
+          no_proxy: ""
+          UV_OFFLINE: "1"
+        run: uv run --no-sync python -m pytest -p no:cacheprovider -rsxX --durations=5
