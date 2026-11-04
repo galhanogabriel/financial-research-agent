@@ -41,10 +41,6 @@ jobs:
           HTTP_PROXY: http://127.0.0.1:9
           HTTPS_PROXY: http://127.0.0.1:9
           ALL_PROXY: http://127.0.0.1:9
-          http_proxy: http://127.0.0.1:9
-          https_proxy: http://127.0.0.1:9
-          all_proxy: http://127.0.0.1:9
           NO_PROXY: ""
-          no_proxy: ""
           UV_OFFLINE: "1"
         run: uv run --no-sync python -m pytest -p no:cacheprovider -rsxX --durations=5
