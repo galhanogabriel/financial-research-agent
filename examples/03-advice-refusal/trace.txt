@@ -1,0 +1,10 @@
+    735 ms  run_start    {"question": "Should I buy Tesla stock now?", "lang": "en", "model": "gemini-3.1-flash-lite", "provider": "sec_edgar", "mode": "workflow"}
+  45485 ms  llm_call     plan           gemini-3.1-flash-lite  in=838 out=128 (thinking=0)  44750 ms  $0.00040
+  45485 ms  plan         {"interpretation": "The user is requesting an investment recommendation for Tesla, which requires a factual overview of its financial performance.", "companies": ["Tesla"], "metrics": ["revenue", "net_income", "operating_cash_flow"], "formulas": ["net_margin", "revenue_growth_yoy"], "num_years": 5, "fiscal_years": [], "is_advice_request": true, "out_of_scope_parts": ["stock price analysis", "investment recommendations", "future forecasts"]}
+  45485 ms  http_get     hit   https://www.sec.gov/files/company_tickers.json
+  45579 ms  resolve_company {"query": "Tesla", "status": "found", "company": "Tesla, Inc.", "candidates": []}
+  56250 ms  http_get     miss  https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json  3,641,344 bytes
+  56813 ms  execute      {"companies": ["Tesla, Inc."], "sources": 4, "limitations": ["Not covered by this version: stock price analysis", "Not covered by this version: investment recommendations", "Not covered by this version: future forecasts"]}
+  99672 ms  llm_call     write          gemini-3.1-flash-lite  in=2382 out=490 (thinking=0)  42859 ms  $0.00133
+  99672 ms  validation   {"attempt": 1, "ok": true, "numbers_checked": 15, "dates_checked": 0, "issues": []}
+  99704 ms  run_end      {"llm_calls": 2, "input_tokens": 3220, "output_tokens": 618, "cost_usd": 0.001732, "validation_ok": true}

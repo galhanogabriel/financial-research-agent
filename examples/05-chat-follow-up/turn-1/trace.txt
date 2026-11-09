@@ -1,0 +1,17 @@
+    828 ms  run_start    {"question": "How did Apple's revenue evolve over the last 5 fiscal years?", "lang": "en", "model": "gemini-3.1-flash-lite", "provider": "sec_edgar", "mode": "agent", "chat": {"turn": 1, "composed": "How did Apple's revenue evolve over the last 5 fiscal years?", "context_offered": false}}
+   2484 ms  retry        {"url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.95}
+   9844 ms  llm_call     loop_1         gemini-3.1-flash-lite  in=2120 out=16 (thinking=0)  9016 ms  $0.00055
+   9844 ms  http_get     hit   https://www.sec.gov/files/company_tickers.json
+   9953 ms  tool_call    turn 1  resolve_company       ok                     {"query":"Apple"}
+  15875 ms  llm_call     loop_2         gemini-3.1-flash-lite  in=2182 out=40 (thinking=0)  5922 ms  $0.00061
+  16469 ms  http_get     miss  https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json  3,789,099 bytes
+  17031 ms  tool_call    turn 2  get_financials        ok                     {"metrics":["revenue"],"company_id":"0000320193","num_years":5}
+  30016 ms  llm_call     loop_3         gemini-3.1-flash-lite  in=2458 out=42 (thinking=0)  12985 ms  $0.00068
+  30156 ms  tool_call    turn 3  finish_research       ok                     {"is_advice_request":false,"interpretation":"The user is asking for the revenue trend of Apple Inc. over the last five fiscal years."}
+  30156 ms  loop_end     finished after 3 model calls
+  30391 ms  adapted      companies: Apple Inc. · sources: 3 · limitations: 0
+  37203 ms  retry        {"url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.07}
+  44250 ms  llm_call     write          gemini-3.1-flash-lite  in=931 out=358 (thinking=0)  13781 ms  $0.00077
+  44266 ms  validation   {"attempt": 1, "ok": true, "numbers_checked": 7, "dates_checked": 0, "issues": []}
+  44281 ms  run_end      {"llm_calls": 4, "input_tokens": 7691, "output_tokens": 456, "cost_usd": 0.00260675, "validation_ok": true}
+  44281 ms  chat_turn    {"used": [], "new": ["Apple Inc."], "precedence_review": false, "context_update": "replaced", "transition": null, "state": "IDLE"}

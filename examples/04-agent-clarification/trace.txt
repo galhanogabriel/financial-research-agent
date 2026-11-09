@@ -1,0 +1,10 @@
+    687 ms  run_start    {"question": "How did Johnson's revenue evolve over the last 3 fiscal years?", "lang": "en", "model": "gemini-3.1-flash-lite", "provider": "sec_edgar", "mode": "agent"}
+  59625 ms  retry        {"url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.64}
+  63500 ms  llm_call     loop_1         gemini-3.1-flash-lite  in=2120 out=16 (thinking=0)  62813 ms  $0.00055
+  63515 ms  http_get     hit   https://www.sec.gov/files/company_tickers.json
+  63656 ms  tool_call    turn 1  resolve_company       ok                     {"query":"Johnson"}
+  65093 ms  llm_call     loop_2         gemini-3.1-flash-lite  in=2241 out=50 (thinking=0)  1437 ms  $0.00064
+  65093 ms  tool_call    turn 2  ask_clarification     ok                     {"is_advice_request":false,"question":"Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors."}
+  65093 ms  loop_end     clarification after 2 model calls: "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors."
+  65109 ms  adapted      companies: none · sources: 0 · limitations: 1
+  65109 ms  run_end      {"llm_calls": 2, "input_tokens": 4361, "output_tokens": 66, "cost_usd": 0.00118925, "validation_ok": null}

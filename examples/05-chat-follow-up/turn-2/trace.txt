@@ -1,0 +1,17 @@
+    843 ms  run_start    {"question": "And what about its net margin?", "lang": "en", "model": "gemini-3.1-flash-lite", "provider": "sec_edgar", "mode": "agent", "chat": {"turn": 2, "composed": "[Conversation context, supplied by the research tool from the previous question. It is not part of the user's question and contains no financial data.]\n- Use it only if the user's question refers to it (for example \"it\", \"the same company\", or no company named).\n- A company named in the user's question takes precedence: do not add the companies below unless the user's question asks to compare with them or relate to them.\n- Resolve every company you use with resolve_company, as usual.\nCompanies researched in the previous question: Apple Inc. (AAPL)\nMetrics shown then: revenue\nFiscal years shown then: 2021, 2022, 2023, 2024, 2025\n[Current question from the user]\nAnd what about its net margin?", "context_offered": true}}
+   5562 ms  llm_call     loop_1         gemini-3.1-flash-lite  in=2287 out=18 (thinking=0)  4687 ms  $0.00060
+   5562 ms  http_get     hit   https://www.sec.gov/files/company_tickers.json
+   5734 ms  tool_call    turn 1  resolve_company       ok                     {"query":"Apple Inc."}
+  34843 ms  retry        {"url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.08}
+  41468 ms  llm_call     loop_2         gemini-3.1-flash-lite  in=2351 out=64 (thinking=0)  35734 ms  $0.00068
+  41468 ms  http_get     hit   https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json
+  41609 ms  tool_call    turn 2  calculate_indicators  ok                     {"formulas":["net_margin"],"company_id":"0000320193","fiscal_years":[2021,2022,2023,2024,2025]}
+  45890 ms  llm_call     loop_3         gemini-3.1-flash-lite  in=2565 out=42 (thinking=0)  4281 ms  $0.00070
+  45890 ms  tool_call    turn 3  finish_research       ok                     {"is_advice_request":false,"interpretation":"The user is asking for the net margin of Apple Inc. over the last five fiscal years."}
+  45890 ms  loop_end     finished after 3 model calls
+  45906 ms  adapted      companies: Apple Inc. · sources: 3 · limitations: 0
+  57218 ms  retry        {"url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.18}
+  64812 ms  llm_call     write          gemini-3.1-flash-lite  in=1507 out=302 (thinking=0)  18906 ms  $0.00083
+  64812 ms  validation   {"attempt": 1, "ok": true, "numbers_checked": 5, "dates_checked": 0, "issues": []}
+  64843 ms  run_end      {"llm_calls": 4, "input_tokens": 8710, "output_tokens": 426, "cost_usd": 0.0028164999999999996, "validation_ok": true}
+  64859 ms  chat_turn    {"used": ["Apple Inc."], "new": [], "precedence_review": false, "context_update": "replaced", "transition": null, "state": "IDLE"}

@@ -1,0 +1,12 @@
+    765 ms  run_start    {"question": "Como evoluíram a receita e a margem líquida da Apple nos últimos 3 anos fiscais?", "lang": "pt", "model": "gemini-3.1-flash-lite", "provider": "sec_edgar", "mode": "workflow"}
+  44156 ms  retry        {"url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.82}
+  48562 ms  llm_call     plan           gemini-3.1-flash-lite  in=853 out=106 (thinking=0)  47797 ms  $0.00037
+  48562 ms  plan         {"interpretation": "Analyze the revenue and net margin trends for Apple over the last three fiscal years.", "companies": ["Apple"], "metrics": ["revenue", "net_income"], "formulas": ["net_margin", "revenue_growth_yoy"], "num_years": 3, "fiscal_years": [], "is_advice_request": false, "out_of_scope_parts": []}
+  48562 ms  http_get     hit   https://www.sec.gov/files/company_tickers.json
+  48640 ms  resolve_company {"query": "Apple", "status": "found", "company": "Apple Inc.", "candidates": []}
+  48656 ms  http_get     hit   https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json
+  48719 ms  execute      {"companies": ["Apple Inc."], "sources": 2, "limitations": []}
+  49140 ms  retry        {"url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.94}
+  55640 ms  llm_call     write          gemini-3.1-flash-lite  in=1498 out=422 (thinking=0)  6921 ms  $0.00101
+  55640 ms  validation   {"attempt": 1, "ok": true, "numbers_checked": 12, "dates_checked": 0, "issues": []}
+  55672 ms  run_end      {"llm_calls": 2, "input_tokens": 2351, "output_tokens": 528, "cost_usd": 0.00137975, "validation_ok": true}

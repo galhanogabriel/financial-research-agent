@@ -1,0 +1,10 @@
+    797 ms  run_start    {"question": "How did Apple's revenue, net income and net margin evolve over the last 5 fiscal years?", "lang": "en", "model": "gemini-3.1-flash-lite", "provider": "sec_edgar", "mode": "workflow"}
+  42687 ms  llm_call     plan           gemini-3.1-flash-lite  in=852 out=121 (thinking=0)  41890 ms  $0.00039
+  42687 ms  plan         {"interpretation": "Analyze the trend of Apple's revenue, net income, and net margin over the past five fiscal years.", "companies": ["Apple"], "metrics": ["revenue", "net_income"], "formulas": ["net_margin", "revenue_growth_yoy", "net_income_growth_yoy"], "num_years": 5, "fiscal_years": [], "is_advice_request": false, "out_of_scope_parts": []}
+  42703 ms  http_get     hit   https://www.sec.gov/files/company_tickers.json
+  42906 ms  resolve_company {"query": "Apple", "status": "found", "company": "Apple Inc.", "candidates": []}
+  42906 ms  http_get     hit   https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json
+  43031 ms  execute      {"companies": ["Apple Inc."], "sources": 4, "limitations": []}
+  51047 ms  llm_call     write          gemini-3.1-flash-lite  in=2253 out=553 (thinking=0)  8000 ms  $0.00139
+  51047 ms  validation   {"attempt": 1, "ok": true, "numbers_checked": 16, "dates_checked": 0, "issues": []}
+  51047 ms  run_end      {"llm_calls": 2, "input_tokens": 3105, "output_tokens": 674, "cost_usd": 0.0017872499999999998, "validation_ok": true}
