@@ -18,6 +18,8 @@ Each run writes a Markdown report to `runs/<timestamp>-…/`:
 - links to the SEC filings used;
 - the run's tokens and estimated cost, and a disclaimer.
 
+Five recorded runs (workflow in English and Portuguese, an advice request, an agent clarification and a chat follow-up) are in [`examples/`](examples/), with an [offline demo](examples/DEMO.md) that needs no API key or network.
+
 Reports can be written in English (default) or Portuguese (`--lang pt`). Questions asking for investment advice get a notice that the tool does not give advice, never a buy, sell or hold recommendation.
 
 ### Three ways to ask
@@ -79,7 +81,7 @@ All figures below are from recorded live evaluations with `gemini-3.1-flash-lite
 | Phase 2 agent vs workflow campaign (2026-10-16) | Acceptance gate passed: agent 24/24 against the workflow's 23/23, no grounding failures, 1.95× the cost. On an ambiguous "Johnson", the agent asked which company 3/3 times; the workflow assumed J&J 3/3 times |
 | Phase 2.5 chat evaluation (2026-10-20) | 18/18 completed conversations passed (40/40 turns on every check). 5 of 23 conversations could not complete because of provider outages; 32 reports, all grounded on the first draft |
 
-Offline: 829 tests (unit, integration with fakes, golden replays of hand-checked runs, page snapshots); no test touches the network.
+Offline: 846 tests (unit, integration with fakes, golden replays of hand-checked runs, page snapshots, checks on the recorded examples); no test touches the network.
 
 **What this evidence does not show:**
 
