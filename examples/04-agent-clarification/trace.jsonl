@@ -1,0 +1,10 @@
+{"t_ms": 687, "event": "run_start", "question": "How did Johnson's revenue evolve over the last 3 fiscal years?", "lang": "en", "model": "gemini-3.1-flash-lite", "provider": "sec_edgar", "mode": "agent"}
+{"t_ms": 59625, "event": "retry", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.64}
+{"t_ms": 63500, "event": "llm_call", "step": "loop_1", "model": "gemini-3.1-flash-lite", "finish_reason": "tool_calls", "input_tokens": 2120, "output_tokens": 16, "reasoning_tokens": 0, "cached_input_tokens": 0, "latency_ms": 62813, "cost_usd": 0.000554}
+{"t_ms": 63515, "event": "http_get", "url": "https://www.sec.gov/files/company_tickers.json", "cache": "hit"}
+{"t_ms": 63656, "event": "tool_call", "turn": 1, "call_id": "call_1329878", "name": "resolve_company", "arguments": "{\"query\":\"Johnson\"}", "status": "ok", "kind": null}
+{"t_ms": 65093, "event": "llm_call", "step": "loop_2", "model": "gemini-3.1-flash-lite", "finish_reason": "tool_calls", "input_tokens": 2241, "output_tokens": 50, "reasoning_tokens": 0, "cached_input_tokens": 0, "latency_ms": 1437, "cost_usd": 0.00063525}
+{"t_ms": 65093, "event": "tool_call", "turn": 2, "call_id": "call_1443618", "name": "ask_clarification", "arguments": "{\"is_advice_request\":false,\"question\":\"Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors.\"}", "status": "ok", "kind": null}
+{"t_ms": 65093, "event": "loop_end", "ending": "clarification", "model_calls": 2, "clarification": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors."}
+{"t_ms": 65109, "event": "adapted", "companies": [], "sources": 0, "limitations": ["\"Johnson\" matches several companies (JOHNSON & JOHNSON (JNJ); Johnson Controls International plc (JCI); JOHNSON OUTDOORS INC (JOUT)). Ask again using the ticker."]}
+{"t_ms": 65109, "event": "run_end", "llm_calls": 2, "input_tokens": 4361, "output_tokens": 66, "cost_usd": 0.00118925, "validation_ok": null}

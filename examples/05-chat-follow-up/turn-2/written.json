@@ -1,0 +1,31 @@
+{
+  "title": "Apple Inc. Net Margin Analysis",
+  "summary": "Apple Inc.'s net margin has fluctuated over the past five fiscal years. The company reported its highest net margin in fiscal year 2025 and its lowest in fiscal year 2024.",
+  "findings": [
+    {
+      "text": "In fiscal year 2021, Apple Inc. reported a net margin of 25.88%.",
+      "source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "text": "The net margin was 25.31% in fiscal year 2022 and remained at 25.31% in fiscal year 2023.",
+      "source_ids": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "text": "The net margin declined to 23.97% in fiscal year 2024.",
+      "source_ids": [
+        "S3"
+      ]
+    },
+    {
+      "text": "In fiscal year 2025, the net margin increased to 26.92%.",
+      "source_ids": [
+        "S3"
+      ]
+    }
+  ]
+}

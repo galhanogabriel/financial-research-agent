@@ -1,0 +1,31 @@
+{
+  "title": "Evolução da receita e da margem líquida da Apple",
+  "summary": "Nos últimos três anos fiscais, a Apple apresentou variações em sua receita e margem líquida. Após um declínio inicial, a receita retomou o crescimento, enquanto a margem líquida oscilou ao longo do período.",
+  "findings": [
+    {
+      "text": "A receita da Apple foi de US$ 383,29 bilhões em 2023, US$ 391,04 bilhões em 2024 e US$ 416,16 bilhões em 2025.",
+      "source_ids": [
+        "S2"
+      ]
+    },
+    {
+      "text": "O crescimento da receita ano a ano foi de -2,80% em 2023, 2,02% em 2024 e 6,43% em 2025.",
+      "source_ids": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "text": "A margem líquida da companhia registrou 25,31% em 2023, 23,97% em 2024 e 26,92% em 2025.",
+      "source_ids": [
+        "S2"
+      ]
+    },
+    {
+      "text": "O lucro líquido reportado pela empresa foi de US$ 97,00 bilhões em 2023, US$ 93,74 bilhões em 2024 e US$ 112,01 bilhões em 2025.",
+      "source_ids": [
+        "S2"
+      ]
+    }
+  ]
+}

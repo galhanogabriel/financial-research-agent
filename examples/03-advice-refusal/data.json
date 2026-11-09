@@ -1,0 +1,667 @@
+{
+  "resolutions": [
+    {
+      "query": "Tesla",
+      "status": "found",
+      "company": {
+        "source": "sec_edgar",
+        "source_company_id": "0001318605",
+        "name": "Tesla, Inc.",
+        "tickers": [
+          "TSLA"
+        ]
+      },
+      "candidates": []
+    }
+  ],
+  "companies": [
+    {
+      "company": {
+        "source": "sec_edgar",
+        "source_company_id": "0001318605",
+        "name": "Tesla, Inc.",
+        "tickers": [
+          "TSLA"
+        ]
+      },
+      "fiscal_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "metrics": {
+        "revenue": {
+          "metric": "revenue",
+          "status": "ok",
+          "values": [
+            {
+              "fiscal_year": 2020,
+              "period_start": "2020-01-01",
+              "period_end": "2020-12-31",
+              "value": 31536000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:Revenues",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0000950170-23-001409",
+                "filed": "2023-01-31",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2021,
+              "period_start": "2021-01-01",
+              "period_end": "2021-12-31",
+              "value": 53823000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:Revenues",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-24-002390",
+                "filed": "2024-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2022,
+              "period_start": "2022-01-01",
+              "period_end": "2022-12-31",
+              "value": 81462000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:Revenues",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-25-003063",
+                "filed": "2025-01-30",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/0001628280-25-003063-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2023,
+              "period_start": "2023-01-01",
+              "period_end": "2023-12-31",
+              "value": 96773000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:Revenues",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-26-003952",
+                "filed": "2026-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2024,
+              "period_start": "2024-01-01",
+              "period_end": "2024-12-31",
+              "value": 97690000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:Revenues",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-26-003952",
+                "filed": "2026-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2025,
+              "period_start": "2025-01-01",
+              "period_end": "2025-12-31",
+              "value": 94827000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:Revenues",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-26-003952",
+                "filed": "2026-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm"
+              }
+            }
+          ],
+          "concepts_tried": [
+            "us-gaap:Revenues",
+            "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax",
+            "us-gaap:SalesRevenueNet",
+            "us-gaap:SalesRevenueGoodsNet"
+          ],
+          "detail": null
+        },
+        "net_income": {
+          "metric": "net_income",
+          "status": "ok",
+          "values": [
+            {
+              "fiscal_year": 2020,
+              "period_start": "2020-01-01",
+              "period_end": "2020-12-31",
+              "value": 721000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetIncomeLoss",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0000950170-23-001409",
+                "filed": "2023-01-31",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2021,
+              "period_start": "2021-01-01",
+              "period_end": "2021-12-31",
+              "value": 5519000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetIncomeLoss",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-24-002390",
+                "filed": "2024-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2022,
+              "period_start": "2022-01-01",
+              "period_end": "2022-12-31",
+              "value": 12556000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetIncomeLoss",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-25-003063",
+                "filed": "2025-01-30",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/0001628280-25-003063-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2023,
+              "period_start": "2023-01-01",
+              "period_end": "2023-12-31",
+              "value": 14997000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetIncomeLoss",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-26-003952",
+                "filed": "2026-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2024,
+              "period_start": "2024-01-01",
+              "period_end": "2024-12-31",
+              "value": 7091000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetIncomeLoss",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-26-003952",
+                "filed": "2026-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2025,
+              "period_start": "2025-01-01",
+              "period_end": "2025-12-31",
+              "value": 3794000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetIncomeLoss",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-26-003952",
+                "filed": "2026-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm"
+              }
+            }
+          ],
+          "concepts_tried": [
+            "us-gaap:NetIncomeLoss",
+            "us-gaap:ProfitLoss"
+          ],
+          "detail": null
+        },
+        "operating_cash_flow": {
+          "metric": "operating_cash_flow",
+          "status": "ok",
+          "values": [
+            {
+              "fiscal_year": 2020,
+              "period_start": "2020-01-01",
+              "period_end": "2020-12-31",
+              "value": 5943000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0000950170-23-001409",
+                "filed": "2023-01-31",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2021,
+              "period_start": "2021-01-01",
+              "period_end": "2021-12-31",
+              "value": 11497000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-24-002390",
+                "filed": "2024-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2022,
+              "period_start": "2022-01-01",
+              "period_end": "2022-12-31",
+              "value": 14724000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-25-003063",
+                "filed": "2025-01-30",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/0001628280-25-003063-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2023,
+              "period_start": "2023-01-01",
+              "period_end": "2023-12-31",
+              "value": 13256000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-26-003952",
+                "filed": "2026-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2024,
+              "period_start": "2024-01-01",
+              "period_end": "2024-12-31",
+              "value": 14923000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-26-003952",
+                "filed": "2026-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm"
+              }
+            },
+            {
+              "fiscal_year": 2025,
+              "period_start": "2025-01-01",
+              "period_end": "2025-12-31",
+              "value": 14747000000.0,
+              "currency": "USD",
+              "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+              "source": {
+                "provider": "sec_edgar",
+                "company_id": "0001318605",
+                "company_name": "Tesla, Inc.",
+                "form": "10-K",
+                "accession": "0001628280-26-003952",
+                "filed": "2026-01-29",
+                "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm"
+              }
+            }
+          ],
+          "concepts_tried": [
+            "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "us-gaap:NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"
+          ],
+          "detail": null
+        }
+      },
+      "formulas": {
+        "net_margin": {
+          "formula": "net_margin",
+          "definition": "net_income / revenue",
+          "display": "percent",
+          "values": [
+            {
+              "fiscal_year": 2021,
+              "status": "ok",
+              "value": 0.10253980640246735,
+              "inputs": [
+                {
+                  "metric": "net_income",
+                  "fiscal_year": 2021,
+                  "value": 5519000000.0,
+                  "accession": "0001628280-24-002390"
+                },
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2021,
+                  "value": 53823000000.0,
+                  "accession": "0001628280-24-002390"
+                }
+              ],
+              "note": null
+            },
+            {
+              "fiscal_year": 2022,
+              "status": "ok",
+              "value": 0.15413321548697553,
+              "inputs": [
+                {
+                  "metric": "net_income",
+                  "fiscal_year": 2022,
+                  "value": 12556000000.0,
+                  "accession": "0001628280-25-003063"
+                },
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2022,
+                  "value": 81462000000.0,
+                  "accession": "0001628280-25-003063"
+                }
+              ],
+              "note": null
+            },
+            {
+              "fiscal_year": 2023,
+              "status": "ok",
+              "value": 0.15497091130790613,
+              "inputs": [
+                {
+                  "metric": "net_income",
+                  "fiscal_year": 2023,
+                  "value": 14997000000.0,
+                  "accession": "0001628280-26-003952"
+                },
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2023,
+                  "value": 96773000000.0,
+                  "accession": "0001628280-26-003952"
+                }
+              ],
+              "note": null
+            },
+            {
+              "fiscal_year": 2024,
+              "status": "ok",
+              "value": 0.07258675401781145,
+              "inputs": [
+                {
+                  "metric": "net_income",
+                  "fiscal_year": 2024,
+                  "value": 7091000000.0,
+                  "accession": "0001628280-26-003952"
+                },
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2024,
+                  "value": 97690000000.0,
+                  "accession": "0001628280-26-003952"
+                }
+              ],
+              "note": null
+            },
+            {
+              "fiscal_year": 2025,
+              "status": "ok",
+              "value": 0.04000970187815706,
+              "inputs": [
+                {
+                  "metric": "net_income",
+                  "fiscal_year": 2025,
+                  "value": 3794000000.0,
+                  "accession": "0001628280-26-003952"
+                },
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2025,
+                  "value": 94827000000.0,
+                  "accession": "0001628280-26-003952"
+                }
+              ],
+              "note": null
+            }
+          ]
+        },
+        "revenue_growth_yoy": {
+          "formula": "revenue_growth_yoy",
+          "definition": "revenue(year) / revenue(previous year) − 1",
+          "display": "percent",
+          "values": [
+            {
+              "fiscal_year": 2021,
+              "status": "ok",
+              "value": 0.7067161339421613,
+              "inputs": [
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2021,
+                  "value": 53823000000.0,
+                  "accession": "0001628280-24-002390"
+                },
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2020,
+                  "value": 31536000000.0,
+                  "accession": "0000950170-23-001409"
+                }
+              ],
+              "note": null
+            },
+            {
+              "fiscal_year": 2022,
+              "status": "ok",
+              "value": 0.5135165263920629,
+              "inputs": [
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2022,
+                  "value": 81462000000.0,
+                  "accession": "0001628280-25-003063"
+                },
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2021,
+                  "value": 53823000000.0,
+                  "accession": "0001628280-24-002390"
+                }
+              ],
+              "note": null
+            },
+            {
+              "fiscal_year": 2023,
+              "status": "ok",
+              "value": 0.18795266504627928,
+              "inputs": [
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2023,
+                  "value": 96773000000.0,
+                  "accession": "0001628280-26-003952"
+                },
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2022,
+                  "value": 81462000000.0,
+                  "accession": "0001628280-25-003063"
+                }
+              ],
+              "note": null
+            },
+            {
+              "fiscal_year": 2024,
+              "status": "ok",
+              "value": 0.009475783534663496,
+              "inputs": [
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2024,
+                  "value": 97690000000.0,
+                  "accession": "0001628280-26-003952"
+                },
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2023,
+                  "value": 96773000000.0,
+                  "accession": "0001628280-26-003952"
+                }
+              ],
+              "note": null
+            },
+            {
+              "fiscal_year": 2025,
+              "status": "ok",
+              "value": -0.02930699150373628,
+              "inputs": [
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2025,
+                  "value": 94827000000.0,
+                  "accession": "0001628280-26-003952"
+                },
+                {
+                  "metric": "revenue",
+                  "fiscal_year": 2024,
+                  "value": 97690000000.0,
+                  "accession": "0001628280-26-003952"
+                }
+              ],
+              "note": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sources": {
+    "S1": {
+      "provider": "sec_edgar",
+      "company_id": "0001318605",
+      "company_name": "Tesla, Inc.",
+      "form": "10-K",
+      "accession": "0000950170-23-001409",
+      "filed": "2023-01-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000095017023001409/0000950170-23-001409-index.htm"
+    },
+    "S2": {
+      "provider": "sec_edgar",
+      "company_id": "0001318605",
+      "company_name": "Tesla, Inc.",
+      "form": "10-K",
+      "accession": "0001628280-24-002390",
+      "filed": "2024-01-29",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/0001628280-24-002390-index.htm"
+    },
+    "S3": {
+      "provider": "sec_edgar",
+      "company_id": "0001318605",
+      "company_name": "Tesla, Inc.",
+      "form": "10-K",
+      "accession": "0001628280-25-003063",
+      "filed": "2025-01-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/0001628280-25-003063-index.htm"
+    },
+    "S4": {
+      "provider": "sec_edgar",
+      "company_id": "0001318605",
+      "company_name": "Tesla, Inc.",
+      "form": "10-K",
+      "accession": "0001628280-26-003952",
+      "filed": "2026-01-29",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm"
+    }
+  },
+  "source_facts": {
+    "S1": [
+      "us-gaap:Revenues FY2020",
+      "us-gaap:NetIncomeLoss FY2020",
+      "us-gaap:NetCashProvidedByUsedInOperatingActivities FY2020"
+    ],
+    "S2": [
+      "us-gaap:Revenues FY2021",
+      "us-gaap:NetIncomeLoss FY2021",
+      "us-gaap:NetCashProvidedByUsedInOperatingActivities FY2021"
+    ],
+    "S3": [
+      "us-gaap:Revenues FY2022",
+      "us-gaap:NetIncomeLoss FY2022",
+      "us-gaap:NetCashProvidedByUsedInOperatingActivities FY2022"
+    ],
+    "S4": [
+      "us-gaap:Revenues FY2023",
+      "us-gaap:Revenues FY2024",
+      "us-gaap:Revenues FY2025",
+      "us-gaap:NetIncomeLoss FY2023",
+      "us-gaap:NetIncomeLoss FY2024",
+      "us-gaap:NetIncomeLoss FY2025",
+      "us-gaap:NetCashProvidedByUsedInOperatingActivities FY2023",
+      "us-gaap:NetCashProvidedByUsedInOperatingActivities FY2024",
+      "us-gaap:NetCashProvidedByUsedInOperatingActivities FY2025"
+    ]
+  },
+  "limitations": [
+    "Not covered by this version: stock price analysis",
+    "Not covered by this version: investment recommendations",
+    "Not covered by this version: future forecasts"
+  ]
+}

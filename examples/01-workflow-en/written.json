@@ -1,0 +1,40 @@
+{
+  "title": "Financial Performance Overview for Apple Inc.",
+  "summary": "Over the last five fiscal years, Apple Inc. experienced fluctuations in its revenue and net income, ultimately reaching its highest levels in fiscal year 2025. The company's net margin remained relatively stable throughout this period, ranging from a low of 23.97% to a high of 26.92%.",
+  "findings": [
+    {
+      "text": "Apple's revenue grew from $365.82 billion in fiscal year 2021 to $416.16 billion in fiscal year 2025.",
+      "source_ids": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "text": "Net income followed a similar trend, rising from $94.68 billion in fiscal year 2021 to $112.01 billion in fiscal year 2025.",
+      "source_ids": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "text": "The company reported a net margin of 25.88% in fiscal year 2021, which moved to 25.31% in fiscal year 2022 and 2023, declined to 23.97% in fiscal year 2024, and reached 26.92% in fiscal year 2025.",
+      "source_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "text": "Revenue reached a low point of $383.29 billion in fiscal year 2023 before recovering to $391.04 billion in fiscal year 2024 and $416.16 billion in fiscal year 2025.",
+      "source_ids": [
+        "S4"
+      ]
+    },
+    {
+      "text": "Net income experienced a decline in fiscal year 2023 and 2024, recording $97.00 billion and $93.74 billion respectively, before increasing to $112.01 billion in fiscal year 2025.",
+      "source_ids": [
+        "S4"
+      ]
+    }
+  ]
+}

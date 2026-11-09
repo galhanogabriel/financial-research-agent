@@ -1,0 +1,23 @@
+{
+  "interpretation": "The user is requesting an investment recommendation for Tesla, which requires a factual overview of its financial performance.",
+  "companies": [
+    "Tesla"
+  ],
+  "metrics": [
+    "revenue",
+    "net_income",
+    "operating_cash_flow"
+  ],
+  "formulas": [
+    "net_margin",
+    "revenue_growth_yoy"
+  ],
+  "num_years": 5,
+  "fiscal_years": [],
+  "is_advice_request": true,
+  "out_of_scope_parts": [
+    "stock price analysis",
+    "investment recommendations",
+    "future forecasts"
+  ]
+}

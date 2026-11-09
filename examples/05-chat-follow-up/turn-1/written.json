@@ -1,0 +1,36 @@
+{
+  "title": "Apple Inc. Revenue Performance Over Five Fiscal Years",
+  "summary": "Apple Inc. has experienced fluctuations in its annual revenue over the past five fiscal years, ranging from $365.82 billion in 2021 to $416.16 billion in 2025. The company saw growth in most periods, with a slight decline observed in 2023.",
+  "findings": [
+    {
+      "text": "In fiscal year 2021, Apple reported revenue of $365.82 billion.",
+      "source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "text": "Revenue increased to $394.33 billion in fiscal year 2022.",
+      "source_ids": [
+        "S2"
+      ]
+    },
+    {
+      "text": "For fiscal year 2023, the company reported revenue of $383.29 billion.",
+      "source_ids": [
+        "S3"
+      ]
+    },
+    {
+      "text": "Revenue recovered to $391.04 billion in fiscal year 2024.",
+      "source_ids": [
+        "S3"
+      ]
+    },
+    {
+      "text": "In the most recent fiscal year 2025, Apple recorded revenue of $416.16 billion.",
+      "source_ids": [
+        "S3"
+      ]
+    }
+  ]
+}

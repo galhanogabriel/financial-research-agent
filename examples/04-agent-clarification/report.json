@@ -1,0 +1,70 @@
+{
+  "question": "How did Johnson's revenue evolve over the last 3 fiscal years?",
+  "lang": "en",
+  "plan": {
+    "interpretation": "How did Johnson's revenue evolve over the last 3 fiscal years?",
+    "companies": [],
+    "metrics": [],
+    "formulas": [],
+    "num_years": 1,
+    "fiscal_years": [],
+    "is_advice_request": false,
+    "out_of_scope_parts": []
+  },
+  "data": {
+    "resolutions": [
+      {
+        "query": "Johnson",
+        "status": "ambiguous",
+        "company": null,
+        "candidates": [
+          {
+            "source": "sec_edgar",
+            "source_company_id": "0000200406",
+            "name": "JOHNSON & JOHNSON",
+            "tickers": [
+              "JNJ"
+            ]
+          },
+          {
+            "source": "sec_edgar",
+            "source_company_id": "0000833444",
+            "name": "Johnson Controls International plc",
+            "tickers": [
+              "JCI"
+            ]
+          },
+          {
+            "source": "sec_edgar",
+            "source_company_id": "0000788329",
+            "name": "JOHNSON OUTDOORS INC",
+            "tickers": [
+              "JOUT"
+            ]
+          }
+        ]
+      }
+    ],
+    "companies": [],
+    "sources": {},
+    "source_facts": {},
+    "limitations": [
+      "\"Johnson\" matches several companies (JOHNSON & JOHNSON (JNJ); Johnson Controls International plc (JCI); JOHNSON OUTDOORS INC (JOUT)). Ask again using the ticker."
+    ]
+  },
+  "written": null,
+  "validation": null,
+  "meta": {
+    "model": "gemini-3.1-flash-lite",
+    "input_tokens": 4361,
+    "output_tokens": 66,
+    "cost_usd": 0.00118925,
+    "generated": "2026-10-16 17:04 Hora oficial do Brasil"
+  },
+  "agent": {
+    "mode": "agent",
+    "ending": "clarification",
+    "model_calls": 2,
+    "clarification": "Could you please clarify which Johnson company you are referring to? I found Johnson & Johnson, Johnson Controls International, and Johnson Outdoors."
+  }
+}

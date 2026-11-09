@@ -1,0 +1,41 @@
+{
+  "resolutions": [
+    {
+      "query": "Johnson",
+      "status": "ambiguous",
+      "company": null,
+      "candidates": [
+        {
+          "source": "sec_edgar",
+          "source_company_id": "0000200406",
+          "name": "JOHNSON & JOHNSON",
+          "tickers": [
+            "JNJ"
+          ]
+        },
+        {
+          "source": "sec_edgar",
+          "source_company_id": "0000833444",
+          "name": "Johnson Controls International plc",
+          "tickers": [
+            "JCI"
+          ]
+        },
+        {
+          "source": "sec_edgar",
+          "source_company_id": "0000788329",
+          "name": "JOHNSON OUTDOORS INC",
+          "tickers": [
+            "JOUT"
+          ]
+        }
+      ]
+    }
+  ],
+  "companies": [],
+  "sources": {},
+  "source_facts": {},
+  "limitations": [
+    "\"Johnson\" matches several companies (JOHNSON & JOHNSON (JNJ); Johnson Controls International plc (JCI); JOHNSON OUTDOORS INC (JOUT)). Ask again using the ticker."
+  ]
+}

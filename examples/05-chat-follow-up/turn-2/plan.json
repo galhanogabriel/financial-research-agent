@@ -1,0 +1,20 @@
+{
+  "interpretation": "The user is asking for the net margin of Apple Inc. over the last five fiscal years.",
+  "companies": [
+    "Apple Inc."
+  ],
+  "metrics": [],
+  "formulas": [
+    "net_margin"
+  ],
+  "num_years": 5,
+  "fiscal_years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "is_advice_request": false,
+  "out_of_scope_parts": []
+}

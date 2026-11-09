@@ -1,0 +1,25 @@
+{
+  "turn": 2,
+  "original": "And what about its net margin?",
+  "composed": "[Conversation context, supplied by the research tool from the previous question. It is not part of the user's question and contains no financial data.]\n- Use it only if the user's question refers to it (for example \"it\", \"the same company\", or no company named).\n- A company named in the user's question takes precedence: do not add the companies below unless the user's question asks to compare with them or relate to them.\n- Resolve every company you use with resolve_company, as usual.\nCompanies researched in the previous question: Apple Inc. (AAPL)\nMetrics shown then: revenue\nFiscal years shown then: 2021, 2022, 2023, 2024, 2025\n[Current question from the user]\nAnd what about its net margin?",
+  "context_offered": {
+    "companies": [
+      {
+        "company_id": "0000320193",
+        "name": "Apple Inc.",
+        "ticker": "AAPL"
+      }
+    ],
+    "metrics": [
+      "revenue"
+    ],
+    "formulas": [],
+    "fiscal_years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  }
+}

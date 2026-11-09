@@ -1,0 +1,37 @@
+{
+  "title": "Financial Overview of Tesla, Inc.",
+  "summary": "I cannot provide investment advice or recommendations regarding whether to buy Tesla stock. The following overview provides factual financial data from the company's recent SEC filings to assist in your research.",
+  "findings": [
+    {
+      "text": "Tesla's annual revenue reached $94.83 billion in 2025, following a period where revenue was $97.69 billion in 2024 and $96.77 billion in 2023.",
+      "source_ids": [
+        "S4"
+      ]
+    },
+    {
+      "text": "The company's net income has declined over the last three years, moving from $15.00 billion in 2023 to $7.09 billion in 2024, and reaching $3.79 billion in 2025.",
+      "source_ids": [
+        "S4"
+      ]
+    },
+    {
+      "text": "Net margin has decreased significantly, falling from 15.50% in 2023 to 7.26% in 2024 and 4.00% in 2025.",
+      "source_ids": [
+        "S4"
+      ]
+    },
+    {
+      "text": "Revenue growth has slowed in recent years, with the company reporting 18.80% growth in 2023, 0.95% in 2024, and a decline of -2.93% in 2025.",
+      "source_ids": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "text": "Operating cash flow remained relatively stable in recent years, reported at $13.26 billion in 2023, $14.92 billion in 2024, and $14.75 billion in 2025.",
+      "source_ids": [
+        "S4"
+      ]
+    }
+  ]
+}

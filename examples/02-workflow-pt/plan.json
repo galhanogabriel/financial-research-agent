@@ -1,0 +1,18 @@
+{
+  "interpretation": "Analyze the revenue and net margin trends for Apple over the last three fiscal years.",
+  "companies": [
+    "Apple"
+  ],
+  "metrics": [
+    "revenue",
+    "net_income"
+  ],
+  "formulas": [
+    "net_margin",
+    "revenue_growth_yoy"
+  ],
+  "num_years": 3,
+  "fiscal_years": [],
+  "is_advice_request": false,
+  "out_of_scope_parts": []
+}

@@ -1,0 +1,12 @@
+{"t_ms": 765, "event": "run_start", "question": "Como evoluíram a receita e a margem líquida da Apple nos últimos 3 anos fiscais?", "lang": "pt", "model": "gemini-3.1-flash-lite", "provider": "sec_edgar", "mode": "workflow"}
+{"t_ms": 44156, "event": "retry", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.82}
+{"t_ms": 48562, "event": "llm_call", "step": "plan", "model": "gemini-3.1-flash-lite", "finish_reason": "stop", "input_tokens": 853, "output_tokens": 106, "reasoning_tokens": 0, "cached_input_tokens": 0, "latency_ms": 47797, "cost_usd": 0.00037224999999999997}
+{"t_ms": 48562, "event": "plan", "interpretation": "Analyze the revenue and net margin trends for Apple over the last three fiscal years.", "companies": ["Apple"], "metrics": ["revenue", "net_income"], "formulas": ["net_margin", "revenue_growth_yoy"], "num_years": 3, "fiscal_years": [], "is_advice_request": false, "out_of_scope_parts": []}
+{"t_ms": 48562, "event": "http_get", "url": "https://www.sec.gov/files/company_tickers.json", "cache": "hit"}
+{"t_ms": 48640, "event": "resolve_company", "query": "Apple", "status": "found", "company": "Apple Inc.", "candidates": []}
+{"t_ms": 48656, "event": "http_get", "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json", "cache": "hit"}
+{"t_ms": 48719, "event": "execute", "companies": ["Apple Inc."], "sources": 2, "limitations": []}
+{"t_ms": 49140, "event": "retry", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.94}
+{"t_ms": 55640, "event": "llm_call", "step": "write", "model": "gemini-3.1-flash-lite", "finish_reason": "stop", "input_tokens": 1498, "output_tokens": 422, "reasoning_tokens": 0, "cached_input_tokens": 0, "latency_ms": 6921, "cost_usd": 0.0010075}
+{"t_ms": 55640, "event": "validation", "attempt": 1, "ok": true, "numbers_checked": 12, "dates_checked": 0, "issues": []}
+{"t_ms": 55672, "event": "run_end", "llm_calls": 2, "input_tokens": 2351, "output_tokens": 528, "cost_usd": 0.00137975, "validation_ok": true}

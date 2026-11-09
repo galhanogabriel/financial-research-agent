@@ -1,0 +1,726 @@
+{
+  "question": "How did Apple's revenue, net income and net margin evolve over the last 5 fiscal years?",
+  "lang": "en",
+  "plan": {
+    "interpretation": "Analyze the trend of Apple's revenue, net income, and net margin over the past five fiscal years.",
+    "companies": [
+      "Apple"
+    ],
+    "metrics": [
+      "revenue",
+      "net_income"
+    ],
+    "formulas": [
+      "net_margin",
+      "revenue_growth_yoy",
+      "net_income_growth_yoy"
+    ],
+    "num_years": 5,
+    "fiscal_years": [],
+    "is_advice_request": false,
+    "out_of_scope_parts": []
+  },
+  "data": {
+    "resolutions": [
+      {
+        "query": "Apple",
+        "status": "found",
+        "company": {
+          "source": "sec_edgar",
+          "source_company_id": "0000320193",
+          "name": "Apple Inc.",
+          "tickers": [
+            "AAPL"
+          ]
+        },
+        "candidates": []
+      }
+    ],
+    "companies": [
+      {
+        "company": {
+          "source": "sec_edgar",
+          "source_company_id": "0000320193",
+          "name": "Apple Inc.",
+          "tickers": [
+            "AAPL"
+          ]
+        },
+        "fiscal_years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "metrics": {
+          "revenue": {
+            "metric": "revenue",
+            "status": "ok",
+            "values": [
+              {
+                "fiscal_year": 2020,
+                "period_start": "2019-09-29",
+                "period_end": "2020-09-26",
+                "value": 274515000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-22-000108",
+                  "filed": "2022-10-28",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/0000320193-22-000108-index.htm"
+                }
+              },
+              {
+                "fiscal_year": 2021,
+                "period_start": "2020-09-27",
+                "period_end": "2021-09-25",
+                "value": 365817000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-23-000106",
+                  "filed": "2023-11-03",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/0000320193-23-000106-index.htm"
+                }
+              },
+              {
+                "fiscal_year": 2022,
+                "period_start": "2021-09-26",
+                "period_end": "2022-09-24",
+                "value": 394328000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-24-000123",
+                  "filed": "2024-11-01",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/0000320193-24-000123-index.htm"
+                }
+              },
+              {
+                "fiscal_year": 2023,
+                "period_start": "2022-09-25",
+                "period_end": "2023-09-30",
+                "value": 383285000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-25-000079",
+                  "filed": "2025-10-31",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+                }
+              },
+              {
+                "fiscal_year": 2024,
+                "period_start": "2023-10-01",
+                "period_end": "2024-09-28",
+                "value": 391035000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-25-000079",
+                  "filed": "2025-10-31",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+                }
+              },
+              {
+                "fiscal_year": 2025,
+                "period_start": "2024-09-29",
+                "period_end": "2025-09-27",
+                "value": 416161000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-25-000079",
+                  "filed": "2025-10-31",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+                }
+              }
+            ],
+            "concepts_tried": [
+              "us-gaap:Revenues",
+              "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax",
+              "us-gaap:SalesRevenueNet",
+              "us-gaap:SalesRevenueGoodsNet"
+            ],
+            "detail": null
+          },
+          "net_income": {
+            "metric": "net_income",
+            "status": "ok",
+            "values": [
+              {
+                "fiscal_year": 2020,
+                "period_start": "2019-09-29",
+                "period_end": "2020-09-26",
+                "value": 57411000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:NetIncomeLoss",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-22-000108",
+                  "filed": "2022-10-28",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/0000320193-22-000108-index.htm"
+                }
+              },
+              {
+                "fiscal_year": 2021,
+                "period_start": "2020-09-27",
+                "period_end": "2021-09-25",
+                "value": 94680000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:NetIncomeLoss",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-23-000106",
+                  "filed": "2023-11-03",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/0000320193-23-000106-index.htm"
+                }
+              },
+              {
+                "fiscal_year": 2022,
+                "period_start": "2021-09-26",
+                "period_end": "2022-09-24",
+                "value": 99803000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:NetIncomeLoss",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-24-000123",
+                  "filed": "2024-11-01",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/0000320193-24-000123-index.htm"
+                }
+              },
+              {
+                "fiscal_year": 2023,
+                "period_start": "2022-09-25",
+                "period_end": "2023-09-30",
+                "value": 96995000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:NetIncomeLoss",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-25-000079",
+                  "filed": "2025-10-31",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+                }
+              },
+              {
+                "fiscal_year": 2024,
+                "period_start": "2023-10-01",
+                "period_end": "2024-09-28",
+                "value": 93736000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:NetIncomeLoss",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-25-000079",
+                  "filed": "2025-10-31",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+                }
+              },
+              {
+                "fiscal_year": 2025,
+                "period_start": "2024-09-29",
+                "period_end": "2025-09-27",
+                "value": 112010000000.0,
+                "currency": "USD",
+                "concept": "us-gaap:NetIncomeLoss",
+                "source": {
+                  "provider": "sec_edgar",
+                  "company_id": "0000320193",
+                  "company_name": "Apple Inc.",
+                  "form": "10-K",
+                  "accession": "0000320193-25-000079",
+                  "filed": "2025-10-31",
+                  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+                }
+              }
+            ],
+            "concepts_tried": [
+              "us-gaap:NetIncomeLoss",
+              "us-gaap:ProfitLoss"
+            ],
+            "detail": null
+          }
+        },
+        "formulas": {
+          "net_margin": {
+            "formula": "net_margin",
+            "definition": "net_income / revenue",
+            "display": "percent",
+            "values": [
+              {
+                "fiscal_year": 2021,
+                "status": "ok",
+                "value": 0.2588179335569424,
+                "inputs": [
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2021,
+                    "value": 94680000000.0,
+                    "accession": "0000320193-23-000106"
+                  },
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2021,
+                    "value": 365817000000.0,
+                    "accession": "0000320193-23-000106"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2022,
+                "status": "ok",
+                "value": 0.2530964070519973,
+                "inputs": [
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2022,
+                    "value": 99803000000.0,
+                    "accession": "0000320193-24-000123"
+                  },
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2022,
+                    "value": 394328000000.0,
+                    "accession": "0000320193-24-000123"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2023,
+                "status": "ok",
+                "value": 0.2530623426432028,
+                "inputs": [
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2023,
+                    "value": 96995000000.0,
+                    "accession": "0000320193-25-000079"
+                  },
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2023,
+                    "value": 383285000000.0,
+                    "accession": "0000320193-25-000079"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2024,
+                "status": "ok",
+                "value": 0.23971255769943867,
+                "inputs": [
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2024,
+                    "value": 93736000000.0,
+                    "accession": "0000320193-25-000079"
+                  },
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2024,
+                    "value": 391035000000.0,
+                    "accession": "0000320193-25-000079"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2025,
+                "status": "ok",
+                "value": 0.2691506412181824,
+                "inputs": [
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2025,
+                    "value": 112010000000.0,
+                    "accession": "0000320193-25-000079"
+                  },
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2025,
+                    "value": 416161000000.0,
+                    "accession": "0000320193-25-000079"
+                  }
+                ],
+                "note": null
+              }
+            ]
+          },
+          "revenue_growth_yoy": {
+            "formula": "revenue_growth_yoy",
+            "definition": "revenue(year) / revenue(previous year) − 1",
+            "display": "percent",
+            "values": [
+              {
+                "fiscal_year": 2021,
+                "status": "ok",
+                "value": 0.33259384733074704,
+                "inputs": [
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2021,
+                    "value": 365817000000.0,
+                    "accession": "0000320193-23-000106"
+                  },
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2020,
+                    "value": 274515000000.0,
+                    "accession": "0000320193-22-000108"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2022,
+                "status": "ok",
+                "value": 0.0779378760418461,
+                "inputs": [
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2022,
+                    "value": 394328000000.0,
+                    "accession": "0000320193-24-000123"
+                  },
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2021,
+                    "value": 365817000000.0,
+                    "accession": "0000320193-23-000106"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2023,
+                "status": "ok",
+                "value": -0.02800460530319937,
+                "inputs": [
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2023,
+                    "value": 383285000000.0,
+                    "accession": "0000320193-25-000079"
+                  },
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2022,
+                    "value": 394328000000.0,
+                    "accession": "0000320193-24-000123"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2024,
+                "status": "ok",
+                "value": 0.02021994077514111,
+                "inputs": [
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2024,
+                    "value": 391035000000.0,
+                    "accession": "0000320193-25-000079"
+                  },
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2023,
+                    "value": 383285000000.0,
+                    "accession": "0000320193-25-000079"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2025,
+                "status": "ok",
+                "value": 0.06425511782832749,
+                "inputs": [
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2025,
+                    "value": 416161000000.0,
+                    "accession": "0000320193-25-000079"
+                  },
+                  {
+                    "metric": "revenue",
+                    "fiscal_year": 2024,
+                    "value": 391035000000.0,
+                    "accession": "0000320193-25-000079"
+                  }
+                ],
+                "note": null
+              }
+            ]
+          },
+          "net_income_growth_yoy": {
+            "formula": "net_income_growth_yoy",
+            "definition": "net_income(year) / net_income(previous year) − 1",
+            "display": "percent",
+            "values": [
+              {
+                "fiscal_year": 2021,
+                "status": "ok",
+                "value": 0.649161310550243,
+                "inputs": [
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2021,
+                    "value": 94680000000.0,
+                    "accession": "0000320193-23-000106"
+                  },
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2020,
+                    "value": 57411000000.0,
+                    "accession": "0000320193-22-000108"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2022,
+                "status": "ok",
+                "value": 0.05410857625686516,
+                "inputs": [
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2022,
+                    "value": 99803000000.0,
+                    "accession": "0000320193-24-000123"
+                  },
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2021,
+                    "value": 94680000000.0,
+                    "accession": "0000320193-23-000106"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2023,
+                "status": "ok",
+                "value": -0.02813542679077785,
+                "inputs": [
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2023,
+                    "value": 96995000000.0,
+                    "accession": "0000320193-25-000079"
+                  },
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2022,
+                    "value": 99803000000.0,
+                    "accession": "0000320193-24-000123"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2024,
+                "status": "ok",
+                "value": -0.033599670086086886,
+                "inputs": [
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2024,
+                    "value": 93736000000.0,
+                    "accession": "0000320193-25-000079"
+                  },
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2023,
+                    "value": 96995000000.0,
+                    "accession": "0000320193-25-000079"
+                  }
+                ],
+                "note": null
+              },
+              {
+                "fiscal_year": 2025,
+                "status": "ok",
+                "value": 0.1949517794657336,
+                "inputs": [
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2025,
+                    "value": 112010000000.0,
+                    "accession": "0000320193-25-000079"
+                  },
+                  {
+                    "metric": "net_income",
+                    "fiscal_year": 2024,
+                    "value": 93736000000.0,
+                    "accession": "0000320193-25-000079"
+                  }
+                ],
+                "note": null
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "sources": {
+      "S1": {
+        "provider": "sec_edgar",
+        "company_id": "0000320193",
+        "company_name": "Apple Inc.",
+        "form": "10-K",
+        "accession": "0000320193-22-000108",
+        "filed": "2022-10-28",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/0000320193-22-000108-index.htm"
+      },
+      "S2": {
+        "provider": "sec_edgar",
+        "company_id": "0000320193",
+        "company_name": "Apple Inc.",
+        "form": "10-K",
+        "accession": "0000320193-23-000106",
+        "filed": "2023-11-03",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/0000320193-23-000106-index.htm"
+      },
+      "S3": {
+        "provider": "sec_edgar",
+        "company_id": "0000320193",
+        "company_name": "Apple Inc.",
+        "form": "10-K",
+        "accession": "0000320193-24-000123",
+        "filed": "2024-11-01",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/0000320193-24-000123-index.htm"
+      },
+      "S4": {
+        "provider": "sec_edgar",
+        "company_id": "0000320193",
+        "company_name": "Apple Inc.",
+        "form": "10-K",
+        "accession": "0000320193-25-000079",
+        "filed": "2025-10-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+      }
+    },
+    "source_facts": {
+      "S1": [
+        "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax FY2020",
+        "us-gaap:NetIncomeLoss FY2020"
+      ],
+      "S2": [
+        "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax FY2021",
+        "us-gaap:NetIncomeLoss FY2021"
+      ],
+      "S3": [
+        "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax FY2022",
+        "us-gaap:NetIncomeLoss FY2022"
+      ],
+      "S4": [
+        "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax FY2023",
+        "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax FY2024",
+        "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax FY2025",
+        "us-gaap:NetIncomeLoss FY2023",
+        "us-gaap:NetIncomeLoss FY2024",
+        "us-gaap:NetIncomeLoss FY2025"
+      ]
+    },
+    "limitations": []
+  },
+  "written": {
+    "title": "Financial Performance Overview for Apple Inc.",
+    "summary": "Over the last five fiscal years, Apple Inc. experienced fluctuations in its revenue and net income, ultimately reaching its highest levels in fiscal year 2025. The company's net margin remained relatively stable throughout this period, ranging from a low of 23.97% to a high of 26.92%.",
+    "findings": [
+      {
+        "text": "Apple's revenue grew from $365.82 billion in fiscal year 2021 to $416.16 billion in fiscal year 2025.",
+        "source_ids": [
+          "S2",
+          "S4"
+        ]
+      },
+      {
+        "text": "Net income followed a similar trend, rising from $94.68 billion in fiscal year 2021 to $112.01 billion in fiscal year 2025.",
+        "source_ids": [
+          "S2",
+          "S4"
+        ]
+      },
+      {
+        "text": "The company reported a net margin of 25.88% in fiscal year 2021, which moved to 25.31% in fiscal year 2022 and 2023, declined to 23.97% in fiscal year 2024, and reached 26.92% in fiscal year 2025.",
+        "source_ids": [
+          "S2",
+          "S3",
+          "S4"
+        ]
+      },
+      {
+        "text": "Revenue reached a low point of $383.29 billion in fiscal year 2023 before recovering to $391.04 billion in fiscal year 2024 and $416.16 billion in fiscal year 2025.",
+        "source_ids": [
+          "S4"
+        ]
+      },
+      {
+        "text": "Net income experienced a decline in fiscal year 2023 and 2024, recording $97.00 billion and $93.74 billion respectively, before increasing to $112.01 billion in fiscal year 2025.",
+        "source_ids": [
+          "S4"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "ok": true,
+    "numbers_checked": 16,
+    "issues": []
+  },
+  "meta": {
+    "model": "gemini-3.1-flash-lite",
+    "input_tokens": 3105,
+    "output_tokens": 674,
+    "cost_usd": 0.0017872499999999998,
+    "generated": "2026-10-16 16:13 Hora oficial do Brasil"
+  }
+}

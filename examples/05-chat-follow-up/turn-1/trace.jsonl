@@ -1,0 +1,17 @@
+{"t_ms": 828, "event": "run_start", "question": "How did Apple's revenue evolve over the last 5 fiscal years?", "lang": "en", "model": "gemini-3.1-flash-lite", "provider": "sec_edgar", "mode": "agent", "chat": {"turn": 1, "composed": "How did Apple's revenue evolve over the last 5 fiscal years?", "context_offered": false}}
+{"t_ms": 2484, "event": "retry", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.95}
+{"t_ms": 9844, "event": "llm_call", "step": "loop_1", "model": "gemini-3.1-flash-lite", "finish_reason": "tool_calls", "input_tokens": 2120, "output_tokens": 16, "reasoning_tokens": 0, "cached_input_tokens": 0, "latency_ms": 9016, "cost_usd": 0.000554}
+{"t_ms": 9844, "event": "http_get", "url": "https://www.sec.gov/files/company_tickers.json", "cache": "hit"}
+{"t_ms": 9953, "event": "tool_call", "turn": 1, "call_id": "call_637457", "name": "resolve_company", "arguments": "{\"query\":\"Apple\"}", "status": "ok", "kind": null}
+{"t_ms": 15875, "event": "llm_call", "step": "loop_2", "model": "gemini-3.1-flash-lite", "finish_reason": "tool_calls", "input_tokens": 2182, "output_tokens": 40, "reasoning_tokens": 0, "cached_input_tokens": 0, "latency_ms": 5922, "cost_usd": 0.0006055}
+{"t_ms": 16469, "event": "http_get", "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json", "cache": "miss", "status": 200, "bytes": 3789099, "duration_ms": 500}
+{"t_ms": 17031, "event": "tool_call", "turn": 2, "call_id": "call_418739", "name": "get_financials", "arguments": "{\"metrics\":[\"revenue\"],\"company_id\":\"0000320193\",\"num_years\":5}", "status": "ok", "kind": null}
+{"t_ms": 30016, "event": "llm_call", "step": "loop_3", "model": "gemini-3.1-flash-lite", "finish_reason": "tool_calls", "input_tokens": 2458, "output_tokens": 42, "reasoning_tokens": 0, "cached_input_tokens": 0, "latency_ms": 12985, "cost_usd": 0.0006775}
+{"t_ms": 30156, "event": "tool_call", "turn": 3, "call_id": "call_715656", "name": "finish_research", "arguments": "{\"is_advice_request\":false,\"interpretation\":\"The user is asking for the revenue trend of Apple Inc. over the last five fiscal years.\"}", "status": "ok", "kind": null}
+{"t_ms": 30156, "event": "loop_end", "ending": "finished", "model_calls": 3, "clarification": null}
+{"t_ms": 30391, "event": "adapted", "companies": ["Apple Inc."], "sources": 3, "limitations": []}
+{"t_ms": 37203, "event": "retry", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "attempt": 1, "reason": "SourceUnavailable", "delay_s": 2.07}
+{"t_ms": 44250, "event": "llm_call", "step": "write", "model": "gemini-3.1-flash-lite", "finish_reason": "stop", "input_tokens": 931, "output_tokens": 358, "reasoning_tokens": 0, "cached_input_tokens": 0, "latency_ms": 13781, "cost_usd": 0.00076975}
+{"t_ms": 44266, "event": "validation", "attempt": 1, "ok": true, "numbers_checked": 7, "dates_checked": 0, "issues": []}
+{"t_ms": 44281, "event": "run_end", "llm_calls": 4, "input_tokens": 7691, "output_tokens": 456, "cost_usd": 0.00260675, "validation_ok": true}
+{"t_ms": 44281, "event": "chat_turn", "used": [], "new": ["Apple Inc."], "precedence_review": false, "context_update": "replaced", "transition": null, "state": "IDLE"}
