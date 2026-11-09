@@ -50,6 +50,7 @@ uv run fra cache clear                   # delete the HTTP cache
 uv run python evals/run_evals.py [--mode workflow|agent|both] [--repeat 3] [--pause 10]   # live eval campaign (uses the LLM API; $0.20 eval budget)
 uv run python evals/rescore.py evals/results/<file>.json   # re-score a recorded result file offline from ./runs
 uv run python evals/report.py evals/results/<file>.json   # per-case breakdown; for campaign files also the acceptance criteria
+uv run python evals/reliability_profile.py   # offline: retries, latency and estimated cost from ./runs traces; prints Markdown, writes nothing
 uv run python evals/probe_tool_calling.py   # live check of the provider's tool calling (2 LLM calls, toy tool)
 uv run python evals/probe_tool_schemas.py   # live check that the provider accepts the real tool schemas (1 LLM call)
 uv run python evals/probe_reasoning_effort.py   # live check of how the provider treats reasoning_effort (2 LLM calls, toy tool)
