@@ -82,3 +82,10 @@ def test_years_counts_and_labels_are_ignored():
 def test_portuguese_thousands_separator():
     (m,) = parse_numbers("US$ 391.035.000.000", "pt")
     assert m.value == 391_035_000_000
+
+
+def test_unknown_source_cited_in_the_summary_is_flagged(data):
+    # Findings and the summary are checked by separate loops; this covers the summary one.
+    result = validate(report(Finding(text="Revenue grew.", source_ids=["S1"]), summary="See [S9]."), data, "en")
+    assert result.citation_errors == ["Summary cites unknown source: S9"]
+    assert not result.ok
