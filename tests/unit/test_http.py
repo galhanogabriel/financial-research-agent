@@ -2,7 +2,8 @@ import httpx
 import pytest
 
 from fra.data.http import HttpClient, ResponseCache, send_with_retries
-from fra.errors import AuthError, HostNotAllowed, InvalidRequest, NotFound, QuotaExhausted, RateLimited
+from fra.errors import (AuthError, HostNotAllowed, InvalidRequest, NotFound, QuotaExhausted, RateLimited,
+                        RequestTimeout, SourceFormatError, SourceUnavailable)
 
 
 def make_client(handler, tmp_path=None, **kwargs):
@@ -138,3 +139,67 @@ def test_no_cache_flag(tmp_path):
     client.get_json("https://data.sec.gov/x.json", ttl_seconds=60)
     client.get_json("https://data.sec.gov/x.json", ttl_seconds=60)
     assert len(calls) == 2
+
+
+# --- S2 WS3: paths that raise instead of returning a response -------------------------
+
+URL = "https://data.sec.gov/x.json"
+
+
+def test_timeout_is_retried_then_succeeds():
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) == 1:
+            raise httpx.ReadTimeout("slow", request=request)
+        return httpx.Response(200, json={"n": 1})
+
+    events = []
+    assert make_client(handler, on_event=events.append).get_json(URL, ttl_seconds=60) == {"n": 1}
+    assert len(calls) == 2
+    assert [e["reason"] for e in events if e["event"] == "retry"] == ["RequestTimeout"]
+
+
+def test_timeouts_end_in_request_timeout_after_four_attempts():
+    calls = []
+
+    def send():
+        calls.append(1)
+        raise httpx.ConnectTimeout("no answer")
+
+    with pytest.raises(RequestTimeout) as exc:
+        send_with_retries(send, url=URL, sleep=lambda s: None)
+    assert len(calls) == 4  # the first attempt plus max_retries=3
+    assert isinstance(exc.value.__cause__, httpx.ConnectTimeout)
+
+
+def test_network_errors_are_retried_then_raise_source_unavailable():
+    calls, events = [], []
+
+    def send():
+        calls.append(1)
+        raise httpx.ConnectError("connection refused")
+
+    with pytest.raises(SourceUnavailable, match="Network error") as exc:
+        send_with_retries(send, url=URL, sleep=lambda s: None, on_event=events.append)
+    assert len(calls) == 4
+    assert [e["reason"] for e in events] == ["SourceUnavailable"] * 3
+    assert exc.value.status is None  # a network error has no HTTP status, unlike a 503
+
+
+def test_retry_after_given_as_a_date_falls_back_to_exponential_backoff():
+    # An HTTP date is valid Retry-After syntax; the client does not parse it and waits
+    # the normal backoff instead (2 s plus up to 1 s of jitter for the first retry).
+    delays = []
+    responses = iter([httpx.Response(503, headers={"Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT"}),
+                      httpx.Response(200, json={})])
+    send_with_retries(lambda: next(responses), url=URL, sleep=delays.append)
+    assert len(delays) == 1 and 2.0 <= delays[0] <= 3.0
+
+
+def test_invalid_json_raises_source_format_error_and_is_not_cached(tmp_path):
+    client = make_client(lambda request: httpx.Response(200, text="<html>maintenance</html>"), tmp_path)
+    with pytest.raises(SourceFormatError, match="not valid JSON"):
+        client.get_json(URL, ttl_seconds=60)
+    assert client.cache.get(URL, ttl_seconds=None) is None
