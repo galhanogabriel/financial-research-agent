@@ -1,9 +1,12 @@
 from datetime import date
 
+import pytest
+
 from fra.data.edgar import normalize
 from fra.data.edgar.provider import extract_annual_metrics
 from fra.data.provider import Company
-from tests.conftest import ACCN, M
+from fra.errors import SourceFormatError
+from tests.conftest import ACCN, M, duration_fact, usd
 
 COMPANY = Company(source="sec_edgar", source_company_id="0001234567", name="Example Corp", tickers=["EXMP"])
 
@@ -72,3 +75,36 @@ def test_dedupe_keeps_latest_filed():
 
 def test_fiscal_year_fallback_is_calendar_year():
     assert normalize.fiscal_year_for(date(2021, 12, 31), {}) == 2021
+
+
+# --- S2 WS3: malformed companyfacts and fiscal-year matching ---------------------------
+
+def test_companyfacts_without_facts_object_is_a_format_error():
+    with pytest.raises(SourceFormatError, match="no 'facts' object"):
+        normalize.parse_facts({"cik": 1234567, "entityName": "Example Corp"}, "us-gaap", "Revenues", "USD")
+
+
+def test_malformed_fact_row_is_a_format_error_naming_the_tag():
+    row = duration_fact(1000, 2023, 2023)
+    del row["val"]
+    facts = {"facts": {"us-gaap": {"Revenues": usd(row)}}}
+    with pytest.raises(SourceFormatError, match="us-gaap:Revenues"):
+        normalize.parse_facts(facts, "us-gaap", "Revenues", "USD")
+
+
+def test_row_with_malformed_date_is_skipped_when_labelling_fiscal_years():
+    bad = duration_fact(999, 2022, 2022, end="2022-13-45")
+    good = duration_fact(1000, 2023, 2023)
+    labels = normalize.fiscal_year_end_labels({"facts": {"us-gaap": {"Revenues": usd(bad, good)}}})
+    assert labels == {date(2023, 6, 30): 2023}
+
+
+def test_without_fiscal_year_labels_every_balance_date_is_accepted():
+    # Documented fallback: with nothing to compare against, keep the balance rather than drop all.
+    assert normalize.is_fiscal_year_end(date(2023, 3, 15), {}) is True
+
+
+def test_period_end_near_a_fiscal_year_end_takes_that_years_label():
+    # 52/53-week years: a period ending 2025-01-01 belongs to the fiscal year that ended
+    # 2024-12-29 (label 2024), not to calendar year 2025.
+    assert normalize.fiscal_year_for(date(2025, 1, 1), {date(2024, 12, 29): 2024}) == 2024
