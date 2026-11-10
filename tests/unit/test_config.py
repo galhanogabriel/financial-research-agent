@@ -11,6 +11,7 @@ import pytest
 from dotenv import dotenv_values
 
 from fra.config import Settings, load_settings
+from fra.errors import ConfigError
 
 ENV_EXAMPLE = Path(__file__).parents[2] / ".env.example"
 
@@ -54,3 +55,49 @@ def test_env_example_leaves_reasoning_effort_empty(env, tmp_path):
         if name not in ("SEC_USER_AGENT", "LLM_API_KEY"):
             env.delenv(name, raising=False)
     assert load_settings(env_file=copy).llm_reasoning_effort is None
+
+
+# --- S2 WS3: the setup errors a new user sees ------------------------------------------
+
+OPTIONAL = ("LLM_STRUCTURED_OUTPUT", "REPORT_LANGUAGE", "LLM_TIMEOUT_SECONDS", "MAX_COST_PER_RUN_USD")
+
+
+@pytest.fixture
+def clean_env(env):
+    """The `env` fixture's fake values, with every optional setting at its default."""
+    for name in OPTIONAL:
+        env.delenv(name, raising=False)
+    return env
+
+
+def test_sec_user_agent_must_be_set_and_contain_an_email(clean_env):
+    for value in (None, "Jane Doe"):
+        if value is None:
+            clean_env.delenv("SEC_USER_AGENT")
+        else:
+            clean_env.setenv("SEC_USER_AGENT", value)
+        with pytest.raises(ConfigError, match="SEC_USER_AGENT is required, with a contact email"):
+            load_settings(env_file=None)
+
+
+def test_llm_api_key_is_required_only_when_the_llm_is_used(clean_env):
+    clean_env.delenv("LLM_API_KEY")
+    with pytest.raises(ConfigError, match="LLM_API_KEY is required"):
+        load_settings(env_file=None)
+    assert load_settings(env_file=None, require_llm=False).llm_api_key == ""
+
+
+def test_every_invalid_choice_is_reported_in_one_error(clean_env):
+    clean_env.setenv("LLM_STRUCTURED_OUTPUT", "xml")
+    clean_env.setenv("REPORT_LANGUAGE", "fr")
+    with pytest.raises(ConfigError) as exc:
+        load_settings(env_file=None)
+    message = str(exc.value)
+    assert 'LLM_STRUCTURED_OUTPUT must be "json_schema" or "json_object".' in message
+    assert "REPORT_LANGUAGE must be one of ('en', 'pt')." in message
+
+
+def test_non_numeric_limits_are_reported(clean_env):
+    clean_env.setenv("LLM_TIMEOUT_SECONDS", "two minutes")
+    with pytest.raises(ConfigError, match="LLM_TIMEOUT_SECONDS and MAX_COST_PER_RUN_USD must be numbers"):
+        load_settings(env_file=None)
