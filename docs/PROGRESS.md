@@ -62,6 +62,13 @@ Always: frozen artifacts and tags untouched without Tier 3 approval; hard rules;
 - **WS3 done:** commits `1d57d39`, `93934bd`, `62d7671`, `ac6bd7d`, `0702b74`, merged into `master` by fast-forward at `0702b74` (owner-approved, 2026-11-10; no merge commit). CI on the branch: run `42867288555`, success, `861 passed in 5.90s`. CI on `master`: run `42879778080`, workflow "tests", success, `861 passed in 4.03s`. Tags, frozen paths and the local `runs/` unchanged; branch `milestone-v/s2-targeted-tests` kept.
 - **Open finding S2-F1 (owner decision: record only; no test, no fix in S2):** `fra.data.http.backoff_delay` passes a `Retry-After` value of a negative number or `nan` straight to `time.sleep`, which raises `ValueError` for both, so such a header would end a request with an untyped error instead of a retry. Found by reading the code and checked in plain Python; low severity (no recorded run contains such a header). Any fix is a runtime change (Tier 3) and needs a separate decision.
 
+### Next
+- **S2 is complete.** Next on the Milestone V plan: **S3**, the financial-correctness pilot. **Not started.** Its company list, method and classification rules need the owner's approval before any data collection begins (plan above).
+- Open items, each still awaiting its own owner decision. None is recorded as a prerequisite for S3, and none is part of S3's scope unless the owner adds it:
+  - **S2-F1** (`Retry-After` negative or `nan`): record only; any fix is Tier 3 (WS3 entry above);
+  - **the five uncovered areas** outside the approved WS3 list (`http.py` rate-limiter wait and cache clear, two validator branches, `config.llm_host`; WS3 "Excluded" above);
+  - **publication findings F1, F3, F5 and F7** (`docs/reviews/PUBLIC-READINESS-2026-10.md`): needed before any publication, which is itself a separate owner decision.
+
 ---
 
 ## 2026-10-21/22 — Phase 2.5 regression gate, T5 correction, merge into `master`
