@@ -786,3 +786,20 @@ The evaluation's record checks that they agree on every turn; in Step 4b they di
 4. Explain the difference between the precedence flag and the F3 expectation.
 5. Explain the three cost ledgers, the one-call overshoot, and why the figures are estimates.
 6. Read the Step 4b report and state its functional result, its operational result and three limits of the evidence.
+
+## Milestone V — Validation and portfolio readiness
+
+### 29. Who may read the filings, and why reading is gated (S3, D12)
+
+**The problem.** The S3 pilot checks FRA's figures against the filed statements. That check only means something if the person recording the "right" answer has not seen FRA's answer first. Someone who has seen 391,035 tends to find 391,035, and a reader who also knows which tag FRA used tends to judge that tag as fitting. This is anchoring, and the blind protocol (D9) exists to prevent it.
+
+**Why the reading is owner-only.** The owner records the ground truth by reading the filings by hand. Claude is excluded for two reasons. First, Claude has seen FRA's code and its concept mapping, and once the pilot runs it would also handle FRA's collected output, so its reading could not be blind. Second, any page Claude opens is a request made by the project's tooling, which the Tier 3 rule on live calls covers; automated reading would also blur the line with automated collection (D7), which is decided separately.
+
+**Why manual reading is still gated.** The tier policy puts "any live call" in Tier 3 and does not say whether a person reading sec.gov counts. Rather than assume an exception, the owner treated it as Tier 3 and approved a narrow scope (the pilot companies' annual filings and Inline XBRL viewers, and four candidates' cover pages) and a fixed duration (45 × 24 hours) that starts only when the owner activates it. Tying the period to an explicit activation, not to the date the decision was written down, means the clock cannot run out before the work starts. The regression gate is recorded as not applicable, with the reason, because reading changes nothing in the repository.
+
+**Limits.** The protocol reduces anchoring; it does not remove reading errors. Those are handled by the Apple control, by recording page and line for every value, and by re-checking every non-CORRECT cell and a random sample of CORRECT ones. The one non-blind step, the equivalence judgment when FRA's concept differs from the line's concept, is flagged in the results rather than hidden.
+
+**Explain it yourself**
+- Why must the ground truth be recorded before FRA's values are seen, and what could go wrong otherwise?
+- Give two reasons the reading is done by the owner and not by Claude.
+- Why does D12's 45-day period start at activation rather than when the decision was recorded?
