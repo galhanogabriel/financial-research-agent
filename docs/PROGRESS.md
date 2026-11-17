@@ -87,12 +87,52 @@ S3 is part of Milestone V, not Phase 3. The owner approved D1–D6, D8–D10 and
   - **Activation:** only by a separate, explicit owner instruction. This record, its commit and its recording date are not the activation. On activation, the activation timestamp (`America/Sao_Paulo`) and the expiry (activation timestamp + 45 × 24 hours) are recorded here, and only then does the period run. If the owner never activates D12, it stays inactive until a new owner decision.
   - **Activation timestamp:** none (not activated). **Expiry:** none (not calculated until activation).
   - **Tier 3 requirements for D12:** design and alternatives (options A and B) and explicit owner approval: done. ADR: not required (no hard rule changes). **Regression gate: not applicable to D12**, because the activity is manual reading by the owner and makes no repository, source-code or runtime change, so there is nothing for a gate to test; this applies to D12 only and is not a general exemption from the Tier 3 policy. Learning note: `docs/LEARNING_NOTES.md` §29.
+  - **Amendment D12-A1 (proposed scope extension for small-cap screening and pilot filing location):** only its item **B.2** (annual periods and screening window) is owner-approved; the rest of D12-A1 is pending. See "S3 pre-WS1 decisions recorded so far" below. D12's status above is unchanged.
 - **Open — D7 Live SEC collection: not approved.** The run (about 12 companyfacts requests) needs a separate explicit Tier 3 authorisation, including the run date and the as-of date.
 - **Open — D11 Frozen-evidence status of the pilot results:** undecided until results exist.
 - **Execution workstreams, each on its own branch and each needing its own authorisation:** WS1 pilot definition frozen before any collection (Tier 1/2); WS2 collection script and offline tests (Tier 2); WS3 live collection (Tier 3, D7); WS4 ground truth and classification by the owner (manual browsing only after D12 is activated); WS5 write-up (Tier 1). None has started.
 
+### S3 pre-WS1 decisions recorded so far (owner-approved 2026-11-17)
+Recorded so that these two approvals survive compaction and handoffs. This is a documentation record only: it authorises no workstream, no collection and no browsing. The approval date is not a D12 activation and assigns no D12 timestamp. **This entry records exactly two approvals; no other pre-WS1 item is recorded or approved by it.**
+
+- **C10 / J10 (line-selection guide, long-term debt): approved, wording verbatim.** The approval includes the G3 note fallback in J10(b). **J9 is unchanged** (and, like the rest of C10, still pending). J10 refers to G3, G4, G7, G1–G8 and J9, which remain pending; if any of them changes, J10 must be re-checked against it.
+  > **J10. Selecting the non-current debt total.** Lease liabilities (finance and operating) are disregarded throughout. They are never selected, never counted as a debt line, and never create a competing total. Debt components are never summed, and the year-by-year amounts in a maturity table are never added up (G4).
+  >
+  > **(a) Classified balance sheet: the face rule.** An eligible face line sits in non-current liabilities and is either (i) a printed subtotal of the non-current debt lines, or (ii) the only non-current debt line on the face. If exactly one face line is eligible, select it; the debt note is not consulted (G3).
+  >
+  > **(b) Debt-note rule.** Applies when the balance sheet is unclassified (J9), or when it is classified but no face line is eligible under (a) (G3: a note may supply a printed consolidated total the face lacks). An eligible note total is a single printed total in the debt note that is labelled or presented as consolidated debt that is non-current or due after one year, excluding current maturities.
+  >
+  > **(c) `not_presented`:** no line or total is eligible under the applicable rule, (a) or (b). The face label is recorded in `notes` (J9).
+  >
+  > **(d) `undeterminable`:** two or more lines or totals are eligible under the same applicable rule, their printed amounts differ, and G1–G8, J9 and this rule do not choose between them (G7). If the eligible totals print the same amount, select it and record every label; that is not a genuine conflict.
+  - **Example 1, `not_presented`:**
+    - An insurer's unclassified balance sheet shows one "Debt" line, so rule (b) applies.
+    - The debt note lists each borrowing, a "Total debt" that includes current maturities, and a maturity table by year.
+    - No total is labelled as non-current or due after one year, and the maturity years must not be added up.
+    - Result: `not_presented`, with "Debt" recorded in `notes`.
+  - **Example 2, `undeterminable`:**
+    - An unclassified balance sheet, so rule (b) applies.
+    - The debt note prints two consolidated totals: "Long-term debt due after one year, at carrying amount" and "Total principal due after one year". Their amounts differ.
+    - Both are eligible, and the guide doesn't say whether carrying amount or principal applies.
+    - Result: `undeterminable`.
+- **D12-A1 item B.2 (annual periods and screening window): approved, wording verbatim**, including three explicitly approved proposals: (1) the **earliest duplicate original 10-K** determines timeliness; (2) five consecutive annual periods use the **358–372-day** interval (365 ± 7; a pilot-selection rule, not FRA's runtime 350–380-day filter); (3) a **10-KT or a fiscal-year change** within the five latest periods is a **criterion 3a failure**. B.2 adds no browsing pages: it uses only the filing-history and filing-index pages of D12-A1 item B.3(a)–(b). The rest of D12-A1 (candidates and order, permitted pages, criteria 1–6 including 3a, 3b and 4, pilot filing location, evidence log, restrictions) remains **pending**, as does E2. The criteria referred to below are D1's six small-cap eligibility criteria as worded in D12-A1. The as-of date is the one D3 and D7 refer to.
+  > **B.2 Annual periods and screening window.**
+  > (i) From the filing-history list and filing-index pages, list every 10-K, 10-K/A and 10-KT filed on or before the as-of date, with its Filing Date and Period of Report.
+  > (ii) **Annual fiscal period:** each distinct Period of Report among the original **10-K** filings. A 10-K/A never creates a period. It is attached to the period whose Period of Report it carries, and is assessed only under criterion 3b. A 10-KT (transition report) is not an annual fiscal period.
+  > (iii) **Period filing:** for each period, the original 10-K. If two or more original 10-Ks carry the same Period of Report (a duplicate submission), the one with the earliest Filing Date is the period filing, and every accession is recorded. The period filing's cover and Filing Date are used for criteria 2 and 3a. A later 10-K/A does not change the period's Filing Date or Period of Report for criterion 3a.
+  > (iv) **The five latest periods:** the five most recent distinct annual fiscal periods. They are consecutive if each Period of Report falls 358–372 days (365 ± 7) after the one before it.
+  > (v) **Outcomes for criterion 3a(iii):**
+  > - **Fail:** the complete filing history shows fewer than five annual fiscal periods; or a 10-KT, or a gap outside 358–372 days (a fiscal-year change), falls within the five latest periods.
+  > - **Unverifiable:** the filing history cannot be viewed completely back to the fifth-latest period; or a 10-K/A carries a Period of Report matching no original 10-K.
+  > (vi) **Latest 10-K:** the period filing of the most recent annual fiscal period.
+  > (vii) **Screening window:** from the Period of Report of the fifth-latest annual fiscal period through the as-of date. It applies to criteria 3b and 4(iii).
+  > (viii) Any criterion that cannot be established from these pages is `unverifiable`, which counts as not met.
+  - **Relationship to other steps (owner-approved gate context; not part of B.2):** the as-of date is fixed when D7 is authorised and run, so screening can only happen after D7a and after D12 is activated. A candidate that passes screening becomes a pilot company only when the owner's selection is committed in WS1b; only then may D7b, if authorised, collect it.
+- **Still pending (not approved by this entry):** M1; C10 G1–G8, J1–J9 and J11, and the ambiguity defaults A-J1, A-J3 and A-J7; C11 (accuracy table, P1, P2, event rules, R2, R6); E2; the rest of D12-A1. D11 stays open until results exist.
+- **Authorisation boundary (unchanged):** WS1, WS2, WS3, WS4 and WS5 are not authorised or started. D7, including D7a and D7b, is not authorised. **D12 remains inactive**: approving D12-A1 or any part of it does not activate D12 and does not start its 45-day period. No activation timestamp or expiry is assigned.
+
 ### Next
-- **S2 is complete. S3 planning is complete** (decisions above); **no S3 execution workstream has started or is authorised.** Next: WS1, the pilot definition, once the owner authorises it. Live collection waits for D7; manual SEC browsing waits for the owner's activation of D12.
+- **S2 is complete. S3 planning is complete** (decisions above); **no S3 execution workstream has started or is authorised.** Two pre-WS1 decisions (J10, D12-A1 item B.2) are recorded above; the other pre-WS1 decisions are still pending. Next: WS1, the pilot definition, once the owner authorises it. Live collection waits for D7; manual SEC browsing waits for the owner's activation of D12.
 - Open items, each still awaiting its own owner decision. None is recorded as a prerequisite for S3, and none is part of S3's scope unless the owner adds it:
   - **S2-F1** (`Retry-After` negative or `nan`): record only; any fix is Tier 3 (WS3 entry above);
   - **the five uncovered areas** outside the approved WS3 list (`http.py` rate-limiter wait and cache clear, two validator branches, `config.llm_host`; WS3 "Excluded" above);
