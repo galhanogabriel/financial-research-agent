@@ -128,11 +128,100 @@ Recorded so that these two approvals survive compaction and handoffs. This is a 
   > (vii) **Screening window:** from the Period of Report of the fifth-latest annual fiscal period through the as-of date. It applies to criteria 3b and 4(iii).
   > (viii) Any criterion that cannot be established from these pages is `unverifiable`, which counts as not met.
   - **Relationship to other steps (owner-approved gate context; not part of B.2):** the as-of date is fixed when D7 is authorised and run, so screening can only happen after D7a and after D12 is activated. A candidate that passes screening becomes a pilot company only when the owner's selection is committed in WS1b; only then may D7b, if authorised, collect it.
-- **Still pending (not approved by this entry):** M1; C10 G1–G8, J1–J9 and J11, and the ambiguity defaults A-J1, A-J3 and A-J7; C11 (accuracy table, P1, P2, event rules, R2, R6); E2; the rest of D12-A1. D11 stays open until results exist.
+- **Still pending (not approved by this entry):** M1; C10 G1–G8, J1–J9 and J11, and the ambiguity defaults A-J1, A-J3 and A-J7; C11 (accuracy table, P1, P2, event rules, R2, R6); E2; the rest of D12-A1. D11 stays open until results exist. *(Status at 2026-11-17. M1, C10 G1–G8, J1–J9, J11, A-J1, A-J3, A-J7 and the C11 items listed here were approved on 2026-11-18: see the next entry. E2 and the rest of D12-A1 are still pending.)*
 - **Authorisation boundary (unchanged):** WS1, WS2, WS3, WS4 and WS5 are not authorised or started. D7, including D7a and D7b, is not authorised. **D12 remains inactive**: approving D12-A1 or any part of it does not activate D12 and does not start its 45-day period. No activation timestamp or expiry is assigned.
 
+### S3 pre-WS1 decisions K-0 to K-5 (owner-approved 2026-11-18)
+Recorded so that these approvals survive compaction and handoffs. Documentation only: **this approval does not authorise WS1** (which needs its own explicit Tier 2 authorisation), any other workstream, D7 (D7a, D7b) or any SEC activity, and it does not activate D12. J10 and D12-A1 item B.2 were approved and recorded in the previous entry and are **not** re-approved here. Sources of the wording: K-0 quotes the owner's own approval messages; K-1 to K-5 are the proposals of the consolidated pre-WS1 checkpoint, approved as proposed (K-5 with the owner's X6 qualification).
+
+**K-0. C1–C9, the C11 approach and E1 (approved earlier in conversation; recorded now, owner's wording):**
+- **C1:** "Indicators appear only in a secondary, unscored table. They are excluded from the 176 metric cells and all accuracy measures."
+- **C2:** "The as-of date is the D7a collection run date, expressed as a US Eastern calendar date. The actual date will be fixed in the separate D7 authorization."
+- **C3:** "Small-cap screening order is Utah Medical Products → Escalade → Ultralife → Lakeland Industries. Stop at the first candidate meeting all approved criteria. If none qualifies, do not substitute another company."
+- **C4:** "Recheck every non-CORRECT cell. Additionally, blindly re-read 20% of CORRECT cells, with a minimum of 10, capped at the available population. Use: `n = min(N, max(10, ceil(0.20 * N)))`. Draw deterministically with `random.Random(20261116).sample(sorted(correct_ids), n)`."
+- **C5:** "Shell receives both per-cell outcomes and a company-level negative-control verdict. No manual ground truth is needed if all negative-control conditions can be verified from the collected data." **Confirmed mapping:** each cell is OK if FRA reports `not_reported` and FAIL if FRA gives a figure; all 13 cells are INCONCLUSIVE if the HTTP, name or `ifrs-full` check fails; the company verdict is OK only if every check passes and all 13 cells are OK.
+- **C6:** "Hypotheses are risk factors, not predicted outcomes or scoring rules. Remove H-CAPEX." **Confirmed list:** H-CTRL+, H-CTRL−, H-BANK, H-INS, H-REIT, H-UTIL, H-5253, H-NCI, H-RECAST, H-NEGEQ, H-LOSS, H-SMALL and H-LTD, each to be written as a risk factor. *Gap:* the risk-factor wording of each hypothesis has not been drafted; WS1 drafts it for owner review, and no prediction wording is approved here.
+- **C7:** "WS1 is Tier 2: documentation, TOML, and offline tests, with no runtime changes."
+- **C8:** "Retain the already recorded CIKs. Do not re-read the cache without a specific reason."
+- **C9:** "Freeze using the commit SHA and SHA-256 hashes recorded in PROGRESS. Do not create an additional tag."
+- **C11 approach:** "The owner approved the proposed fiscal-year/period-based join-key approach." (Made operational by K-4.)
+- **E1:** "a filer relying on a valid extension fails the pilot's ordinary-timeliness criterion. Make explicit that this is a pilot-selection rule, not a claim that the filing was legally late." (Part of D12-A1 criterion 3a, whose remaining wording is still pending.)
+
+**K-1. M1: the D4 formulas are kept unchanged.** Numeric accuracy = (N_MATCH + N_CORRECT_ABSENT) ÷ scorable; strict accuracy = (CORRECT + CORRECT_MISSING) ÷ the same denominator. COINCIDENTAL_MATCH is correct for numeric accuracy and an error for strict accuracy. This keeps the two dimensions independent: N measures whether the number was extracted for the right cell, D whether FRA's concept fits the ground-truth line.
+
+**K-2. C10 line-selection guide: G1–G8, J1–J9, J11 and the per-metric table** (J10 was approved earlier; see the previous entry).
+- **G1** Use only the registrant's own consolidated statements. Never subsidiary-registrant statements in combined filings, parent-only schedules or segment tables.
+- **G2** Use the filing chosen by D3, and the column for the cell's period, including any recast or "as adjusted" column that filing presents.
+- **G3** Face first, then notes. A note may be used only for a printed consolidated total the face doesn't show. Never segment totals, MD&A, non-GAAP tables or "selected financial data".
+- **G4** No arithmetic. If no single printed line meets the definition, record `not_presented`. Never add, subtract or derive a figure.
+- **G5** Record the figure, sign, decimals and unit header verbatim. Dashes and blanks go in `presence`, never as 0.
+- **G6** `not_applicable`: the business model has no such concept. `not_presented`: the concept exists but no qualifying line is printed. Both are scored identically; the distinction is kept for reporting.
+- **G7** (as amended by X2, K-5) Two or more printed lines each plausibly meet the rule and the guide doesn't decide → `undeterminable` (AMBIGUOUS); describe the candidates in `notes`. If the plausible lines print the same amount, select it and record every label; that is not a genuine conflict.
+- **G8** Click the selected figure itself in Inline XBRL and record its concept, dimensions, scale and sign. Never search for a "better" fact.
+
+| J | Wording | Ambiguous example → outcome |
+|---|---|---|
+| J1 | "Select the printed total of operating revenues. If the face adds non-operating other income or equity-method income into a larger total, select the operating-revenue total above it." (Scope of "other income": X6, K-5.) | Face: "Sales and other operating revenues" → "Income from equity affiliates" → "Total revenues and other income". Select the first line. |
+| J2 | "For a bank, select the printed 'Total net revenue' (noninterest revenue plus net interest income). Gross interest income is never substituted. If no such total is printed, `not_presented`." | Face shows "Total noninterest revenue" and "Net interest income" but no total → `not_presented` (G4: no sum). |
+| J3 | "Select a line explicitly labelled operating income (or an equivalent wording) as printed, even if it appears below other income. Record the anomaly flag `oi_position`." (Equivalent wordings: A-J3.) | Face: … "Other income" → "Operating income" → "Interest expense". Select "Operating income" and set `oi_position`. |
+| J4 | "Select net income attributable to the parent, before preferred dividends. Never the 'available/applicable to common' line." | Face: "Net income", then "Net income applicable to common stockholders", no NCI line → select "Net income". |
+| J5 | "If no single consolidated operating cash flow total is printed, `not_presented` with anomaly `ocf_split`." | Face prints "…from continuing operations" and "…from discontinued operations" only → `not_presented`. |
+| J6 | "Capex is cash paid for PP&E the company uses in its own operations. Excluded: acquisitions of real estate or other income-producing properties, and development, redevelopment or improvement spending on property held for lease or sale. Included: construction or development spending on the company's own operating assets (a utility's plant, a manufacturer's factory), but only when it is part of the printed PP&E line. A separate development line that is not labelled as PP&E, next to a PP&E line, makes the cell `undeterminable` (G7). For a REIT, only a separately printed line for non-real-estate PP&E counts; otherwise `not_presented`." | A REIT's investing section shows "Investment in real estate", "Development of real estate" and "Improvements to real estate", with no PP&E line → `not_presented`. |
+| J7 | "If the only capex line's face label states that it includes software or other intangibles together with PP&E, and no PP&E-only amount is printed on the face or as a consolidated total in a note (G3), record `not_presented` with note `combined_ppe_software`. A generic label ('Capital expenditures') whose face label states no such combination is accepted." (Notes: A-J7.) | Face: "Purchases of property, equipment and software", and no note gives the PP&E-only amount → `not_presented`. |
+| J8 | "Select the printed parent equity total, preferred stock included when the printed parent total includes it. Never compute total equity − NCI." | Face: "Total [Company] stockholders' equity" (including preferred), then "Noncontrolling interests", then "Total equity" → select the first. |
+| J9 | "On an unclassified balance sheet, the face 'Long-term debt' line is not selected. Use a printed non-current total from the debt note; otherwise `not_presented`. Record the face label in notes." | An insurer's balance sheet shows a single "Debt" line, and its note has a maturity table but no 'non-current' total → `not_presented`. |
+| J11 | "'Cash and due from banks' is not cash and cash equivalents: it is a subset (currency and non-interest-bearing balances due from banks) and excludes interest-bearing deposits and other cash equivalents. Unless the balance sheet prints a line labelled 'Cash and cash equivalents', a bank's cash cell is `not_presented`, with the printed cash lines' labels recorded in notes." | A bank's balance sheet shows "Cash and due from banks" and "Deposits with banks", with no subtotal → `not_presented`. |
+
+Per-metric table (descriptions in brackets quote `fra.data.provider.METRICS`):
+
+| Metric | Select | Never substitute | If absent | Rules |
+|---|---|---|---|---|
+| revenue ("Total revenue / net sales") | the income-statement total of operating revenues | segment sums; contract-revenue note figures when the face shows a larger total; totals that add other income or equity-method income | `not_presented` | J1, J2, A-J1, X6 |
+| gross_profit ("Revenue minus cost of revenue") | a printed gross profit or gross margin line, in currency | revenue − cost (G4); a percentage | `not_presented` / `not_applicable` (G6) | — |
+| operating_income ("EBIT-like") | a printed operating income (or equivalent) line | pre-tax income; computed EBIT; segment or adjusted figures | `not_presented` | J3, A-J3 |
+| net_income ("attributable to the parent") | the parent-attributable line, or "Net income" if the face shows no NCI split | including NCI; continuing operations only; "to common"; comprehensive income | `not_presented` | J4 |
+| operating_cash_flow ("Net cash … operating activities") | the single consolidated total | the continuing-operations subtotal | `not_presented` + anomaly | J5 |
+| capex ("Cash paid for PP&E") | the PP&E purchase line, verbatim (D4 compares magnitude) | total investing; acquisitions; separate intangibles or software lines; netted proceeds | `not_presented`; 2+ PP&E lines with no total → `undeterminable` | J6, J7, A-J7 |
+| total_assets | "Total assets" | parenthetical VIE totals | `not_presented` | — |
+| total_liabilities | a printed "Total liabilities" only | any sum or difference | `not_presented` | — |
+| stockholders_equity ("attributable to the parent") | the parent total, or total equity if the face shows no NCI | total equity including NCI; temporary equity | NCI shown but no parent subtotal → `not_presented` + anomaly | J8 |
+| current_assets | "Total current assets" | sums | unclassified balance sheet → `not_presented` | — |
+| current_liabilities | "Total current liabilities" | sums | same | — |
+| long_term_debt ("non-current portion") | the non-current long-term debt line, or a printed non-current total in the debt note | current maturities; total debt; leases; short-term borrowings; a sum of components | per approved J10 (c) and (d) | J9, J10 |
+| cash ("Cash and cash equivalents at year end") | the balance-sheet line "Cash and cash equivalents" | cash including restricted; cash plus investments; "Cash and due from banks"; "Deposits with banks" | `not_presented` | J11 |
+
+*Note on the long_term_debt row:* the proposed table's "If absent" cell read "`not_presented`; 2+ non-current debt lines with no subtotal → `undeterminable`". That text summarised an earlier J10 draft, which the approved J10 (previous entry) replaced; the cell therefore points to J10 instead. No rule changes.
+
+**K-3. Ambiguity defaults:**
+- **A-J1:** If the face prints revenue lines and only a total that adds other income or equity-method income, with no operating-revenue subtotal → `not_presented` (G4).
+- **A-J3:** The operating-income labels are a closed list: "Operating income (loss)", "Income (loss) from operations", "Earnings (loss) from operations", "Operating profit (loss)". Any other label → G7.
+- **A-J7:** The capex line's face label decides. A note saying a generic line includes software is ignored, and the flag `note_mentions_software` is set.
+
+**K-4. C11 (join and accuracy), approved as proposed:**
+- **Accuracy table:** **A1a**: right label, right period, number in tolerance → N_MATCH; CORRECT (D_FIT/EQ) or COINCIDENTAL_MATCH (D_MISFIT). **A1b**: right label and period, number off → N_MISMATCH (scale → sign → sign_scale → vintage → unexplained) → WRONG_VALUE / SOURCE_CONFLICT / DEFINITION_MISMATCH. **A2**: right label, wrong period → N_MISMATCH / year_label (+ `numeric_coincidence` if the number matches) → WRONG_VALUE or DEFINITION_MISMATCH. **B1**: no value under the label, but the period exists under another label → N_FALSE_ABSENT → FALSE_MISSING. **B2**: no value under the label, and not for that period anywhere → N_FALSE_ABSENT → FALSE_MISSING. **No ground-truth value:** FRA absent → CORRECT_MISSING; FRA present → N_SPURIOUS → DEFINITION_MISMATCH. **Undeterminable** → AMBIGUOUS. **Accuracy:** each cell counts according to M1; SOURCE_CONFLICT and AMBIGUOUS are left out of the denominator (X1).
+- **P1:** N_MATCH requires the right label, the right period (within 7 days) and the number within tolerance.
+- **P2:** Right label but wrong period → year_label straight away. This is an explicit exception to D4's "first that fits" order.
+- **Event rules:** At most one label event per cell (`label_wrong_period` or `label_shift`), in a separate table, never added to class counts, also aggregated by series (scope: X4).
+- **R2:** The pilot's own `period_tolerance_days = 7` (inclusive), not imported from FRA (FRA's `FYE_MATCH_TOLERANCE` is at `src/fra/data/edgar/normalize.py:34`).
+- **R6:** Apple's CORRECT cells are in the blind re-read population; CORRECT_MISSING cells are non-CORRECT and are re-checked.
+
+**K-5. X1–X6, approved as proposed (X6 with the owner's qualification):**
+- **X1 (bounds):** Let C = correct cells for the measure, S = scorable cells, E = AMBIGUOUS + SOURCE_CONFLICT. Lower bound = C ÷ (S + E), counting every excluded cell as an error. Upper bound = (C + E) ÷ (S + E), counting every excluded cell as correct. Computed for both measures, alongside the point value C ÷ S.
+- **X2 (G7 same amount):** Added to G7: "If the plausible lines print the same amount, select it and record every label; that is not a genuine conflict." (Shown in G7 above.)
+- **X3 (blind re-read disagreement):** A disagreement is adjudicated by the owner, with evidence, in `adjudication.csv` (`post_join=true`). Ground truth v1 is never edited. The write-up reports the re-read agreement rate and every change.
+- **X4 (event scope):** Label events are recorded only when the ground-truth presence is `value` or `zero`. For N_SPURIOUS cells, no event is recorded.
+- **X5 (D for absent FRA values):** When FRA has no value under the expected label: **D_CANDIDATE_GAP** if the ground-truth line's concept is not in FRA's candidate list for the metric; **D_FILTER_GAP** if it is in the list and present in the sealed snapshot, but FRA's annual or period filters dropped it; otherwise **D_NA** (including B1, where the problem is the label, not the candidates or filters). These are judged offline from the sealed snapshot, after the ground-truth freeze. The definition-fit rate counts only cells where FRA has a value under the expected label (A1a, A1b, A2).
+- **X6 (scope of "other income" in J1):** Lines presented inside the revenue section and labelled as revenue (including 'other revenues', fees, and investment gains shown within revenues) are part of operating revenue. The exclusion applies only to lines labelled 'other income', 'equity in earnings/income' of affiliates, or similar non-revenue income added below or beside the revenue items.
+  - **Owner's qualification (binding):** for revenue selection, the position and classification printed in the financial statement determine selection. The evaluator must not independently reinterpret the economic nature of a line item. Investment gains count as operating revenue when the filing presents them within the revenue section and identifies them as revenue, because of that printed presentation and not because of the evaluator's own economic view. Accordingly, "similar non-revenue income" means lines that the filing itself labels or presents as income outside the revenue items.
+
+**Still pending or deferred after this entry:**
+- **K-6, E2** (a completed restatement passes with `restatement_completed`), **K-7, the rest of D12-A1**, and **K-8, the workload acknowledgement**: deferred; not needed for WS1, needed before D12 activation.
+- **D11:** open until results exist.
+- **Gaps carried into WS1:** the risk-factor wording of the C6 hypotheses (drafted in WS1 for owner review).
+- **Authorisation boundary (unchanged):** WS1 needs its own explicit Tier 2 authorisation; WS2, WS3, WS4 (including WS4 preparation) and WS5 are not authorised or started. D7, including D7a and D7b, is not authorised. **D12 remains inactive**; no activation timestamp or expiry is assigned.
+
 ### Next
-- **S2 is complete. S3 planning is complete** (decisions above); **no S3 execution workstream has started or is authorised.** Two pre-WS1 decisions (J10, D12-A1 item B.2) are recorded above; the other pre-WS1 decisions are still pending. Next: WS1, the pilot definition, once the owner authorises it. Live collection waits for D7; manual SEC browsing waits for the owner's activation of D12.
+- **S2 is complete. S3 planning is complete** (decisions above); **no S3 execution workstream has started or is authorised.** The pre-WS1 decisions K-0 to K-5, J10 and D12-A1 item B.2 are recorded above; K-6 to K-8 (E2, the rest of D12-A1, the workload acknowledgement) are deferred. Next: WS1, the pilot definition, once the owner authorises it. Live collection waits for D7; manual SEC browsing waits for the owner's activation of D12.
 - Open items, each still awaiting its own owner decision. None is recorded as a prerequisite for S3, and none is part of S3's scope unless the owner adds it:
   - **S2-F1** (`Retry-After` negative or `nan`): record only; any fix is Tier 3 (WS3 entry above);
   - **the five uncovered areas** outside the approved WS3 list (`http.py` rate-limiter wait and cache clear, two validator branches, `config.llm_host`; WS3 "Excluded" above);
