@@ -1,0 +1,577 @@
+# S3 financial-correctness pilot: machine-readable definition, version 1.
+#
+# Frozen by its SHA-256, pinned in tests/unit/test_s3_pilot_definition.py and recorded in
+# docs/PROGRESS.md (C9: no tag). Never edit this file: a later change is a new file. A
+# small-cap-specific definition (WS1b) is a separate file named definition-v1-<suffix>.toml
+# that states base_definition_sha256 = the SHA-256 of this file (P6).
+#
+# Human-readable rules, sources and the hypothesis wording: docs/pilot/S3-PILOT-DEFINITION.md.
+# Decision IDs (D1-D12, C1-C11, K-0 to K-5, J1-J11, G1-G8, X1-X6, P3-P7, R2, R4, R6) refer to
+# docs/PROGRESS.md. The hypothesis wording is deliberately not in this file, so that its
+# review at CP2 cannot change this hash.
+
+schema = "fra-s3-pilot-definition"
+version = 1
+created = 2026-11-18
+
+[pilot]
+metrics_source = "fra.data.provider.METRICS"
+fy0_metric_count = 13
+fym4_metrics = ["revenue", "net_income", "operating_cash_flow"]
+headline_excludes = ["apple"]               # D1, D4: positive control reported separately
+out_of_scope_companies = ["shell"]          # D2, D5: negative control
+manual_ground_truth_excludes = ["shell"]    # C5
+
+[expected_counts]
+company_entries = 12
+in_scope_cells = 176
+small_cap_slot_cells = 16
+headline_cells_planned = 160
+headline_cells_if_slot_unfilled = 144       # P7
+out_of_scope_cells = 13
+valid_nd_pairs = 12                         # P3
+
+# ---------------------------------------------------------------------------------------
+# Companies (D1; CIKs as recorded in D1 and C8, not re-read). Hypotheses: B1.
+# ---------------------------------------------------------------------------------------
+
+[[company]]
+key = "apple"
+name = "Apple"
+cik = 320193
+role = "positive_control"
+stratum = "positive control"
+scope = "in_scope"
+headline = false
+manual_ground_truth = true
+hypotheses = ["H-CTRL+"]
+
+[[company]]
+key = "jpmorgan"
+name = "JPMorgan Chase"
+cik = 19617
+role = "stratum"
+stratum = "bank"
+scope = "in_scope"
+headline = true
+manual_ground_truth = true
+hypotheses = ["H-BANK"]
+
+[[company]]
+key = "progressive"
+name = "Progressive"
+cik = 80661
+role = "stratum"
+stratum = "insurer"
+scope = "in_scope"
+headline = true
+manual_ground_truth = true
+hypotheses = ["H-INS"]
+
+[[company]]
+key = "realty_income"
+name = "Realty Income"
+cik = 726728
+role = "stratum"
+stratum = "REIT"
+scope = "in_scope"
+headline = true
+manual_ground_truth = true
+hypotheses = ["H-REIT"]
+
+[[company]]
+key = "duke_energy"
+name = "Duke Energy"
+cik = 1326160
+role = "stratum"
+stratum = "utility"
+scope = "in_scope"
+headline = true
+manual_ground_truth = true
+hypotheses = ["H-UTIL"]
+
+[[company]]
+key = "target"
+name = "Target"
+cik = 27419
+role = "stratum"
+stratum = "52/53-week year ending in January"
+scope = "in_scope"
+headline = true
+manual_ground_truth = true
+hypotheses = ["H-5253"]
+
+[[company]]
+key = "chevron"
+name = "Chevron"
+cik = 93410
+role = "stratum"
+stratum = "energy, NCI"
+scope = "in_scope"
+headline = true
+manual_ground_truth = true
+hypotheses = ["H-NCI"]
+
+[[company]]
+key = "general_electric"
+name = "General Electric"
+cik = 40545
+role = "stratum"
+stratum = "spin-offs and recasts"
+scope = "in_scope"
+headline = true
+manual_ground_truth = true
+hypotheses = ["H-RECAST"]
+
+[[company]]
+key = "boeing"
+name = "Boeing"
+cik = 12927
+role = "stratum"
+stratum = "negative equity"
+scope = "in_scope"
+headline = true
+manual_ground_truth = true
+hypotheses = ["H-NEGEQ"]
+
+[[company]]
+key = "rivian"
+name = "Rivian"
+cik = 1874178
+role = "stratum"
+stratum = "losses"
+scope = "in_scope"
+headline = true
+manual_ground_truth = true
+hypotheses = ["H-LOSS"]
+
+[[company]]
+key = "small_cap_slot"
+name = "Small cap (slot, not selected)"
+cik = 0                                     # 0 = no company selected; filled only by WS1b (P6, P7)
+role = "small_cap_slot"
+stratum = "small cap"
+scope = "in_scope"
+headline = true
+manual_ground_truth = true
+hypotheses = ["H-SMALL"]
+
+[[company]]
+key = "shell"
+name = "Shell plc"
+cik = 1306965
+role = "negative_control"
+stratum = "negative control (20-F, IFRS)"
+scope = "out_of_scope"
+headline = false
+manual_ground_truth = false
+hypotheses = ["H-CTRL−"]
+
+# ---------------------------------------------------------------------------------------
+# Small-cap slot (D1 criteria, C3 order and stop rule, P6, P7)
+# ---------------------------------------------------------------------------------------
+
+[small_cap]
+slot_company = "small_cap_slot"
+selected = false
+screening_order = ["utah_medical", "escalade", "ultralife", "lakeland"]
+stop_rule = "stop_at_first_candidate_meeting_all_approved_criteria"
+substitute_allowed = false
+derived_definition_glob = "definition-v1-*.toml"
+derived_definition_requires = "base_definition_sha256"
+# P7: while unfilled, the 16 slot cells are placeholders. They receive no N, no D, no summary
+# class and no other result; they are outside the scored population and every denominator,
+# and are reported as unfilled. The structure and counts above do not change.
+placeholder_scored = false
+placeholder_classes_allowed = []
+
+[[small_cap.candidate]]
+key = "utah_medical"
+name = "Utah Medical Products"
+cik = 706698
+
+[[small_cap.candidate]]
+key = "escalade"
+name = "Escalade"
+cik = 33488
+
+[[small_cap.candidate]]
+key = "ultralife"
+name = "Ultralife"
+cik = 875657
+
+[[small_cap.candidate]]
+key = "lakeland"
+name = "Lakeland Industries"
+cik = 798081
+
+# ---------------------------------------------------------------------------------------
+# Periods (D2, D3, P4, R4, R2, P1, P2)
+# ---------------------------------------------------------------------------------------
+
+[periods]
+fy0_source = "dei:DocumentFiscalYearFocus"          # P4: FY0 is determined by fy_focus
+fy0_filing = "latest_10k_filed_on_or_before_as_of"  # the D3-selected latest 10-K
+fy0_fallback = "printed_fiscal_year_number_else_year_of_period_end_date"   # R4
+fy0_fallback_flag = "fy_focus_missing"              # R4
+fym4_offset_years = -4                               # P4: FYm4 = FY0 - 4
+period_tolerance_days = 7                            # R2, own value, not imported from FRA
+period_tolerance_inclusive = true
+as_of_date = "D7a collection run date, US Eastern calendar date (C2); fixed by the D7 authorisation"
+
+# ---------------------------------------------------------------------------------------
+# Classification (D4, K-4, X5, P3)
+# ---------------------------------------------------------------------------------------
+
+[classes]
+presence = ["value", "zero", "not_applicable", "not_presented", "undeterminable"]
+n = ["N_MATCH", "N_MISMATCH", "N_CORRECT_ABSENT", "N_FALSE_ABSENT", "N_SPURIOUS", "N_NA"]
+n_mismatch_subtypes = ["scale", "sign", "sign_scale", "year_label", "vintage", "unexplained"]
+n_mismatch_order = "first_that_fits"
+p2_year_label_first = true          # P2: right label, wrong period -> year_label straight away
+n_false_absent_subtypes = ["zero"]
+d = ["D_FIT", "D_EQUIVALENT", "D_MISFIT", "D_CANDIDATE_GAP", "D_FILTER_GAP", "D_NA"]
+d_misfit_subtypes = ["nci_included", "current_portion_included", "partial_revenue", "dimensional_context", "other"]
+d_equivalent_requires = "owner_written_reason"
+summary = ["CORRECT", "COINCIDENTAL_MATCH", "WRONG_VALUE", "SOURCE_CONFLICT", "DEFINITION_MISMATCH",
+           "CORRECT_MISSING", "FALSE_MISSING", "AMBIGUOUS"]
+out_of_scope_summary = ["OUT_OF_SCOPE_OK", "OUT_OF_SCOPE_FAIL", "OUT_OF_SCOPE_INCONCLUSIVE"]
+
+# P3: the 12 valid (N, D) pairs, each exactly once. SOURCE_CONFLICT is conditional, not a pair:
+# only N_MISMATCH + D_FIT with every source-conflict condition met; otherwise WRONG_VALUE
+# (with flag sc_unverifiable when the conditions cannot all be established).
+nd_pairs = [
+  { n = "N_MATCH",          d = "D_FIT",           summary = "CORRECT" },
+  { n = "N_MATCH",          d = "D_EQUIVALENT",    summary = "CORRECT" },
+  { n = "N_MATCH",          d = "D_MISFIT",        summary = "COINCIDENTAL_MATCH" },
+  { n = "N_MISMATCH",       d = "D_FIT",           summary = "WRONG_VALUE", conditional_summary = "SOURCE_CONFLICT" },
+  { n = "N_MISMATCH",       d = "D_EQUIVALENT",    summary = "WRONG_VALUE" },
+  { n = "N_MISMATCH",       d = "D_MISFIT",        summary = "DEFINITION_MISMATCH" },
+  { n = "N_SPURIOUS",       d = "D_MISFIT",        summary = "DEFINITION_MISMATCH" },
+  { n = "N_FALSE_ABSENT",   d = "D_CANDIDATE_GAP", summary = "FALSE_MISSING" },
+  { n = "N_FALSE_ABSENT",   d = "D_FILTER_GAP",    summary = "FALSE_MISSING" },
+  { n = "N_FALSE_ABSENT",   d = "D_NA",            summary = "FALSE_MISSING" },
+  { n = "N_CORRECT_ABSENT", d = "D_NA",            summary = "CORRECT_MISSING" },
+  { n = "N_NA",             d = "D_NA",            summary = "AMBIGUOUS" },
+]
+
+source_conflict_conditions = [
+  "n_mismatch_with_d_fit",
+  "same_filing_accession",
+  "ixbrl_fact_read_on_the_ground_truth_line",
+  "same_concept",
+  "same_period_and_no_dimensions",
+  "usd",
+  "fra_value_equals_that_fact_in_the_snapshot",
+  "fact_value_after_scale_and_sign_differs_from_displayed_figure",
+]
+source_conflict_unverifiable = { summary = "WRONG_VALUE", flag = "sc_unverifiable" }
+
+# C11 accuracy table (K-4). n_subtype "" = none; numeric_coincidence is a flag, not a class.
+accuracy_cases = [
+  { id = "A1a", situation = "right label, right period, number in tolerance", n = "N_MATCH", d = ["D_FIT", "D_EQUIVALENT", "D_MISFIT"] },
+  { id = "A1b", situation = "right label and period, number off", n = "N_MISMATCH", d = ["D_FIT", "D_EQUIVALENT", "D_MISFIT"] },
+  { id = "A2", situation = "right label, wrong period", n = "N_MISMATCH", n_subtype = "year_label", d = ["D_FIT", "D_EQUIVALENT", "D_MISFIT"], flag_if_number_matches = "numeric_coincidence" },
+  { id = "B1", situation = "no value under the label, the period exists under another label", n = "N_FALSE_ABSENT", d = ["D_NA"] },
+  { id = "B2", situation = "no value under the label, not for that period anywhere", n = "N_FALSE_ABSENT", d = ["D_CANDIDATE_GAP", "D_FILTER_GAP", "D_NA"] },
+  { id = "NGT_ABSENT", situation = "no ground-truth value, FRA absent", n = "N_CORRECT_ABSENT", d = ["D_NA"] },
+  { id = "NGT_PRESENT", situation = "no ground-truth value, FRA present", n = "N_SPURIOUS", d = ["D_MISFIT"] },
+  { id = "UNDETERMINABLE", situation = "ground truth undeterminable", n = "N_NA", d = ["D_NA"] },
+]
+a1b_mismatch_order = ["scale", "sign", "sign_scale", "vintage", "unexplained"]
+
+[events]
+kinds = ["label_wrong_period", "label_shift"]
+max_per_cell = 1
+counted_in_class_counts = false
+aggregated_by_series = true
+recorded_only_when_presence = ["value", "zero"]   # X4
+recorded_for_n_spurious = false                    # X4
+
+# ---------------------------------------------------------------------------------------
+# Measures (D4, K-1/M1, X1, P7)
+# ---------------------------------------------------------------------------------------
+
+[measures]
+scorable_population = "in_scope cells, headline, filled; minus AMBIGUOUS and SOURCE_CONFLICT"
+excluded_companies = ["apple"]
+excluded_summary = ["AMBIGUOUS", "SOURCE_CONFLICT"]
+excluded_unfilled_slot_cells = true                # P7
+numeric_correct_n = ["N_MATCH", "N_CORRECT_ABSENT"]
+strict_correct_summary = ["CORRECT", "CORRECT_MISSING"]
+point = "C / S"
+lower_bound = "C / (S + E)"                        # X1, E = AMBIGUOUS + SOURCE_CONFLICT
+upper_bound = "(C + E) / (S + E)"
+definition_fit_numerator = ["D_FIT", "D_EQUIVALENT"]
+definition_fit_cases = ["A1a", "A1b", "A2"]        # X5: FRA has a value under the expected label
+accuracy_threshold = false
+
+[tolerance]
+rule = "abs(FRA - GT) <= p / 2, inclusive, both in USD"
+p = "m * 10**(-d)"                                  # m = unit multiplier, d = decimals printed
+scale_exponents = [-9, -6, -3, 3, 6, 9]
+capex_compared_as = "positive_magnitude"
+indicator_significant_figures = 4
+
+# ---------------------------------------------------------------------------------------
+# Recheck (C4, R6, X3)
+# ---------------------------------------------------------------------------------------
+
+[recheck]
+recheck_all_non_correct = true
+correct_fraction_percent = 20
+correct_minimum = 10
+cap = "population"
+formula = "n = min(N, max(10, ceil(0.20 * N)))"
+seed = 20261116
+draw = "random.Random(20261116).sample(sorted(correct_ids), n)"
+apple_correct_in_population = true                 # R6
+correct_missing_is_non_correct = true              # R6
+disagreements_go_to = "adjudication.csv"           # X3, post_join = true; ground truth v1 never edited
+
+# ---------------------------------------------------------------------------------------
+# Shell negative control (D5, C5)
+# ---------------------------------------------------------------------------------------
+
+[negative_control]
+company = "shell"
+checks = [
+  "collected_by_cik",
+  "http_200_with_response_sha256",
+  "entity_name_is_shell_plc",
+  "non_empty_ifrs_full_section",
+  "no_us_gaap_usd_annual_facts_under_any_candidate_tag",
+  "all_13_metrics_not_reported",
+]
+inconclusive_checks = ["http_200_with_response_sha256", "entity_name_is_shell_plc", "non_empty_ifrs_full_section"]
+cell_ok = "FRA reports not_reported"
+cell_fail = "FRA gives a figure"
+company_ok = "every check passes and all 13 cells are OK"
+
+# ---------------------------------------------------------------------------------------
+# Indicators (C1, P5): secondary, unscored table; never in the 176 cells or any measure.
+# Computability follows fra.analysis.formulas.FORMULAS (inputs, uses_prior_year).
+# ---------------------------------------------------------------------------------------
+
+[indicators]
+scored = false
+source = "fra.analysis.formulas.FORMULAS"
+fy0_computable = ["gross_margin", "operating_margin", "net_margin", "current_ratio", "debt_to_equity", "roe", "roa", "free_cash_flow"]
+fym4_computable = ["net_margin"]
+not_computable = ["revenue_growth_yoy", "net_income_growth_yoy"]
+not_computable_reason = "uses_prior_year: the prior-year cells are outside the pilot definition"
+
+# ---------------------------------------------------------------------------------------
+# Hypotheses (C6, B1): risk factors, never scoring rules. Wording: the pilot document.
+# ---------------------------------------------------------------------------------------
+
+[hypotheses]
+ids = ["H-CTRL+", "H-CTRL−", "H-BANK", "H-INS", "H-REIT", "H-UTIL", "H-5253", "H-NCI", "H-RECAST",
+       "H-NEGEQ", "H-LOSS", "H-SMALL", "H-LTD"]
+whole_company = { "H-CTRL+" = "apple", "H-BANK" = "jpmorgan", "H-INS" = "progressive", "H-REIT" = "realty_income", "H-UTIL" = "duke_energy", "H-5253" = "target", "H-NCI" = "chevron", "H-RECAST" = "general_electric", "H-NEGEQ" = "boeing", "H-LOSS" = "rivian", "H-SMALL" = "small_cap_slot", "H-CTRL−" = "shell" }
+metric_overlay = { "H-LTD" = "long_term_debt" }
+affects_scoring = false
+
+[ground_truth_template]
+file = "ground_truth_template.csv"
+header = ["cell_id", "company_key", "cik", "metric", "period_key", "period_end", "filing_form",
+          "filing_accession", "filing_date", "statement", "page", "line_label", "presence",
+          "printed_figure", "printed_sign", "decimals", "unit_header", "ixbrl_concept",
+          "ixbrl_dimensions", "ixbrl_scale", "ixbrl_sign", "anomaly_flags", "notes"]
+
+# ---------------------------------------------------------------------------------------
+# Cells: the explicit population (D2). id = company:metric:period.
+# ---------------------------------------------------------------------------------------
+
+[population]
+cells = [
+  { id = "apple:revenue:FY0", company = "apple", metric = "revenue", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:gross_profit:FY0", company = "apple", metric = "gross_profit", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:operating_income:FY0", company = "apple", metric = "operating_income", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:net_income:FY0", company = "apple", metric = "net_income", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:operating_cash_flow:FY0", company = "apple", metric = "operating_cash_flow", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:capex:FY0", company = "apple", metric = "capex", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:total_assets:FY0", company = "apple", metric = "total_assets", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:total_liabilities:FY0", company = "apple", metric = "total_liabilities", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:stockholders_equity:FY0", company = "apple", metric = "stockholders_equity", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:current_assets:FY0", company = "apple", metric = "current_assets", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:current_liabilities:FY0", company = "apple", metric = "current_liabilities", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:long_term_debt:FY0", company = "apple", metric = "long_term_debt", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+", "H-LTD"] },
+  { id = "apple:cash:FY0", company = "apple", metric = "cash", period = "FY0", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:revenue:FYm4", company = "apple", metric = "revenue", period = "FYm4", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:net_income:FYm4", company = "apple", metric = "net_income", period = "FYm4", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "apple:operating_cash_flow:FYm4", company = "apple", metric = "operating_cash_flow", period = "FYm4", scope = "in_scope", headline = false, hypotheses = ["H-CTRL+"] },
+  { id = "jpmorgan:revenue:FY0", company = "jpmorgan", metric = "revenue", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:gross_profit:FY0", company = "jpmorgan", metric = "gross_profit", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:operating_income:FY0", company = "jpmorgan", metric = "operating_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:net_income:FY0", company = "jpmorgan", metric = "net_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:operating_cash_flow:FY0", company = "jpmorgan", metric = "operating_cash_flow", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:capex:FY0", company = "jpmorgan", metric = "capex", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:total_assets:FY0", company = "jpmorgan", metric = "total_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:total_liabilities:FY0", company = "jpmorgan", metric = "total_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:stockholders_equity:FY0", company = "jpmorgan", metric = "stockholders_equity", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:current_assets:FY0", company = "jpmorgan", metric = "current_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:current_liabilities:FY0", company = "jpmorgan", metric = "current_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:long_term_debt:FY0", company = "jpmorgan", metric = "long_term_debt", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK", "H-LTD"] },
+  { id = "jpmorgan:cash:FY0", company = "jpmorgan", metric = "cash", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:revenue:FYm4", company = "jpmorgan", metric = "revenue", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:net_income:FYm4", company = "jpmorgan", metric = "net_income", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "jpmorgan:operating_cash_flow:FYm4", company = "jpmorgan", metric = "operating_cash_flow", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-BANK"] },
+  { id = "progressive:revenue:FY0", company = "progressive", metric = "revenue", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:gross_profit:FY0", company = "progressive", metric = "gross_profit", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:operating_income:FY0", company = "progressive", metric = "operating_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:net_income:FY0", company = "progressive", metric = "net_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:operating_cash_flow:FY0", company = "progressive", metric = "operating_cash_flow", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:capex:FY0", company = "progressive", metric = "capex", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:total_assets:FY0", company = "progressive", metric = "total_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:total_liabilities:FY0", company = "progressive", metric = "total_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:stockholders_equity:FY0", company = "progressive", metric = "stockholders_equity", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:current_assets:FY0", company = "progressive", metric = "current_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:current_liabilities:FY0", company = "progressive", metric = "current_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:long_term_debt:FY0", company = "progressive", metric = "long_term_debt", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS", "H-LTD"] },
+  { id = "progressive:cash:FY0", company = "progressive", metric = "cash", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:revenue:FYm4", company = "progressive", metric = "revenue", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:net_income:FYm4", company = "progressive", metric = "net_income", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "progressive:operating_cash_flow:FYm4", company = "progressive", metric = "operating_cash_flow", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-INS"] },
+  { id = "realty_income:revenue:FY0", company = "realty_income", metric = "revenue", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:gross_profit:FY0", company = "realty_income", metric = "gross_profit", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:operating_income:FY0", company = "realty_income", metric = "operating_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:net_income:FY0", company = "realty_income", metric = "net_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:operating_cash_flow:FY0", company = "realty_income", metric = "operating_cash_flow", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:capex:FY0", company = "realty_income", metric = "capex", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:total_assets:FY0", company = "realty_income", metric = "total_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:total_liabilities:FY0", company = "realty_income", metric = "total_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:stockholders_equity:FY0", company = "realty_income", metric = "stockholders_equity", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:current_assets:FY0", company = "realty_income", metric = "current_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:current_liabilities:FY0", company = "realty_income", metric = "current_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:long_term_debt:FY0", company = "realty_income", metric = "long_term_debt", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT", "H-LTD"] },
+  { id = "realty_income:cash:FY0", company = "realty_income", metric = "cash", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:revenue:FYm4", company = "realty_income", metric = "revenue", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:net_income:FYm4", company = "realty_income", metric = "net_income", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "realty_income:operating_cash_flow:FYm4", company = "realty_income", metric = "operating_cash_flow", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-REIT"] },
+  { id = "duke_energy:revenue:FY0", company = "duke_energy", metric = "revenue", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:gross_profit:FY0", company = "duke_energy", metric = "gross_profit", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:operating_income:FY0", company = "duke_energy", metric = "operating_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:net_income:FY0", company = "duke_energy", metric = "net_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:operating_cash_flow:FY0", company = "duke_energy", metric = "operating_cash_flow", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:capex:FY0", company = "duke_energy", metric = "capex", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:total_assets:FY0", company = "duke_energy", metric = "total_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:total_liabilities:FY0", company = "duke_energy", metric = "total_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:stockholders_equity:FY0", company = "duke_energy", metric = "stockholders_equity", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:current_assets:FY0", company = "duke_energy", metric = "current_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:current_liabilities:FY0", company = "duke_energy", metric = "current_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:long_term_debt:FY0", company = "duke_energy", metric = "long_term_debt", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL", "H-LTD"] },
+  { id = "duke_energy:cash:FY0", company = "duke_energy", metric = "cash", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:revenue:FYm4", company = "duke_energy", metric = "revenue", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:net_income:FYm4", company = "duke_energy", metric = "net_income", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "duke_energy:operating_cash_flow:FYm4", company = "duke_energy", metric = "operating_cash_flow", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-UTIL"] },
+  { id = "target:revenue:FY0", company = "target", metric = "revenue", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:gross_profit:FY0", company = "target", metric = "gross_profit", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:operating_income:FY0", company = "target", metric = "operating_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:net_income:FY0", company = "target", metric = "net_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:operating_cash_flow:FY0", company = "target", metric = "operating_cash_flow", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:capex:FY0", company = "target", metric = "capex", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:total_assets:FY0", company = "target", metric = "total_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:total_liabilities:FY0", company = "target", metric = "total_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:stockholders_equity:FY0", company = "target", metric = "stockholders_equity", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:current_assets:FY0", company = "target", metric = "current_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:current_liabilities:FY0", company = "target", metric = "current_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:long_term_debt:FY0", company = "target", metric = "long_term_debt", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253", "H-LTD"] },
+  { id = "target:cash:FY0", company = "target", metric = "cash", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:revenue:FYm4", company = "target", metric = "revenue", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:net_income:FYm4", company = "target", metric = "net_income", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "target:operating_cash_flow:FYm4", company = "target", metric = "operating_cash_flow", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-5253"] },
+  { id = "chevron:revenue:FY0", company = "chevron", metric = "revenue", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:gross_profit:FY0", company = "chevron", metric = "gross_profit", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:operating_income:FY0", company = "chevron", metric = "operating_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:net_income:FY0", company = "chevron", metric = "net_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:operating_cash_flow:FY0", company = "chevron", metric = "operating_cash_flow", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:capex:FY0", company = "chevron", metric = "capex", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:total_assets:FY0", company = "chevron", metric = "total_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:total_liabilities:FY0", company = "chevron", metric = "total_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:stockholders_equity:FY0", company = "chevron", metric = "stockholders_equity", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:current_assets:FY0", company = "chevron", metric = "current_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:current_liabilities:FY0", company = "chevron", metric = "current_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:long_term_debt:FY0", company = "chevron", metric = "long_term_debt", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI", "H-LTD"] },
+  { id = "chevron:cash:FY0", company = "chevron", metric = "cash", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:revenue:FYm4", company = "chevron", metric = "revenue", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:net_income:FYm4", company = "chevron", metric = "net_income", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "chevron:operating_cash_flow:FYm4", company = "chevron", metric = "operating_cash_flow", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-NCI"] },
+  { id = "general_electric:revenue:FY0", company = "general_electric", metric = "revenue", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:gross_profit:FY0", company = "general_electric", metric = "gross_profit", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:operating_income:FY0", company = "general_electric", metric = "operating_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:net_income:FY0", company = "general_electric", metric = "net_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:operating_cash_flow:FY0", company = "general_electric", metric = "operating_cash_flow", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:capex:FY0", company = "general_electric", metric = "capex", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:total_assets:FY0", company = "general_electric", metric = "total_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:total_liabilities:FY0", company = "general_electric", metric = "total_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:stockholders_equity:FY0", company = "general_electric", metric = "stockholders_equity", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:current_assets:FY0", company = "general_electric", metric = "current_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:current_liabilities:FY0", company = "general_electric", metric = "current_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:long_term_debt:FY0", company = "general_electric", metric = "long_term_debt", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST", "H-LTD"] },
+  { id = "general_electric:cash:FY0", company = "general_electric", metric = "cash", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:revenue:FYm4", company = "general_electric", metric = "revenue", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:net_income:FYm4", company = "general_electric", metric = "net_income", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "general_electric:operating_cash_flow:FYm4", company = "general_electric", metric = "operating_cash_flow", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-RECAST"] },
+  { id = "boeing:revenue:FY0", company = "boeing", metric = "revenue", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:gross_profit:FY0", company = "boeing", metric = "gross_profit", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:operating_income:FY0", company = "boeing", metric = "operating_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:net_income:FY0", company = "boeing", metric = "net_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:operating_cash_flow:FY0", company = "boeing", metric = "operating_cash_flow", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:capex:FY0", company = "boeing", metric = "capex", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:total_assets:FY0", company = "boeing", metric = "total_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:total_liabilities:FY0", company = "boeing", metric = "total_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:stockholders_equity:FY0", company = "boeing", metric = "stockholders_equity", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:current_assets:FY0", company = "boeing", metric = "current_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:current_liabilities:FY0", company = "boeing", metric = "current_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:long_term_debt:FY0", company = "boeing", metric = "long_term_debt", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ", "H-LTD"] },
+  { id = "boeing:cash:FY0", company = "boeing", metric = "cash", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:revenue:FYm4", company = "boeing", metric = "revenue", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:net_income:FYm4", company = "boeing", metric = "net_income", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "boeing:operating_cash_flow:FYm4", company = "boeing", metric = "operating_cash_flow", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-NEGEQ"] },
+  { id = "rivian:revenue:FY0", company = "rivian", metric = "revenue", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:gross_profit:FY0", company = "rivian", metric = "gross_profit", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:operating_income:FY0", company = "rivian", metric = "operating_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:net_income:FY0", company = "rivian", metric = "net_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:operating_cash_flow:FY0", company = "rivian", metric = "operating_cash_flow", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:capex:FY0", company = "rivian", metric = "capex", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:total_assets:FY0", company = "rivian", metric = "total_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:total_liabilities:FY0", company = "rivian", metric = "total_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:stockholders_equity:FY0", company = "rivian", metric = "stockholders_equity", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:current_assets:FY0", company = "rivian", metric = "current_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:current_liabilities:FY0", company = "rivian", metric = "current_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:long_term_debt:FY0", company = "rivian", metric = "long_term_debt", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS", "H-LTD"] },
+  { id = "rivian:cash:FY0", company = "rivian", metric = "cash", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:revenue:FYm4", company = "rivian", metric = "revenue", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:net_income:FYm4", company = "rivian", metric = "net_income", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "rivian:operating_cash_flow:FYm4", company = "rivian", metric = "operating_cash_flow", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-LOSS"] },
+  { id = "small_cap_slot:revenue:FY0", company = "small_cap_slot", metric = "revenue", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:gross_profit:FY0", company = "small_cap_slot", metric = "gross_profit", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:operating_income:FY0", company = "small_cap_slot", metric = "operating_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:net_income:FY0", company = "small_cap_slot", metric = "net_income", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:operating_cash_flow:FY0", company = "small_cap_slot", metric = "operating_cash_flow", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:capex:FY0", company = "small_cap_slot", metric = "capex", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:total_assets:FY0", company = "small_cap_slot", metric = "total_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:total_liabilities:FY0", company = "small_cap_slot", metric = "total_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:stockholders_equity:FY0", company = "small_cap_slot", metric = "stockholders_equity", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:current_assets:FY0", company = "small_cap_slot", metric = "current_assets", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:current_liabilities:FY0", company = "small_cap_slot", metric = "current_liabilities", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:long_term_debt:FY0", company = "small_cap_slot", metric = "long_term_debt", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL", "H-LTD"] },
+  { id = "small_cap_slot:cash:FY0", company = "small_cap_slot", metric = "cash", period = "FY0", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:revenue:FYm4", company = "small_cap_slot", metric = "revenue", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:net_income:FYm4", company = "small_cap_slot", metric = "net_income", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "small_cap_slot:operating_cash_flow:FYm4", company = "small_cap_slot", metric = "operating_cash_flow", period = "FYm4", scope = "in_scope", headline = true, hypotheses = ["H-SMALL"] },
+  { id = "shell:revenue:FY0", company = "shell", metric = "revenue", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:gross_profit:FY0", company = "shell", metric = "gross_profit", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:operating_income:FY0", company = "shell", metric = "operating_income", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:net_income:FY0", company = "shell", metric = "net_income", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:operating_cash_flow:FY0", company = "shell", metric = "operating_cash_flow", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:capex:FY0", company = "shell", metric = "capex", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:total_assets:FY0", company = "shell", metric = "total_assets", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:total_liabilities:FY0", company = "shell", metric = "total_liabilities", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:stockholders_equity:FY0", company = "shell", metric = "stockholders_equity", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:current_assets:FY0", company = "shell", metric = "current_assets", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:current_liabilities:FY0", company = "shell", metric = "current_liabilities", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:long_term_debt:FY0", company = "shell", metric = "long_term_debt", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+  { id = "shell:cash:FY0", company = "shell", metric = "cash", period = "FY0", scope = "out_of_scope", headline = false, hypotheses = ["H-CTRL−"] },
+]
