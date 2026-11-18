@@ -220,8 +220,27 @@ Per-metric table (descriptions in brackets quote `fra.data.provider.METRICS`):
 - **Gaps carried into WS1:** the risk-factor wording of the C6 hypotheses (drafted in WS1 for owner review).
 - **Authorisation boundary (unchanged):** WS1 needs its own explicit Tier 2 authorisation; WS2, WS3, WS4 (including WS4 preparation) and WS5 are not authorised or started. D7, including D7a and D7b, is not authorised. **D12 remains inactive**; no activation timestamp or expiry is assigned.
 
+### S3 WS1: pilot definition frozen (Tier 2, owner-authorised 2026-11-18) — CP1 reached; not pushed, not merged
+- **Branch** `milestone-v/s3-ws1-pilot-definition`, from `master` at `bc247b5`. Commits: `5eb5959` (docs: S3 pilot definition), `1da87f6` (evals/tests: machine-readable definition and offline check), and the commit adding this entry. No change outside `docs/`, `evals/pilot/` and `tests/unit/`; no source, configuration, example, baseline, result or fixture changed.
+- **WS1 decisions, owner-approved 2026-11-18** (details in `docs/pilot/S3-PILOT-DEFINITION.md` §8):
+  - **B1** hypotheses per company (16 cells each): Apple H-CTRL+, JPMorgan H-BANK, Progressive H-INS, Realty Income H-REIT, Duke Energy H-UTIL, Target H-5253, Chevron H-NCI, GE H-RECAST, Boeing H-NEGEQ, Rivian H-LOSS, small-cap slot H-SMALL; H-LTD also on the `long_term_debt` cell of all 11 in-scope companies; Shell's 13 cells H-CTRL−.
+  - **B2** template header (23 columns): `cell_id,company_key,cik,metric,period_key,period_end,filing_form,filing_accession,filing_date,statement,page,line_label,presence,printed_figure,printed_sign,decimals,unit_header,ixbrl_concept,ixbrl_dimensions,ixbrl_scale,ixbrl_sign,anomaly_flags,notes`; presence `value`, `zero`, `not_applicable`, `not_presented`, `undeterminable`.
+  - **P3** 12 valid (N, D) pairs; SOURCE_CONFLICT is conditional on N_MISMATCH + D_FIT and the source-conflict conditions (D_EQUIVALENT cannot qualify).
+  - **P4** FY0 from `fy_focus` (`dei:DocumentFiscalYearFocus` of the D3-selected latest 10-K); FYm4 = FY0 − 4; D3 decides filing and column only; 7-day inclusive tolerance (R2).
+  - **R4** (recorded here for the first time) if `fy_focus` is absent, FY0 = the fiscal-year number printed on the cover or the face column heading; if only a date is printed, the year of that period-end date; flag `fy_focus_missing`.
+  - **P5** indicators: 8 computable at FY0, only `net_margin` at FYm4, the two growth indicators not computable (prior year outside the pilot).
+  - **P6** any small-cap definition `definition-v1-<suffix>.toml` must state `base_definition_sha256` = the v1 hash; enforced by the offline test.
+  - **P7** no substitute small cap; if none qualifies, the 16 slot cells stay unfilled, unclassified placeholders outside every denominator, and the pilot has 144 evaluable headline cells (not 160), reported explicitly; v1 is not changed.
+- **Freeze (C9; no tag).** Commit `1da87f6`. SHA-256:
+  - `evals/pilot/s3/definition-v1.toml` `71a984cd0529f1973b622a2175089672a25dd192481877661369c44bcce0c080`
+  - `evals/pilot/s3/ground_truth_template.csv` `b3df284a51fe4f27db1c42222500664de55fb5b8a28473bf21c5daa9a995925d`
+  - Both pinned in `tests/unit/test_s3_pilot_definition.py`. For reference only (not frozen, because the hypothesis wording it contains is a draft for CP2): `docs/pilot/S3-PILOT-DEFINITION.md` at `5eb5959` `92895039aa0bdc097122e179a23757d6df1ac184fc586b06d78609b4a9ac61dd`.
+- **Counts:** 12 company entries; 189 explicit cells = 176 in scope (16 of them small-cap slot placeholders) + 13 Shell; 160 planned headline cells (in scope without Apple).
+- **Checks:** offline suite 861 → **901 passed**, 0 skipped (40 new tests); `git diff --check` clean; Appendix A of the pilot document checked line by line against this file.
+- **Open for CP2 (owner review only; it authorises nothing):** the hypothesis risk-factor wording (draft, §7 of the pilot document), the branch diff and the hashes. Push and merge each need a separate owner approval; CI has not run on the branch.
+
 ### Next
-- **S2 is complete. S3 planning is complete** (decisions above); **no S3 execution workstream has started or is authorised.** The pre-WS1 decisions K-0 to K-5, J10 and D12-A1 item B.2 are recorded above; K-6 to K-8 (E2, the rest of D12-A1, the workload acknowledgement) are deferred. Next: WS1, the pilot definition, once the owner authorises it. Live collection waits for D7; manual SEC browsing waits for the owner's activation of D12.
+- **S2 is complete. S3 planning is complete** (decisions above). The pre-WS1 decisions K-0 to K-5, J10 and D12-A1 item B.2 are recorded above; K-6 to K-8 (E2, the rest of D12-A1, the workload acknowledgement) are deferred. **WS1 is at CP1** (entry above): next is the owner's CP2 review, then separately approved push and merge. No other S3 workstream has started or is authorised. Live collection waits for D7; manual SEC browsing waits for the owner's activation of D12.
 - Open items, each still awaiting its own owner decision. None is recorded as a prerequisite for S3, and none is part of S3's scope unless the owner adds it:
   - **S2-F1** (`Retry-After` negative or `nan`): record only; any fix is Tier 3 (WS3 entry above);
   - **the five uncovered areas** outside the approved WS3 list (`http.py` rate-limiter wait and cache clear, two validator branches, `config.llm_host`; WS3 "Excluded" above);
