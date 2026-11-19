@@ -6,7 +6,7 @@ This document defines what the pilot measures, on which cells, and by which rule
 
 **What this document does not authorise:** SEC browsing or requests, data collection (D7, D7a, D7b), D12 activation, WS2–WS5, any runtime change, push or merge. Hypotheses are risk factors to investigate, never predictions and never scoring rules (C6).
 
-**Sources.** Decisions are cited by their ID in `docs/PROGRESS.md` (S3 planning decisions; the 2026-11-17 entry; K-0 to K-5). Appendix A repeats the approved rules verbatim from that file. The decisions taken for WS1 itself (B1, B2, P3–P7, R4) were approved by the owner on 2026-11-18 and are recorded in §8 and in the WS1 freeze entry of `docs/PROGRESS.md`. The hypothesis wording in §7 is a **draft for owner review at CP2** and is not approved.
+**Sources.** Decisions are cited by their ID in `docs/PROGRESS.md` (S3 planning decisions; the 2026-11-17 entry; K-0 to K-5). Appendix A repeats the approved rules verbatim from that file. The decisions taken for WS1 itself (B1, B2, P3–P7, R4) were approved by the owner on 2026-11-18 and are recorded in §8 and in the WS1 freeze entry of `docs/PROGRESS.md`. The hypothesis wording in §7 was approved by the owner at CP2 (2026-11-18) as risk-factor language, not scoring criteria.
 
 ## 1. Population (D1, D2, C3, C5, C8)
 
@@ -30,7 +30,8 @@ H-LTD applies in addition to the `long_term_debt` cell of each of the 11 in-scop
 ### Small-cap slot (D1, C3, D12-A1 B.2, P6, P7)
 - **Screening order (C3):** Utah Medical Products (706698) → Escalade (33488) → Ultralife (875657) → Lakeland Industries (798081). Stop at the first candidate that meets all approved criteria. **No substitute** if none qualifies.
 - **Criteria:** D1 criteria 1–6, with the approved D12-A1 item B.2 (annual periods and screening window) and E1. The rest of D12-A1's criterion wording is pending (K-7). Screening needs D7a and an activated D12; neither exists. This definition selects no company.
-- **Filling the slot (P6):** a selection is committed in WS1b as a separate file `evals/pilot/s3/definition-v1-<suffix>.toml` with `base_definition_sha256` = the SHA-256 of `definition-v1.toml`. The offline test rejects any such file that does not name that hash. `definition-v1.toml` itself is never edited.
+- **Filling the slot (P6):** a selection is committed in WS1b as a separate file that must follow the naming convention `evals/pilot/s3/definition-v1-*.toml` (for example `definition-v1-<suffix>.toml`) and must state `base_definition_sha256` = the exact SHA-256 of `definition-v1.toml`. The offline test discovers only files matching that pattern and rejects any of them that does not name that hash. A file with another name is outside the test's discovery rule and must not be treated as validated. `definition-v1.toml` itself is not edited to fill the slot.
+- **Placeholder sentinel:** in the TOML the slot's `cik = 0` is a machine-readable placeholder sentinel only. It is not a real SEC CIK and does not denote a selected company; `[small_cap] selected = false`.
 - **If no candidate qualifies (P7):** the 16 slot cells stay **unfilled placeholders**. They receive no N class, no D class (not even `N_NA` or `D_NA`), no summary class and no other result. They are outside the scored population and every denominator. The pilot then has **144** evaluable headline cells instead of the planned 160, and the write-up lists the 16 unfilled cells and the reason for their exclusion. The structure, counts and hash of v1 do not change to hide the missing company.
 
 ## 2. Cells (D2, P4, R4, R2)
@@ -47,8 +48,13 @@ H-LTD applies in addition to the `long_term_debt` cell of each of the 11 in-scop
 Cell IDs are `company:metric:period`, for example `chevron:net_income:FYm4`. The full list is in the TOML (`[population] cells`); nothing outside it is a cell (D9: the cell list never comes from FRA's output). The 13 metrics are exactly `fra.data.provider.METRICS`. Indicators are not cells (C1, §6).
 
 **Periods.**
-- **FY0** is determined by `fy_focus`: the `dei:DocumentFiscalYearFocus` value on the cover of the latest 10-K filed on or before the as-of date, the filing that D3 selects (P4).
-- **R4 (fallback, owner-approved 2026-11-18):** if `dei:DocumentFiscalYearFocus` is absent, FY0 is the fiscal-year number that the cover or the face statements' column heading prints for that period (for example "Fiscal 2024"). If only a date is printed, FY0 is the year of that period-end date. Either way the company's cells carry the flag `fy_focus_missing`.
+- **FY0** is determined by `fy_focus`: the `dei:DocumentFiscalYearFocus` value of the filing that D3 actually selects for the period, the most recent annual 10-K or 10-K/A presenting it, filed on or before the as-of date (P4; TOML `fy0_filing = "d3_selected_filing_for_fy0"`). If D3 selects a 10-K/A, that filing's own cover fact and printed labels are used; the original 10-K's `dei:DocumentFiscalYearFocus` is never substituted. The selected filing and period are recorded as provenance.
+- **R4 (fallback, owner-approved 2026-11-18), applied to that same selected filing, in this order:**
+  1. `dei:DocumentFiscalYearFocus` takes precedence.
+  2. If it is absent: an explicitly printed fiscal-year number on the cover or in the face statements' column heading for that period (for example "Fiscal 2024").
+  3. Only if neither prints a fiscal-year number: the calendar year of the printed period-end date.
+  - The flag `fy_focus_missing` is applied whenever `dei:DocumentFiscalYearFocus` is absent, whichever fallback (2 or 3) supplies FY0.
+  - **January year-ends:** under step 3 alone, FY0 can be one greater than the company's conventional fiscal-year label. For example, a period ending 1 February 2025 gives FY0 = 2025 under the date-only fallback, where the company may call it fiscal 2024. This is intentional under the approved rule: it is flagged (`fy_focus_missing`) and never silently adjusted.
 - **FYm4** = FY0 − 4 (P4), for revenue, net income and operating cash flow only.
 - **D3** decides the filing and the statement column for each cell. It does not replace the fiscal-year rules above.
 - **Expected-period comparison:** `period_tolerance_days = 7`, inclusive, the pilot's own value, not imported from FRA (R2; P1: N_MATCH needs the right label, the right period within 7 days and the number within tolerance; P2: right label but wrong period is `year_label` straight away).
@@ -113,11 +119,11 @@ A secondary, unscored table, recomputed offline from the ground-truth inputs wit
 | net_margin | computable | computable |
 | revenue_growth_yoy, net_income_growth_yoy | not computable | not computable |
 
-The two growth indicators need the prior fiscal year, which is not a pilot cell. "Computable" means the inputs exist as cells. The existing formula semantics still apply: for example a non-positive denominator gives "not meaningful" where `FORMULAS` marks `positive_denominator`.
+The two growth indicators need the prior fiscal year, which is not a pilot cell. "Computable" means the inputs exist as cells. The existing semantics of `fra.analysis.formulas.compute` apply unchanged (this pilot changes no formula): a zero denominator gives "not meaningful" for every formula; a negative denominator gives "not meaningful" only for formulas whose `FORMULAS` entry sets `positive_denominator`; otherwise the formula is computed as implemented. The denominator is the formula's last input, so for `free_cash_flow` a capex of zero also gives "not meaningful".
 
-## 7. Hypotheses: risk-factor wording (DRAFT for owner review at CP2)
+## 7. Hypotheses: risk-factor wording (owner-approved at CP2)
 
-> **Status: draft, not approved.** The IDs and cell mappings are approved (C6, B1). The wording below was written from the recorded strata and approved rules only, without looking at any FRA output, filing or SEC page. It states what could make a cell hard to extract or to judge. It does not predict any outcome, does not affect ground-truth selection or scoring, and keeps the wording out of the TOML so that changing it cannot change the frozen hash.
+> **Status: wording approved by the owner at CP2 (2026-11-18) as risk-factor language, not scoring criteria.** The IDs and cell mappings are approved (C6, B1). The wording below was written from the recorded strata and approved rules only, without looking at any FRA output, filing or SEC page. It states what could make a cell hard to extract or to judge. It does not predict any outcome, does not affect ground-truth selection or scoring, and keeps the wording out of the TOML so that changing it cannot change the frozen hash.
 
 | ID | Cells | Risk factor to investigate | Rules most involved |
 |---|---|---|---|

@@ -24,8 +24,9 @@ PILOT_DIR = Path(__file__).resolve().parents[2] / "evals" / "pilot" / "s3"
 DEFINITION = PILOT_DIR / "definition-v1.toml"
 TEMPLATE = PILOT_DIR / "ground_truth_template.csv"
 
-# The freeze (C9). Changing either file means a new version, never a new pin.
-DEFINITION_V1_SHA256 = "71a984cd0529f1973b622a2175089672a25dd192481877661369c44bcce0c080"
+# The freeze (C9). Re-pinned once before the first push (owner-approved Option A; earlier
+# definition hash 71a984cd…c0080 at 1da87f6). Once pushed, a change means a new version, never a new pin.
+DEFINITION_V1_SHA256 = "1bfa3f777ea316478e28e57c80af6ec47806dd4677b92622a835b172505d0aac"
 TEMPLATE_SHA256 = "b3df284a51fe4f27db1c42222500664de55fb5b8a28473bf21c5daa9a995925d"
 
 CIKS = {  # D1, as recorded (C8)

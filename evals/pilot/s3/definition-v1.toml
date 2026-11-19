@@ -1,9 +1,11 @@
 # S3 financial-correctness pilot: machine-readable definition, version 1.
 #
 # Frozen by its SHA-256, pinned in tests/unit/test_s3_pilot_definition.py and recorded in
-# docs/PROGRESS.md (C9: no tag). Never edit this file: a later change is a new file. A
-# small-cap-specific definition (WS1b) is a separate file named definition-v1-<suffix>.toml
-# that states base_definition_sha256 = the SHA-256 of this file (P6).
+# docs/PROGRESS.md (C9: no tag). Revised once before its first push (owner-approved
+# Option A: the FY0 filing source, see PROGRESS); the earlier bytes remain in commit 1da87f6.
+# Once pushed, this file is not edited: any later change is a new file. A small-cap-specific
+# definition (WS1b) is a separate file named definition-v1-<suffix>.toml that states
+# base_definition_sha256 = the SHA-256 of this file (P6).
 #
 # Human-readable rules, sources and the hypothesis wording: docs/pilot/S3-PILOT-DEFINITION.md.
 # Decision IDs (D1-D12, C1-C11, K-0 to K-5, J1-J11, G1-G8, X1-X6, P3-P7, R2, R4, R6) refer to
@@ -211,7 +213,10 @@ cik = 798081
 
 [periods]
 fy0_source = "dei:DocumentFiscalYearFocus"          # P4: FY0 is determined by fy_focus
-fy0_filing = "latest_10k_filed_on_or_before_as_of"  # the D3-selected latest 10-K
+fy0_filing = "d3_selected_filing_for_fy0"
+# The FY0 filing is the one D3 actually selects for the period: a 10-K or a 10-K/A. Its own
+# dei:DocumentFiscalYearFocus and its own printed labels are used for R4; the original 10-K
+# is never substituted when D3 selects a 10-K/A. The selected filing is recorded as provenance.
 fy0_fallback = "printed_fiscal_year_number_else_year_of_period_end_date"   # R4
 fy0_fallback_flag = "fy_focus_missing"              # R4
 fym4_offset_years = -4                               # P4: FYm4 = FY0 - 4
