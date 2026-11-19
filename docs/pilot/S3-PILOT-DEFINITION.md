@@ -6,7 +6,7 @@ This document defines what the pilot measures, on which cells, and by which rule
 
 **What this document does not authorise:** SEC browsing or requests, data collection (D7, D7a, D7b), D12 activation, WS2–WS5, any runtime change, push or merge. Hypotheses are risk factors to investigate, never predictions and never scoring rules (C6).
 
-**Sources.** Decisions are cited by their ID in `docs/PROGRESS.md` (S3 planning decisions; the 2026-11-17 entry; K-0 to K-5). Appendix A repeats the approved rules verbatim from that file. The decisions taken for WS1 itself (B1, B2, P3–P7, R4) were approved by the owner on 2026-11-18 and are recorded in §8 and in the WS1 freeze entry of `docs/PROGRESS.md`. The hypothesis wording in §7 was approved by the owner at CP2 (2026-11-18) as risk-factor language, not scoring criteria.
+**Sources.** Decisions are cited by their ID in `docs/PROGRESS.md` (S3 planning decisions; the 2026-11-17 entry; K-0 to K-5). Appendix A repeats the approved rules verbatim from that file. The decisions taken for WS1 itself (B1, B2, P3–P7, R4) were approved by the owner on 2026-11-18 and are recorded in §8 and in the WS1 freeze entry of `docs/PROGRESS.md`. The hypothesis wording in §7 was approved by the owner at CP2 (2026-11-19) as risk-factor language, not scoring criteria.
 
 ## 1. Population (D1, D2, C3, C5, C8)
 
@@ -49,7 +49,7 @@ Cell IDs are `company:metric:period`, for example `chevron:net_income:FYm4`. The
 
 **Periods.**
 - **FY0** is determined by `fy_focus`: the `dei:DocumentFiscalYearFocus` value of the filing that D3 actually selects for the period, the most recent annual 10-K or 10-K/A presenting it, filed on or before the as-of date (P4; TOML `fy0_filing = "d3_selected_filing_for_fy0"`). If D3 selects a 10-K/A, that filing's own cover fact and printed labels are used; the original 10-K's `dei:DocumentFiscalYearFocus` is never substituted. The selected filing and period are recorded as provenance.
-- **R4 (fallback, owner-approved 2026-11-18), applied to that same selected filing, in this order:**
+- **R4 (fallback, owner-approved 2026-11-18; the filing-source clarification above, owner-approved 2026-11-19), applied to that same selected filing, in this order:**
   1. `dei:DocumentFiscalYearFocus` takes precedence.
   2. If it is absent: an explicitly printed fiscal-year number on the cover or in the face statements' column heading for that period (for example "Fiscal 2024").
   3. Only if neither prints a fiscal-year number: the calendar year of the printed period-end date.
@@ -123,7 +123,7 @@ The two growth indicators need the prior fiscal year, which is not a pilot cell.
 
 ## 7. Hypotheses: risk-factor wording (owner-approved at CP2)
 
-> **Status: wording approved by the owner at CP2 (2026-11-18) as risk-factor language, not scoring criteria.** The IDs and cell mappings are approved (C6, B1). The wording below was written from the recorded strata and approved rules only, without looking at any FRA output, filing or SEC page. It states what could make a cell hard to extract or to judge. It does not predict any outcome, does not affect ground-truth selection or scoring, and keeps the wording out of the TOML so that changing it cannot change the frozen hash.
+> **Status: wording approved by the owner at CP2 (2026-11-19) as risk-factor language, not scoring criteria.** The IDs and cell mappings are approved (C6, B1). The wording below was written from the recorded strata and approved rules only, without looking at any FRA output, filing or SEC page. It states what could make a cell hard to extract or to judge. It does not predict any outcome, does not affect ground-truth selection or scoring, and keeps the wording out of the TOML so that changing it cannot change the frozen hash.
 
 | ID | Cells | Risk factor to investigate | Rules most involved |
 |---|---|---|---|
