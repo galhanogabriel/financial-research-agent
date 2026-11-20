@@ -40,7 +40,7 @@ The owner must be able to explain every important decision in this repository. T
 - **The LLM never does arithmetic and never supplies figures.** Numbers come from data providers and the formula registry; the validator checks every number in LLM prose.
 - **Tables, source lists and the disclaimer are rendered by code**, never written by the LLM.
 - **No frameworks:** no LangChain, LangGraph, LlamaIndex, vector databases, MCP servers or multi-agent designs unless an ADR shows a concrete problem they solve that simpler code can't.
-- **No new dependency without an ADR.** Current runtime deps: `httpx`, `pydantic`, `python-dotenv`. Dev: `pytest`.
+- **No new dependency without an ADR.** Current runtime deps: `httpx`, `pydantic`, `python-dotenv`. Dev: `pytest`, `cryptography` (S3 sealing only, ADR-0010).
 - **The rest of the app never imports a provider SDK** or knows a provider's JSON format; it uses `fra.llm` types only.
 - **Provider, base URL and exact model ID come from configuration**, never hard-coded. Switching model requires an eval comparison first.
 - **Data providers implement `fra.data.provider.FinancialDataProvider`.** EDGAR is the only one in the MVP; CVM is planned as another implementation.
