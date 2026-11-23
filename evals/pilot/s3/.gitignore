@@ -1,0 +1,8 @@
+# S3 WS2 (decision A). The root .gitignore ignores every folder named runs/ (local FRA runs);
+# the pilot's run folders are evidence, so they are re-included here, except:
+# sealed raw SEC responses stay local (mandatory backup outside the repository), staging
+# folders of interrupted runs are never committed, and keys never enter git.
+!runs/
+runs/*/raw/
+runs/.staging-*/
+*.key
