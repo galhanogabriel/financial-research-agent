@@ -803,3 +803,28 @@ The evaluation's record checks that they agree on every turn; in Step 4b they di
 - Why must the ground truth be recorded before FRA's values are seen, and what could go wrong otherwise?
 - Give two reasons the reading is done by the owner and not by Claude.
 - Why does D12's 45-day period start at activation rather than when the decision was recorded?
+
+### 30. Sealing the collected evidence (S3 WS2, ADR-0010)
+
+**The problem.** D8 wants FRA's extracted figures committed as evidence at collection time; D9 forbids anyone from seeing them before the ground truth is frozen. A file that is committed but readable breaks D9; a file that is readable later but not committed now cannot prove it was not changed. Sealing resolves both: the run commits ciphertext, and the plaintext appears only after a checkable freeze.
+
+**Why authenticated encryption, and why not our own.** Confidentiality alone is not enough: the pilot must also show the sealed extraction was not altered between collection and scoring. With authenticated encryption, a wrong key or a single changed byte makes unsealing fail; it never yields different plaintext. A first plan built a cipher from the standard library (a SHAKE-256 keystream with an HMAC); the owner rejected it, and rightly: hand-made constructions are where confidentiality or integrity quietly fails, and an evidence seal is only as credible as a scheme a reviewer can name. Fernet (AES-128-CBC with HMAC-SHA256, encrypt-then-MAC) from `cryptography` leaves no nonce or mode to get wrong.
+
+**The dependency step (Tier 3) and what it taught.** A new dependency falls under a hard rule, so it was a separate Tier 3 step with its own ADR, done before any WS2 code: `cryptography` 50.0.2 in the **development** group only (`src/fra` never imports it). Two lessons. First, a lockfile that passes locally is not yet proven: the first real install of the Linux wheel happened in CI (`uv sync --locked`), which a Windows machine cannot simulate. Second, keep the sealing code behind a small interface (`SealBackend`) so the algorithm is one module's concern.
+
+**How the collection works.** `collect.py` reads only the frozen `definition-v1.toml` (by name and hash), requests the 11 real CIKs through `HttpClient` (the small-cap slot, `cik = 0`, gets none), captures each body in memory, runs FRA's own extraction, seals the extraction, the inventory and each raw body into a staging folder, and renames the folder only after every step succeeded and the clock is still inside the as-of window. Any failure deletes the staging folder: a half-collected pilot cannot be mistaken for a complete one.
+
+**Exact time, not approximate time.** The as-of date is a US Eastern calendar date (C2), but the script never computes daylight-saving rules. The D7a authorisation supplies the exact UTC bounds of that Eastern day; the script only checks them for consistency (a span of exactly 23, 24 or 25 hours, starting on the as-of date) and checks the clock against them twice. Checks of this kind can refuse a run; they can never widen the window.
+
+**What the plaintext manifest may say.** Metadata only: who and what was requested, statuses, attempts, `entityName`, sizes, the SHA-256 of each raw body (D-1) and of each sealed file (D-2). A plaintext hash of the extraction or inventory was deliberately left out: integrity after the freeze comes from authentication plus the committed ciphertext hash, so no pre-freeze fingerprint of FRA's output is needed. Error messages are a leak path too: `HttpClient` errors quote the response body, so the script prints only the error class, status and URL.
+
+**The unseal gate.** Unsealing needs three facts that git can check: the freeze commit is an ancestor of HEAD, the ground-truth file at that commit has the stated hash, and the working copy still has it. The order of events (freeze, then unseal) becomes verifiable from the history.
+
+**Limits.** The seal is procedural against the owner, who holds the key. Losing the key or the raw backup is unrecoverable: X5's `D_FILTER_GAP` and the SOURCE_CONFLICT test need the raw snapshot after the freeze, so the backup is verified against the committed manifest. The window check trusts the local clock. Apple's 16 cells are non-blind, because Apple figures are already in tracked frozen files. Counts must come from the frozen definition, not from memory: the plan said 10 requests until the owner checked it against the TOML (11, with Shell).
+
+**Explain it yourself**
+- Why is encryption without authentication not enough for an evidence seal?
+- Why is `cryptography` a development dependency, and what would change if `src/fra` imported it?
+- Walk through what happens if the 7th of the 11 requests fails, and why nothing is kept.
+- Why does the manifest record the raw-body hash but not a hash of the extraction?
+- Which three checks must pass before `unseal` writes anything, and what does each one prove?
