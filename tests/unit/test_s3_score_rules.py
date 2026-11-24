@@ -252,6 +252,47 @@ def test_b2_d_na_when_the_candidate_concept_is_not_in_the_snapshot():
     assert classify(truth(ixbrl_concept=""), series()).d == "D_NA"
 
 
+# X5 (S-3): a duration fact is "present" only if its period end matches within 7 days (R2) and it
+# lasts 358-372 days counted inclusively (D12-A1 B.2, extended to X5 by the owner on 2026-11-24).
+
+def test_x5_a_quarterly_only_fact_ending_on_the_year_end_is_not_present():
+    quarter = fact(310_000_000, start="2025-10-01", end="2025-12-31")  # 92 days: correctly not annual
+    assert classify(truth(), series(), snapshot(quarter)).d == "D_NA"
+
+
+def test_x5_a_compatible_annual_fact_is_a_filter_gap():
+    annual = fact(1_234_000_000, start="2025-01-01", end="2025-12-31")  # 365 days
+    assert classify(truth(), series(), snapshot(annual)).d == "D_FILTER_GAP"
+
+
+def test_x5_the_seven_day_period_end_boundary_is_included():
+    annual = fact(1_234_000_000, start="2025-01-07", end="2026-01-07")  # end 7 days late, 366 days
+    assert classify(truth(), series(), snapshot(annual)).d == "D_FILTER_GAP"
+
+
+def test_x5_the_eight_day_period_end_boundary_is_excluded():
+    annual = fact(1_234_000_000, start="2025-01-08", end="2026-01-08")  # end 8 days late, 366 days
+    assert classify(truth(), series(), snapshot(annual)).d == "D_NA"
+
+
+@pytest.mark.parametrize(
+    "start, d",
+    [("2025-01-08", "D_FILTER_GAP"),   # 358 days inclusive
+     ("2025-01-09", "D_NA"),           # 357
+     ("2024-12-25", "D_FILTER_GAP"),   # 372
+     ("2024-12-24", "D_NA")],          # 373
+)
+def test_x5_the_annual_length_is_358_to_372_days_inclusive(start, d):
+    assert score.is_annual_duration(score.date.fromisoformat(start), score.date(2025, 12, 31)) is (d == "D_FILTER_GAP")
+    assert classify(truth(), series(), snapshot(fact(1, start=start, end="2025-12-31"))).d == d
+
+
+def test_x5_instant_facts_keep_the_period_end_rule_alone():
+    t = truth("chevron:total_assets:FY0", ixbrl_concept="us-gaap:Assets")
+    instant = {"end": "2025-12-31", "val": 5, "accn": ACCN, "fy": 2025, "fp": "Q1", "form": "10-Q"}
+    assert classify(t, series(), snapshot(instant, concept="us-gaap:Assets")).d == "D_FILTER_GAP"
+
+
 def test_a_zero_ground_truth_missed_by_fra_has_subtype_zero():
     r = classify(truth(presence="zero", printed_figure="—", decimals="", unit_header=""), series())
     assert (r.n, r.n_subtype, r.summary) == ("N_FALSE_ABSENT", "zero", "FALSE_MISSING")

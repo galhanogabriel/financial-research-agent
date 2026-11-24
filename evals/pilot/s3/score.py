@@ -52,6 +52,7 @@ import collect  # noqa: E402  (the sibling collection module: definition, manife
 import seal  # noqa: E402
 
 from fra.data.edgar.concepts import US_GAAP_CANDIDATES  # noqa: E402
+from fra.data.provider import METRICS  # noqa: E402
 
 PROJECT_ROOT = collect.PROJECT_ROOT
 RESULTS_SCHEMA = "fra-s3-pilot-results"
@@ -64,6 +65,10 @@ FY0_HEADER = ["company_key", "fy0", "fy0_source"]
 FY0_SOURCES = {"dei", "printed_fiscal_year", "period_end_year"}  # R4 steps 1, 2 and 3
 JUDGMENT_HEADER = ["cell_id", "d", "misfit_subtype", "reason"]
 ADJUDICATION_EXTRA = ["reason", "evidence"]
+# X5 (S-3): an annual duration fact is 358-372 days long, counted inclusively from start to end:
+# the annual-period range of D12-A1 B.2 (365 +/- 7), extended to this one use by the owner on
+# 2026-11-24. Not FRA's runtime 350-380-day filter, which X5 is judging.
+ANNUAL_DURATION_DAYS = (358, 372)
 
 _ACCESSION_RE = re.compile(r"\d{10}-\d{2}-\d{6}")
 _CONCEPT_RE = re.compile(r"[A-Za-z][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*")
@@ -429,21 +434,36 @@ def _source_conflict(truth: Truth, fra: dict[str, Any], snapshot: dict[str, Any]
 
 
 def _x5_absent_d(truth: Truth, snapshot: dict[str, Any], plan: Plan) -> str:
-    """X5 for B2: D_CANDIDATE_GAP, D_FILTER_GAP or D_NA."""
+    """X5 for B2: D_CANDIDATE_GAP, D_FILTER_GAP or D_NA.
+
+    "Present in the snapshot" (S-3): a USD row of the ground-truth concept whose period end is
+    within 7 days of the ground-truth period end and, for a duration metric, whose length is
+    annual (`ANNUAL_DURATION_DAYS`). Instant facts are matched on the period end alone.
+    """
     if not truth.concept:
         return "D_NA"
     taxonomy, _, name = truth.concept.partition(":")
     if taxonomy != "us-gaap" or name not in US_GAAP_CANDIDATES[truth.cell.metric]:
         return "D_CANDIDATE_GAP"
     assert truth.period_end is not None
+    duration = METRICS[truth.cell.metric].kind == "duration"
     for row in _usd_rows(snapshot, truth.concept):
         try:
             end = date.fromisoformat(str(row.get("end")))
-        except ValueError:
-            continue
-        if _within(end, truth.period_end, plan.tolerance_days):
-            return "D_FILTER_GAP"
+            start = date.fromisoformat(str(row["start"])) if duration else None
+        except (KeyError, ValueError):
+            continue  # a duration row without a readable start cannot be an annual fact
+        if not _within(end, truth.period_end, plan.tolerance_days):
+            continue  # R2: the period end must match within 7 days
+        if start is not None and not is_annual_duration(start, end):
+            continue  # e.g. a quarter ending on the year-end: correctly not annual
+        return "D_FILTER_GAP"
     return "D_NA"
+
+
+def is_annual_duration(start: date, end: date) -> bool:
+    low, high = ANNUAL_DURATION_DAYS
+    return low <= (end - start).days + 1 <= high  # inclusive count: a calendar year is 365 days
 
 
 def classify(truth: Truth, label: int, series: dict[str, Any], snapshot: dict[str, Any], plan: Plan,
