@@ -828,3 +828,24 @@ The evaluation's record checks that they agree on every turn; in Step 4b they di
 - Walk through what happens if the 7th of the 11 requests fails, and why nothing is kept.
 - Why does the manifest record the raw-body hash but not a hash of the extraction?
 - Which three checks must pass before `unseal` writes anything, and what does each one prove?
+
+### 31. Scoring the pilot from frozen rules (S3 WS4a)
+
+**What it is.** `evals/pilot/s3/score.py` turns the owner's ground truth and the sealed FRA extraction into the pilot's classes and measures. Its job is to apply rules decided before any data existed, not to make new ones: it reads the 12 valid (N, D) pairs, the measure definitions and Shell's checks from the frozen TOML (checked by hash), so a change to the rules would show as a refused definition, not as a silent code edit.
+
+**Pure core, thin shell.** `classify`, `measures`, `negative_control` and `score` take plain data and touch no file, key or network, which is why 82 unit tests can cover every case cheaply. The command line around them does the dangerous parts in a fixed order: definition hash, freeze gate, input validation, run verification, decryption in memory, output to a new folder. Nothing is decrypted until the gate has passed.
+
+**Why exact decimals.** The tolerance is inclusive: `|FRA − GT| ≤ p/2`. With binary floats, a value exactly on the boundary can land on either side of it. `Decimal` makes the boundary exact, so a test can pin it (1 234.5 m matches a printed "1,234" in millions; 1 234 500 001 does not).
+
+**Three-valued logic for SOURCE_CONFLICT.** Each condition is true, false or "cannot be established". The distinction matters: "not checked" must never become `sc_unverifiable`, and a condition that fails must never be reported as unknown. The class follows mechanically: all true → SOURCE_CONFLICT (excluded, in the X1 bounds), any false → a confirmed WRONG_VALUE, otherwise WRONG_VALUE with `sc_unverifiable` (an error, listed separately).
+
+**Blinding reaches the inputs, not only the outputs.** FY0's number decides which FRA value is "under the right label". If it could be written after seeing FRA's values, it could quietly move a cell from wrong to right. So `fy0.csv` must be in the freeze commit, byte for byte, like the ground truth. Judgments (D_EQUIVALENT) and adjudications are the deliberate non-blind steps; they are separate files, listed and counted in the results.
+
+**Limits.** Ten readings of points the frozen files leave open (S-1 to S-10 in `docs/pilot/S3-SCORING.md`) are encoded and tested but are interpretations; the owner accepts them at review. The scorer trusts FRA's own fiscal-year labels, as the rules require. A unit header it cannot read is an input error rather than a guess, so `check` should be run before the freeze.
+
+**Explain it yourself**
+- Why is the summary class looked up from the TOML rather than written as `if` statements?
+- Which inputs does the freeze gate cover, and why is `fy0.csv` among them but `judgments.csv` not?
+- Give an N_MISMATCH + D_FIT cell for each SOURCE_CONFLICT outcome: SOURCE_CONFLICT, a confirmed WRONG_VALUE and `sc_unverifiable`.
+- Why does a COINCIDENTAL_MATCH count as correct numerically but as an error strictly?
+- What would go wrong if the tolerance were computed with floats?
