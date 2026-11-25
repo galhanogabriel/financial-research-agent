@@ -1,0 +1,262 @@
+{
+  "schema": "fra-s3-collection-manifest",
+  "schema_version": 1,
+  "run_id": "d7a-20261125T130252Z",
+  "definition": {
+    "path": "evals/pilot/s3/definition-v1.toml",
+    "sha256": "1bfa3f777ea316478e28e57c80af6ec47806dd4677b92622a835b172505d0aac"
+  },
+  "code": {
+    "commit": "2a25b9753d89a9a8c23cc12b193c6274deb4c7a1",
+    "working_tree_clean": true
+  },
+  "seal": {
+    "backend_id": "fernet-v1"
+  },
+  "versions": {
+    "python": "3.12.5",
+    "httpx": "0.28.1",
+    "cryptography": "50.0.2"
+  },
+  "as_of": {
+    "date": "2026-11-25",
+    "utc_start": "2026-11-25T05:00:00Z",
+    "utc_end": "2026-11-26T05:00:00Z"
+  },
+  "run": {
+    "started_utc": "2026-11-25T13:02:52Z",
+    "finished_utc": "2026-11-25T13:03:04Z",
+    "payloads_expected": 11,
+    "payloads_collected": 11,
+    "http_attempts_total": 11,
+    "max_retries_per_url": 3
+  },
+  "raw_body_sha256_definition": "SHA-256 of the decoded response text (httpx Response.text) re-encoded as UTF-8",
+  "companies": [
+    {
+      "key": "apple",
+      "cik": 320193,
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+      "http_status": 200,
+      "http_attempts": 1,
+      "retry_reasons": [],
+      "entity_name": "Apple Inc.",
+      "raw_body_utf8_bytes": 3859564,
+      "raw_body_sha256": "f085735b4d08fb116ade18d24247ffabe11df8eb52eae6556b165831f15ef1ad",
+      "sealed_raw_path": "raw/CIK0000320193.sealed"
+    },
+    {
+      "key": "jpmorgan",
+      "cik": 19617,
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json",
+      "http_status": 200,
+      "http_attempts": 1,
+      "retry_reasons": [],
+      "entity_name": "JPMORGAN CHASE & CO",
+      "raw_body_utf8_bytes": 8158712,
+      "raw_body_sha256": "b6dc41248d69ab60572c079f7cd6cdf50f3b8b90b7ebae524f5ae4271471e6c8",
+      "sealed_raw_path": "raw/CIK0000019617.sealed"
+    },
+    {
+      "key": "progressive",
+      "cik": 80661,
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080661.json",
+      "http_status": 200,
+      "http_attempts": 1,
+      "retry_reasons": [],
+      "entity_name": "PROGRESSIVE CORP/OH/",
+      "raw_body_utf8_bytes": 5233314,
+      "raw_body_sha256": "26495558eb833e768e3b0b2d280b15bd7452acfb8fa027ea5c20e93cf7257a18",
+      "sealed_raw_path": "raw/CIK0000080661.sealed"
+    },
+    {
+      "key": "realty_income",
+      "cik": 726728,
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000726728.json",
+      "http_status": 200,
+      "http_attempts": 1,
+      "retry_reasons": [],
+      "entity_name": "REALTY INCOME CORPORATION",
+      "raw_body_utf8_bytes": 3301062,
+      "raw_body_sha256": "7fc49d6a70776de918b12b7ddcf465c865bc4e82e1930e517d9b850e35b745f2",
+      "sealed_raw_path": "raw/CIK0000726728.sealed"
+    },
+    {
+      "key": "duke_energy",
+      "cik": 1326160,
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001326160.json",
+      "http_status": 200,
+      "http_attempts": 1,
+      "retry_reasons": [],
+      "entity_name": "Duke Energy CORP",
+      "raw_body_utf8_bytes": 5350120,
+      "raw_body_sha256": "d4ba5f503c8ca958712e56729c5ef5620fe84e189f6bd3eec97d16e1659c28b5",
+      "sealed_raw_path": "raw/CIK0001326160.sealed"
+    },
+    {
+      "key": "target",
+      "cik": 27419,
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000027419.json",
+      "http_status": 200,
+      "http_attempts": 1,
+      "retry_reasons": [],
+      "entity_name": "Target Corporation",
+      "raw_body_utf8_bytes": 3761536,
+      "raw_body_sha256": "eb15a2cd524e99ff27675db78840d039ec4a68b9cc2dcb10accbcb299933a487",
+      "sealed_raw_path": "raw/CIK0000027419.sealed"
+    },
+    {
+      "key": "chevron",
+      "cik": 93410,
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000093410.json",
+      "http_status": 200,
+      "http_attempts": 1,
+      "retry_reasons": [],
+      "entity_name": "Chevron Corp",
+      "raw_body_utf8_bytes": 4868252,
+      "raw_body_sha256": "43eaec6a9fa044700a81b6c2283acf92d0e29e710c1c33150429ef5e68e70336",
+      "sealed_raw_path": "raw/CIK0000093410.sealed"
+    },
+    {
+      "key": "general_electric",
+      "cik": 40545,
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json",
+      "http_status": 200,
+      "http_attempts": 1,
+      "retry_reasons": [],
+      "entity_name": "GENERAL ELECTRIC COMPANY",
+      "raw_body_utf8_bytes": 6167993,
+      "raw_body_sha256": "95ed2ee4383e17c8c50ea84b475a90b8172dc9d1728a330787ec0b7fada60216",
+      "sealed_raw_path": "raw/CIK0000040545.sealed"
+    },
+    {
+      "key": "boeing",
+      "cik": 12927,
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000012927.json",
+      "http_status": 200,
+      "http_attempts": 1,
+      "retry_reasons": [],
+      "entity_name": "THE BOEING COMPANY",
+      "raw_body_utf8_bytes": 5248494,
+      "raw_body_sha256": "794d5fb4c83e163b258afbc6828a6d9ce6657f3dae28d5fce0c29623619a957d",
+      "sealed_raw_path": "raw/CIK0000012927.sealed"
+    },
+    {
+      "key": "rivian",
+      "cik": 1874178,
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001874178.json",
+      "http_status": 200,
+      "http_attempts": 1,
+      "retry_reasons": [],
+      "entity_name": "Rivian Automotive, Inc. / DE",
+      "raw_body_utf8_bytes": 1043661,
+      "raw_body_sha256": "5962418a91ce908880fd167458b792df43e96ba0fa2782832734a0ae93574c57",
+      "sealed_raw_path": "raw/CIK0001874178.sealed"
+    },
+    {
+      "key": "shell",
+      "cik": 1306965,
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001306965.json",
+      "http_status": 200,
+      "http_attempts": 1,
+      "retry_reasons": [],
+      "entity_name": "Shell plc",
+      "raw_body_utf8_bytes": 1441850,
+      "raw_body_sha256": "983ef410d735b30a1887f61084d4e2c5e67dfc1ec6817c824cabb5b40910de60",
+      "sealed_raw_path": "raw/CIK0001306965.sealed"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "extraction",
+      "path": "extraction.sealed",
+      "ciphertext_sha256": "1ae108f9190567060db086114a0a4d2133f64a0df20a4e612d6755f6746374e9",
+      "bytes": 916364,
+      "git": "committed"
+    },
+    {
+      "name": "inventory",
+      "path": "inventory.sealed",
+      "ciphertext_sha256": "1bb6a2b8e5b1b3502651a0e73ad2c7abdb1aec5bcc12459de42be1461c02b962",
+      "bytes": 596068,
+      "git": "committed"
+    },
+    {
+      "name": "raw:apple",
+      "path": "raw/CIK0000320193.sealed",
+      "ciphertext_sha256": "98955f0c24d527d77d93b86eb8cee4351e0979b871dd0b7231fce965258b2032",
+      "bytes": 5146168,
+      "git": "ignored"
+    },
+    {
+      "name": "raw:jpmorgan",
+      "path": "raw/CIK0000019617.sealed",
+      "ciphertext_sha256": "68c77994586803fc6c9105f53257f2827a4413d8fc452fd6fed1f9224df7b742",
+      "bytes": 10878372,
+      "git": "ignored"
+    },
+    {
+      "name": "raw:progressive",
+      "path": "raw/CIK0000080661.sealed",
+      "ciphertext_sha256": "5a7c66ec229c0eda83ddc95b8150e0806833ce505c910abfcd3f6f64e0121604",
+      "bytes": 6977848,
+      "git": "ignored"
+    },
+    {
+      "name": "raw:realty_income",
+      "path": "raw/CIK0000726728.sealed",
+      "ciphertext_sha256": "e46061970a8a5ab231cd9bcd72d80581893bd030da83f23d96dd223847383d3e",
+      "bytes": 4401508,
+      "git": "ignored"
+    },
+    {
+      "name": "raw:duke_energy",
+      "path": "raw/CIK0001326160.sealed",
+      "ciphertext_sha256": "e7d545f46632c3635d8083df9dda44eb73d998653fc3ec28eb8fbadfd2651b79",
+      "bytes": 7133580,
+      "git": "ignored"
+    },
+    {
+      "name": "raw:target",
+      "path": "raw/CIK0000027419.sealed",
+      "ciphertext_sha256": "401048a826fa4b0289515279691de228ee6b8af7b40bed64dc951fa9985ab27b",
+      "bytes": 5015480,
+      "git": "ignored"
+    },
+    {
+      "name": "raw:chevron",
+      "path": "raw/CIK0000093410.sealed",
+      "ciphertext_sha256": "52fd6b71ca322620efeb95612c8a0f3570b0f0ac0dc7e41a97e14d2f823242e4",
+      "bytes": 6491084,
+      "git": "ignored"
+    },
+    {
+      "name": "raw:general_electric",
+      "path": "raw/CIK0000040545.sealed",
+      "ciphertext_sha256": "3d2c6bbe814f5c4795ce2633be99442508a4b2172d2dc9cb4ba1e7ea54b11ca2",
+      "bytes": 8224076,
+      "git": "ignored"
+    },
+    {
+      "name": "raw:boeing",
+      "path": "raw/CIK0000012927.sealed",
+      "ciphertext_sha256": "3f1c88e311d03aa77609698e4ae4fcdd4ab49f24394b8303938817cda9316dc8",
+      "bytes": 6998072,
+      "git": "ignored"
+    },
+    {
+      "name": "raw:rivian",
+      "path": "raw/CIK0001874178.sealed",
+      "ciphertext_sha256": "a70e68dab4cdc217e0004acd54e169d7f19b9262dbb500062bc647d4c6321527",
+      "bytes": 1391628,
+      "git": "ignored"
+    },
+    {
+      "name": "raw:shell",
+      "path": "raw/CIK0001306965.sealed",
+      "ciphertext_sha256": "d420abd5df0d1eef097c4ba85273e992ff2949817baf2c51b21ccb874b52aa16",
+      "bytes": 1922552,
+      "git": "ignored"
+    }
+  ]
+}
