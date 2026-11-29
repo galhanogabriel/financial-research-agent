@@ -849,3 +849,21 @@ The evaluation's record checks that they agree on every turn; in Step 4b they di
 - Give an N_MISMATCH + D_FIT cell for each SOURCE_CONFLICT outcome: SOURCE_CONFLICT, a confirmed WRONG_VALUE and `sc_unverifiable`.
 - Why does a COINCIDENTAL_MATCH count as correct numerically but as an error strictly?
 - What would go wrong if the tolerance were computed with floats?
+
+### 32. Running the live collection once (S3 D7a)
+
+**What happened.** On 2026-11-25 the collector made its one authorised live run (`d7a-20261125T130252Z`): 11 companyfacts requests, each HTTP 200 on its first attempt, 13 sealed files, verified on the run folder and on its backup. The run took twelve seconds. Most of the work was deciding beforehand what would count as ready, so that nothing had to be decided while the run was under way.
+
+**A clock check that could not pass as written.** Runbook §3 item 4 asks for a synchronised clock, because the as-of window check trusts the local clock. On the day, Windows Time reported no synchronisation (Leap Indicator 3, source Local CMOS Clock), so the condition as written could not be met. Instead of waiving it, the owner approved a one-run exception that measures the property the condition stands for. Immediately before the run, five offsets against an NTP server (`w32tm /stripchart`) were taken, and the run could go ahead only if every sample was within 1 second. All five were about −0.04 s. The run began at about 13:02 UTC, roughly 8 hours after the lower as-of bound (05:00 UTC on 2026-11-25) and 16 hours before the upper one (05:00 UTC on 2026-11-26), so an error of 1 second could not have moved the run outside the as-of day. The lesson: when a status check cannot be satisfied, measure what it protects, fix the threshold before looking at the result, and limit the exception to the run it was made for. The runbook requirement itself is unchanged.
+
+**"Retries" and "attempts" are different numbers.** An owner statement said "at most 3 attempts per URL". The code (`send_with_retries`, `MAX_RETRIES = 3`) counts failures, and a request fails only when `attempt > max_retries`. That is one first attempt plus three retries: four attempts per URL and at most 44 for the 11 URLs. The two numbers contradicted each other. The owner ruled that WS2 decision F controls, recorded the earlier wording as an ambiguity, and changed no code. The lesson: count from the loop, not from the word, and record which source controls when two approved texts disagree.
+
+**A line-ending trap at the freeze (found in the readiness review after the run).** The freeze gate compares bytes. `score` refuses unless `fy0.csv` at the freeze commit is byte-identical to the working copy, and unless the ground-truth file at that commit and in the working copy has the recorded SHA-256. This repository stores text with LF (`.gitattributes`: `* text=auto eol=lf`), and git here runs with `core.autocrlf=true`. A CSV saved with CRLF line endings is committed as LF but stays CRLF on disk, so the committed bytes and the working copy differ and the gate refuses. The owner chose a procedural rule (the ground-truth CSVs are written UTF-8 with LF, checked by counting CR bytes before the freeze) over changing `.gitattributes` or the scorer. The lesson: a byte-for-byte check is only as good as your knowledge of what git stores compared with what is on disk.
+
+**Limits.** The clock was trusted to within the measured offset, not proven synchronised. Both disks holding the key and run backups are inside the same laptop, so the arrangement survives a disk failure, not the loss of the laptop; the offline copy is still pending. The exception is not a precedent: a later live run needs its own decision.
+
+**Explain it yourself**
+- Why is measuring the offset against an NTP server a fair substitute for "the clock is synchronised" in this run, and what would make it unfair?
+- How many HTTP attempts could the run have made at most, and which line of `send_with_retries` decides it?
+- Walk through why a CRLF `fy0.csv` makes `score` refuse even though `git diff` may show nothing.
+- What does the run-folder backup protect against, and what does it not?
