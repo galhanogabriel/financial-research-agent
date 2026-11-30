@@ -86,6 +86,7 @@ S3 is part of Milestone V, not Phase 3. The owner approved D1–D6, D8–D10 and
   - **Approved duration:** exactly 45 elapsed 24-hour periods (45 × 24 hours) from the effective activation timestamp, in `America/Sao_Paulo`.
   - **Activation:** only by a separate, explicit owner instruction. This record, its commit and its recording date are not the activation. On activation, the activation timestamp (`America/Sao_Paulo`) and the expiry (activation timestamp + 45 × 24 hours) are recorded here, and only then does the period run. If the owner never activates D12, it stays inactive until a new owner decision.
   - **Activation timestamp:** none (not activated). **Expiry:** none (not calculated until activation).
+  - **Activated (recorded 2026-11-30; supersedes the "not activated" statements above, kept as history):** activation timestamp `2026-11-30T10:08:10-03:00`, expiry `2027-01-14T10:08:10-03:00` (`America/Sao_Paulo`). Record: "S3 D12 activation" below.
   - **Tier 3 requirements for D12:** design and alternatives (options A and B) and explicit owner approval: done. ADR: not required (no hard rule changes). **Regression gate: not applicable to D12**, because the activity is manual reading by the owner and makes no repository, source-code or runtime change, so there is nothing for a gate to test; this applies to D12 only and is not a general exemption from the Tier 3 policy. Learning note: `docs/LEARNING_NOTES.md` §29.
   - **Amendment D12-A1 (proposed scope extension for small-cap screening and pilot filing location):** only its item **B.2** (annual periods and screening window) is owner-approved; the rest of D12-A1 is pending. See "S3 pre-WS1 decisions recorded so far" below. D12's status above is unchanged.
 - **Open — D7 Live SEC collection: not approved.** The run (about 12 companyfacts requests) needs a separate explicit Tier 3 authorisation, including the run date and the as-of date.
@@ -368,6 +369,21 @@ Owner decisions on points found while preparing the D12 collection guide (`docs/
   - `check` reports one problem at a time and refuses an incomplete file; a raised item therefore blocks the freeze until the owner decides it;
   - **open:** A-J3 sends an operating-income label outside its closed list to G7, but G7 speaks of two or more plausible lines, so the outcome for a single such line is not stated. The operating-income rule above raises it; the outcome is adjudicated case by case;
   - **open:** what counts as clear evidence of zero beyond a printed 0 is adjudicated case by case (zero rule above).
+
+### S3 D12 activation (Tier 3, explicit owner instruction, 2026-11-30) — D12 active
+The owner explicitly activated D12. This record supersedes every earlier statement in this file that D12 is inactive or has no timestamp or expiry (including those under "Next"); those statements are kept unchanged as history. Scope, duration and decisions recorded earlier are unchanged.
+
+- **Activation timestamp:** `2026-11-30T10:08:10-03:00`.
+- **Time zone:** `America/Sao_Paulo`.
+- **Expiry timestamp:** `2027-01-14T10:08:10-03:00`. Browsing stops at the expiry.
+- **Duration:** exactly 45 × 24 hours (1,080 hours); arithmetic checked, and the offset is −03:00 at both timestamps.
+- **Clarification, owner's wording:** "D12's approved scope includes each pilot company's EDGAR filing-index pages, solely to locate the D3 filing."
+- **Authorised:** manual browsing by the owner only, in the owner's own browser, within the approved D12 scope. **Not authorised:** Claude browsing, automating browser interaction, making HTTP requests, downloading filings or collecting data.
+- **Companies:** exactly the nine headline companies: JPMorgan, Progressive, Realty Income, Duke Energy, Target, Chevron, GE, Boeing and Rivian. Apple and Shell remain excluded from manual ground truth. No small-cap substitute.
+- **Pages:** only the previously approved SEC annual filing pages, Inline XBRL viewers, filing-index pages and EDGAR filing-history lists, for the specific purposes defined in the approved D12 protocol ("S3 D12 activation preparation" above). No general SEC browsing, unrelated filings, automated requests, scripts, downloads into the repository or automated extraction. The local, offline PowerShell authorisation of 2026-11-29 (above) is unchanged.
+- **Blind protocol (unchanged):** no `fra ask` or `fra chat` for pilot companies, no inspection of FRA figures, no opening of new pilot runs, and no access to the D7a sealed evidence.
+- **Not authorised by this activation:** the ground-truth freeze, unsealing, scoring, WS4b, WS5 or any other separately gated work; push, merge, fast-forward or tags.
+- **State at recording:** recorded on the owner's instruction before any SEC browsing takes place; `evals/pilot/s3/ground_truth/` does not exist and Claude made no SEC request.
 
 ### Next
 - **Status at 2026-11-29 (supersedes the status statements in the next bullet, which is kept unchanged as history):**
