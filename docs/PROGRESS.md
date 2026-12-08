@@ -385,6 +385,30 @@ The owner explicitly activated D12. This record supersedes every earlier stateme
 - **Not authorised by this activation:** the ground-truth freeze, unsealing, scoring, WS4b, WS5 or any other separately gated work; push, merge, fast-forward or tags.
 - **State at recording:** recorded on the owner's instruction before any SEC browsing takes place; `evals/pilot/s3/ground_truth/` does not exist and Claude made no SEC request.
 
+### S3 D12 ground truth: recorded, structurally valid, owner review open (2026-12-07/08)
+Status only. The drafts stay untracked and local (guide §3.2); no figure is recorded here. Nothing is frozen, unsealed or scored.
+- **Recorded by the owner:** all 144 cells (118 `value`, 26 `not_presented`) and the 9 `fy0.csv` rows (all `dei`, FY0 2025).
+- **Offline audit and remediation by Claude (local PowerShell, owner-authorised 2026-11-29; no browsing, no HTTP, no D7a access):**
+  - corrected the `()` in the `decimals` column on two capex rows;
+  - filled three L4 notes with row provenance only;
+  - filled `()` in `printed_sign` on two rows whose figures were already printed in parentheses (T11);
+  - recorded the T4 review (13 rows; capex magnitudes or iXBRL sign `Negative`; consistent).
+- **Owner corrections:** the `duke_energy` row in `fy0.csv`. On the three Progressive FYm4 rows, the owner confirmed the figures against the D3 filing (accession `0000080661-24-000007`, comparative FY2021 columns) and set `decimals` to 1.
+- **Validation (2026-12-08):** §7.6 both files `CR=0 BOM=False UTF8=True`; `score.py check`: OK, 144 rows, `fy0` complete; structural pass 0 issues; offline suite **1088 passed**; local backups verified by SHA-256 in the owner's tracker folder (latest `backup-20261208-105335`). OK means well-formed, not correct.
+- **Open before the freeze (owner, against the filings already recorded):** review sheet R1–R11 in the tracker:
+  - R1: Realty Income FYm4 filing selection (D3, §4.5);
+  - R2–R3: JPMorgan and GE cash lines (card 13);
+  - R4: GE capex label (J7);
+  - R5: JPMorgan long-term debt (§6.3);
+  - R6: NCI attribution of net income (card 4) for Chevron, Realty Income, Duke Energy, GE and Rivian;
+  - R7: Boeing equity (card 9);
+  - R8: GE statement titles (G1);
+  - R9: 10-K/A documentation (§4.4);
+  - R10: Q1 headers;
+  - R11: one iXBRL scale value (not scored).
+  Then the §10.1/§10.2 checklists, and the external offline backup (required before WS4b).
+- **Not authorised:** WS4b (Tier 3: freeze, unsealing, scoring, recheck, results), WS5, S4 and S5 each need their own owner authorisation; the local commits on `milestone-v/s3-d7a-evidence` are still not pushed or merged.
+
 ### Next
 - **Status at 2026-11-29 (supersedes the status statements in the next bullet, which is kept unchanged as history):**
   - **Done:** WS1, WS2, WS4a and its accepted readings; the D7a collection (sealed, verified and backed up; not opened); K-8 settled; the D12 preparation decisions; the ground-truth UTF-8/LF rule; the D7a learning note; the recording decisions above.
