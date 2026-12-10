@@ -407,6 +407,63 @@ Status only. The drafts stay untracked and local (guide §3.2); no figure is rec
   - R10: Q1 headers;
   - R11: one iXBRL scale value (not scored).
   Then the §10.1/§10.2 checklists, and the external offline backup (required before WS4b).
+- **Update 2026-12-09:**
+  - The owner settled R2–R5, R7, R8 and R9 and recorded the FY0 R10 headers. Mechanical fixes followed (empty fields on four `not_presented` rows, one L4 note, header parentheses).
+  - **R1:**
+    - **filing selection resolved:** the Realty Income FYm4 filing is now the FY2023 10-K, `0000726728-24-000047`, filed 2024-02-21; FY2021 is on both face statements (owner-verified);
+    - **revenue resolved** and **operating cash flow resolved**, both recorded from owner evidence (printed figure and iXBRL fact reconcile);
+    - **net income resolved:** `not_presented`, by owner decision (card 4 "If none", §6.1, §6.2, G4). The page 51 lines are "Net income" (before the NCI deduction) and "Net income available to common stockholders", which card 4/J4 excludes, so no qualifying parent-attributable line is printed. No value or flag.
+    - **All of R1 is resolved.**
+  - **`chevron:net_income:FY0` resolved** (owner evidence): the face shows an NCI split, so the row was re-recorded to the parent-attributable line (`us-gaap:NetIncomeLoss`, card 4/J4). The consolidated and NCI lines are in notes.
+  - **R10 FYm4 headers resolved** (owner evidence, 2026-12-10): the nine income-statement headers are recorded word for word in notes on the 18 FYm4 revenue and net income rows; `unit_header` keeps the money clause, as on FY0 (§8.1).
+  - **Final remediation (owner-approved, 2026-12-10):**
+    - the three L4 gross-profit notes (Target, Chevron, Realty Income FY0) now hold the owner's observations: no gross profit or monetary gross margin line is presented; no value was calculated;
+    - `line_label` was cleared on 25 `not_presented` rows that carried the metric name unsupported by their notes; the 4 supported labels were kept;
+    - R11 was closed as non-blocking: the value is unchanged, unverified and not scored.
+  - **Q3 procedure (owner statement, 2026-12-10):**
+    - the owner pasted the statement information from the SEC filings into a ChatGPT conversation, ChatGPT assembled the CSV rows, and the owner personally compared the resulting figures with their iXBRL facts;
+    - the figures were not typed by hand, so Q3's "Type the number manually" and the §10.1 item "Every figure typed by hand" are not met as written;
+    - §1.1 and decision PS do not cover an AI assistant assembling rows from pasted content.
+    - An offline structural check found all 113 printed figures well-formed (no T5/T6 shape); this does not show that they are correct.
+  - **DEV-Q3, owner-approved deviation (owner, 2026-12-10). This is a recorded deviation, not compliance with Q3.**
+    - **Departs from:** Q3's "Type the number manually" (§6.1 step 7, §7.2, §10.1 "Every figure typed by hand"), and the associated use of ChatGPT to organise owner-supplied information into CSV rows, which §1.1 and decision PS do not cover.
+    - **Scope:** all 144 cells, for this pilot only, extended by the owner the same day. Q3 and the guide are unchanged. Two groups:
+      - **113 `value` cells:** manual retyping waived; the owner compared each figure with its iXBRL fact;
+      - **31 `not_presented` cells:** ChatGPT structured the owner's observations, notes and evidence; there is no figure to compare.
+    - **Owner statement:**
+      - the owner personally did all evidence collection and source observation for the 144 cells;
+      - the owner supplied the information to ChatGPT, which organised it into rows;
+      - the owner did not delegate SEC research, source observation, accounting judgement or financial validation;
+      - the owner waives manual typing and accepts the deviation;
+      - manual typing of every figure or row must not be represented as fulfilled.
+    - **Compensating controls:** the owner's direct SEC review; the owner's fact comparison for `value` cells; the offline structural checks (113 well-formed figures, no non-ASCII characters, decimals consistent; `check` OK). The structural checks do not show that any figure or observation is correct.
+    - **Residual risk:** an assembly error that survives the owner's comparison, or a transcription error in a `not_presented` note or provenance field (which has no fact to compare against), is not caught.
+  - **Owner confirmations on record** (explicit statements; nothing inferred):
+    - 10-K/A checked for all nine, none found (R9);
+    - FYm4 filing selection confirmed for Realty Income and Progressive;
+    - the owner did all collection and observation for the 144 cells, with no delegation of judgement or validation;
+    - the owner compared all 113 `value` figures with their facts.
+  - **Owner statement (2026-12-10), recorded as given:**
+    - correct company, CIK and FY0 filing for all nine companies;
+    - FYm4 filings selected by face-statement columns, newest first;
+    - every row viewed as a list (§7.5);
+    - no figure from arithmetic, quarterly data, segments, MD&A or non-GAAP sources;
+    - figures and signs reread for the traps;
+    - no FRA value or sealed evidence seen;
+    - SEC browsing stopped.
+  - **DIM-LIM, owner-accepted limitation (owner, 2026-12-10):**
+    - **Cells:** `chevron:net_income:FY0` and `realty_income:operating_cash_flow:FYm4`.
+    - **Limitation:** the iXBRL dimensions of these two facts were not confirmed. `ixbrl_dimensions` is empty by convention only; this is not a confirmation that the facts have no dimensions.
+    - **Decision:** the owner accepts the residual uncertainty.
+    - **CSV:** unchanged.
+  - **§10.1 and §10.2:** ticked in the tracker on the owner's confirmations and the offline checks, with two exceptions:
+    - "every figure typed by hand" is not met; it is covered by the DEV-Q3 deviation, not ticked as compliance;
+    - "ask for WS4b" is a separate owner decision.
+  - The final local backup was made. D12 collection is complete.
+  - **Still open, before the freeze (a WS4b step, §12.3):**
+    - a separate WS4b (Tier 3) authorisation;
+    - the external offline backup: required before WS4b, so also before the freeze, which is a WS4b step.
+  - D12 is **not** frozen.
 - **Not authorised:** WS4b (Tier 3: freeze, unsealing, scoring, recheck, results), WS5, S4 and S5 each need their own owner authorisation; the local commits on `milestone-v/s3-d7a-evidence` are still not pushed or merged.
 
 ### Next
