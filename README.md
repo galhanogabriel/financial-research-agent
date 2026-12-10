@@ -2,7 +2,7 @@
 
 A command-line research assistant that answers questions about US public companies' financials with **numbers you can trace to SEC filings**. Figures come from SEC EDGAR, ratios are computed by code, and the numbers and dates in the AI-written narrative are checked against the source data before the report is saved. The checks have known blind spots, listed [below](#limitations).
 
-> **Status.** Phases 1, 2 and 2.5 are complete and merged (tag `phase2.5-complete`). The current milestone, *Validation and Portfolio Readiness*, measures where the figures can be trusted and improves the documentation; it adds no new features. This is a learning and portfolio project, not production software.
+> **Status.** The product is complete: Phases 1, 2 and 2.5 are merged (tag `phase2.5-complete`), with 1,088 offline tests passing. The validation milestone is not complete: its financial-correctness pilot collected reference data for nine companies but was **not scored**, so no accuracy result exists. See [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md). This is a learning and portfolio project, not production software.
 
 ## What it does
 
@@ -81,11 +81,13 @@ All figures below are from recorded live evaluations with `gemini-3.1-flash-lite
 | Phase 2 agent vs workflow campaign (2026-10-16) | Acceptance gate passed: agent 24/24 against the workflow's 23/23, no grounding failures, 1.95× the cost. On an ambiguous "Johnson", the agent asked which company 3/3 times; the workflow assumed J&J 3/3 times |
 | Phase 2.5 chat evaluation (2026-10-20) | 18/18 completed conversations passed (40/40 turns on every check). 5 of 23 conversations could not complete because of provider outages; 32 reports, all grounded on the first draft |
 
-Offline: 846 tests (unit, integration with fakes, golden replays of hand-checked runs, page snapshots, checks on the recorded examples); no test touches the network.
+Offline: 1,088 tests (unit, integration with fakes, golden replays of hand-checked runs, page snapshots, checks on the recorded examples, the pilot tools); no test touches the network. Last full run: 1,088 passed, 0 skipped, 0 failed (2026-12-10).
+
+Attribution in the published examples was checked offline (2026-12-10): all 55 numbers in their prose match the company, fiscal year, metric and cited source ([project status, S4](docs/PROJECT-STATUS.md#s4-attribution-check-of-the-published-examples)).
 
 **What this evidence does not show:**
 
-- **Breadth.** Live runs retrieved data for seven large companies only: Apple, Microsoft, Alphabet, NVIDIA, Tesla, Johnson & Johnson and Pfizer. Banks, insurers, REITs, utilities and small companies have **not** been tested; some metrics (gross profit, current assets) do not apply to them. A stratified audit is the next step of this milestone.
+- **Breadth.** Live runs retrieved data for seven large companies only: Apple, Microsoft, Alphabet, NVIDIA, Tesla, Johnson & Johnson and Pfizer. Banks, insurers, REITs, utilities and small companies have **not** been tested; some metrics (gross profit, current assets) do not apply to them. A pilot on nine such companies collected a 144-cell reference from their filings but was not scored ([project status, S3](docs/PROJECT-STATUS.md#s3-financial-correctness-pilot)).
 - **Reliability.** One model, on the free tier, where HTTP 503 outages and retries are frequent: the chat evaluation needed 103 retries for 150 calls. Runs typically take from about ten seconds to over a minute, mostly waiting on retries.
 - **Scale.** Samples are small (two or three runs per scenario): evidence that the design works, not a reliability estimate.
 
@@ -158,13 +160,14 @@ I built this project with AI coding assistants, directing the work as its owner.
 | Phase 1 | Fixed workflow over SEC EDGAR, validated live; baseline v2 | ✅ |
 | Phase 2 | Tool-calling agent, compared with the workflow on the same evaluations | ✅ merged; the workflow stays the default |
 | Phase 2.5 | `fra chat`: follow-ups and clarifications | ✅ merged (`phase2.5-complete`) |
-| **Milestone V** | **Validation and Portfolio Readiness:** this README and a security review; offline CI; example reports; a stratified financial-correctness audit; an investigation of attribution checking; a results write-up | in progress |
-| Later | Decided from the audit's results. Candidates: more financial data (quarterly figures, per-share data, IFRS filers), RAG over filing text, a user interface; Brazilian CVM data as a long-term option | not started |
+| **Milestone V** | **Validation and Portfolio Readiness:** this README and a security review; offline CI; example reports; a stratified financial-correctness pilot; an attribution check; a results write-up | not complete: S0–S2 done; S3 reference collected, not scored; S4 reduced to a check of the examples; S5 is [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md) |
+| Later | Not planned. Directions considered earlier: more financial data (quarterly figures, per-share data, IFRS filers), RAG over filing text, a user interface, Brazilian CVM data | not started |
 
 ## Documentation
 
+- [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md): final project status, test results, validation coverage and limitations
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): modules, data flow, operational behaviour, extension points
-- [`docs/decisions/`](docs/decisions/): architecture decision records (ADR-0001 to ADR-0009)
+- [`docs/decisions/`](docs/decisions/): architecture decision records (ADR-0001 to ADR-0010)
 - [`docs/LEARNING_NOTES.md`](docs/LEARNING_NOTES.md): the concepts behind each part, with self-check questions
 - [`docs/PROGRESS.md`](docs/PROGRESS.md): what was done, when, and what's next
 - [`docs/baselines/`](docs/baselines/) and [`evals/results/`](evals/results/): recorded evaluations

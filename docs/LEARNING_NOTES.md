@@ -841,7 +841,7 @@ The evaluation's record checks that they agree on every turn; in Step 4b they di
 
 **Blinding reaches the inputs, not only the outputs.** FY0's number decides which FRA value is "under the right label". If it could be written after seeing FRA's values, it could quietly move a cell from wrong to right. So `fy0.csv` must be in the freeze commit, byte for byte, like the ground truth. Judgments (D_EQUIVALENT) and adjudications are the deliberate non-blind steps; they are separate files, listed and counted in the results.
 
-**Limits.** Ten readings of points the frozen files leave open (S-1 to S-10 in `docs/pilot/S3-SCORING.md`) are encoded and tested but are interpretations; the owner accepts them at review. The scorer trusts FRA's own fiscal-year labels, as the rules require. A unit header it cannot read is an input error rather than a guess, so `check` should be run before the freeze.
+**Limits.** Ten readings of points the frozen files leave open (S-1 to S-10 in `docs/pilot/S3-SCORING.md`) are encoded and tested but are interpretations; the owner accepts them at review. The scorer trusts FRA's own fiscal-year labels, as the rules require. An empty unit header, a non-USD currency or two multiplier words are input errors. A header without a recognised multiplier word (thousand, million, billion), including an abbreviation such as "$M", is read as multiplier 1 without an error, so abbreviated headers are annotated with their word form when recording (decision Q2) and `check` should still be run before the freeze. *(Corrected 2026-12-10; the earlier text said any unreadable header is an input error.)*
 
 **Explain it yourself**
 - Why is the summary class looked up from the TOML rather than written as `if` statements?
