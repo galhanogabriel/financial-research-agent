@@ -56,7 +56,7 @@ question ──► research ─┤
 
 - **Data:** SEC EDGAR `companyfacts` and the ticker list, through one HTTP client with an allowlist, a rate limit, retries and a SQLite cache.
 - **The LLM never supplies a figure.** Tool arguments cannot carry a financial value, a company id is accepted only after it was resolved in the current run, and every value in a report comes from the data with its source filing.
-- **Validation:** numbers and dates in the prose must match the data; citations must exist. One correction call is allowed.
+- **Validation:** numbers and dates in the report's title, summary and findings must match the data; citations must exist. One correction call is allowed. Not all model-written text is checked (see [Limitations](#limitations)).
 - **Rendering:** tables, source lists and the disclaimer are produced by code, never by the model.
 - **Chat:** each turn is a fresh agent run. Code adds a labelled context block (companies, metric names, fiscal years; no figures) instead of replaying earlier messages, and a small state machine handles answers to clarifying questions ([ADR-0009](docs/decisions/ADR-0009-chat-structured-context.md)).
 - **Tracing:** every run records its HTTP requests, LLM calls, tokens, estimated cost and validation result (`fra trace`).
@@ -93,8 +93,13 @@ Attribution in the published examples was checked offline (2026-12-10): all 55 n
 
 ## Limitations
 
-- **Validation blind spots:** numbers and dates are not checked for *attribution*, so a correct value attributed to the wrong company or year would pass; years, small counts (≤ 10) and written-out numbers are not checked.
-- **Data:** values are "as most recently reported" ([ADR-0006](docs/decisions/ADR-0006-value-vintage.md)); different XBRL tags may be joined across years for one metric (the tag is recorded per value); fiscal-year labels of the oldest years can fall back to the calendar year.
+- **Validation blind spots:**
+  - Numbers and dates are not checked for *attribution*, so a correct value attributed to the wrong company or year would pass.
+  - Signs are not checked: the checker compares absolute values, so a loss of −$2.1 billion described in the text as a profit of $2.1 billion would pass. The data tables, which code renders, show the correct sign.
+  - Years, small counts (≤ 10) and written-out numbers are not checked. A number is accepted within the rounding the text itself uses, so a coarsely rounded figure passes if it is close to some value in the data.
+  - Only the report's title, summary and findings are checked. Other model-written text is shown without a number check: the "Not covered by this version" lines under Data limitations (the model's list of what the data cannot answer), and the page title when no report is written (the model's restatement of the question).
+- **Data:** values are "as most recently reported" ([ADR-0006](docs/decisions/ADR-0006-value-vintage.md)); different XBRL tags may be joined across years for one metric (the tag is recorded per value).
+- **Historical fiscal-year labels:** recent fiscal years, including the usual 5- and 10-year windows, are labelled from the filings that report them. Older periods for which no XBRL filing reports the period as its main fiscal year fall back to the calendar year in which the period ends. If a company's fiscal-year number differs from that calendar year (for example, a retailer whose year ends in January and is named after the year it began), two periods can get the same label. The earlier period's value is then shown under that label and the intended year's value is left out, with no warning. The period-end row of the data table shows the actual dates.
 - **Scope:** reports may show more than was asked (all requested metrics for every year shown, formula inputs, the prior year for growth rates).
 - **Chat:** only the context of one earlier turn is carried, and nothing is kept after the process ends; the precedence of a newly named company over earlier context is instructed to the model and flagged, not enforced; clarification paths T3i, T5, T6b and T8 and the `/cancel`, `/resume` and `/reset` commands are covered by offline tests only.
 - **Costs** are estimates at list prices, not a bill.
@@ -115,7 +120,8 @@ Windows (PowerShell); macOS and Linux use the same steps with `curl -LsSf https:
    ```
 3. **Configure** (`Copy-Item .env.example .env`, then edit `.env`):
    - `SEC_USER_AGENT`: your name and email. The SEC requires every automated request to identify itself.
-   - `LLM_API_KEY`: a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey). On the free tier Google may use what you send to improve its products, so this project only sends public data.
+   - `LLM_API_KEY`: a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
+   - **What is sent to Gemini:** the text of your question, word for word, and the public SEC financial data the run uses (company names and tickers, formatted figures, indicator values and filing descriptions). In `fra chat`, each turn also sends the companies, metric names and fiscal years carried over from the previous turn. How Google uses or keeps this data is set by its terms for your account and tier, not by this project; on the free tier it may be used to improve Google's products. **Do not put personal, confidential or otherwise sensitive information in your questions.**
    - Optional: `MAX_COST_PER_RUN_USD` (default 0.10), `REPORT_LANGUAGE` (`en` or `pt`); see `.env.example` for the rest.
 4. **Ask:**
    ```powershell

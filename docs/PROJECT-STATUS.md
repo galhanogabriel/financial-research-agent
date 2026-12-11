@@ -18,7 +18,7 @@ The rule behind the design: **the LLM handles language, code handles facts.**
 2. **Get the data (code).** Python reads the official SEC EDGAR data (XBRL "companyfacts") through one controlled HTTP client: an allowlist, a rate limit, retries and a cache.
 3. **Calculate (code).** Indicators such as net margin or growth are computed by Python from a fixed list of formulas. The model never does arithmetic and never chooses a formula's text.
 4. **Write (LLM).** The model writes a summary and key findings from the data it was given, citing sources.
-5. **Check (code).** Every number and date in the model's text must match the data, and every citation must exist. If something does not match, the model gets one chance to correct it; a report that still fails is marked as failed.
+5. **Check (code).** Every number and date in the report's title, summary and findings must match the data, and every citation must exist (other model-written text is not checked; see section 7). If something does not match, the model gets one chance to correct it; a report that still fails is marked as failed.
 6. **Render (code).** Tables, formulas, the source list and the disclaimer are produced by code, never by the model.
 
 Every run saves the report, the data, the model's text and a trace of every request, cost estimate and check (`fra trace`). Details: [`ARCHITECTURE.md`](ARCHITECTURE.md).
@@ -100,9 +100,12 @@ One wording issue the checker cannot catch: example 01 says Apple's revenue "rea
 ## 7. Known limitations
 
 - **Attribution is not checked automatically.** A correct number attributed to the wrong company or year would pass the checker; years, small counts and written-out numbers are not checked; comparative words ("highest", "low point") are not checked.
+- **Signs are not checked.** The checker compares absolute values, so a loss described in the text as a profit of the same size would pass. The data tables, rendered by code, show the correct sign.
+- **Not all model-written text is checked.** Only the title, summary and findings go through the number check, and a number is accepted within the rounding the text itself uses. The "Not covered by this version" lines under Data limitations and the page title of a run that writes no report are model text shown without a number check.
 - **Narrow live evidence.** Live data was retrieved for seven large companies only. Banks, insurers, REITs, utilities and small companies were collected for S3 but not scored; some metrics (gross profit, current assets) do not apply to them.
 - **One model on a free tier.** Outages and retries are frequent; samples are small.
-- **Data conventions.** Values are "as most recently reported"; different XBRL tags may be joined across years for one metric; old fiscal-year labels can fall back to calendar years.
+- **Data conventions.** Values are "as most recently reported"; different XBRL tags may be joined across years for one metric.
+- **Historical fiscal-year labels.** Recent fiscal years, including the usual 5- and 10-year windows, are labelled from the filings that report them. Older periods for which no XBRL filing reports the period as its main fiscal year fall back to the calendar year in which the period ends. Where a company's fiscal-year number differs from that calendar year, two periods can get the same label: the earlier period's value is shown under it and the intended year's value is left out, with no warning. The period-end row of the data table shows the actual dates.
 - **Chat** keeps the context of one earlier turn only, and nothing after the process ends.
 - **Costs** are estimates at list prices.
 
