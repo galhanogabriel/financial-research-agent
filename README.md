@@ -98,6 +98,7 @@ Attribution in the published examples was checked offline (2026-12-10): all 55 n
   - Signs are not checked: the checker compares absolute values, so a loss of −$2.1 billion described in the text as a profit of $2.1 billion would pass. The data tables, which code renders, show the correct sign.
   - Years, small counts (≤ 10) and written-out numbers are not checked. A number is accepted within the rounding the text itself uses, so a coarsely rounded figure passes if it is close to some value in the data.
   - Only the report's title, summary and findings are checked. Other model-written text is shown without a number check: the "Not covered by this version" lines under Data limitations (the model's list of what the data cannot answer), and the page title when no report is written (the model's restatement of the question).
+  - If problems remain after the correction attempt, the summary and findings still appear first; the list of problems ("Automatic checks") comes after the data tables, and `fra ask` exits with code 2.
 - **Data:** values are "as most recently reported" ([ADR-0006](docs/decisions/ADR-0006-value-vintage.md)); different XBRL tags may be joined across years for one metric (the tag is recorded per value).
 - **Historical fiscal-year labels:** recent fiscal years, including the usual 5- and 10-year windows, are labelled from the filings that report them. Older periods for which no XBRL filing reports the period as its main fiscal year fall back to the calendar year in which the period ends. If a company's fiscal-year number differs from that calendar year (for example, a retailer whose year ends in January and is named after the year it began), two periods can get the same label. The earlier period's value is then shown under that label and the intended year's value is left out, with no warning. The period-end row of the data table shows the actual dates.
 - **Scope:** reports may show more than was asked (all requested metrics for every year shown, formula inputs, the prior year for growth rates).
@@ -186,4 +187,4 @@ This project is for informational and educational purposes only. It does not pro
 
 ## License
 
-MIT
+MIT License, copyright (c) 2026 Gabriel Galhano. See [`LICENSE`](LICENSE).

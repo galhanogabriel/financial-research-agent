@@ -1,6 +1,6 @@
 # Project status
 
-Final status of the Financial Research Agent (FRA), 2026-12-10. It is a portfolio and learning project, not production software. Its history and every decision are in [`PROGRESS.md`](PROGRESS.md) and [`decisions/`](decisions/).
+Final status of the Financial Research Agent (FRA), 2026-12-10; final audit and closure recorded 2026-12-13 (section 9). It is a portfolio and learning project, not production software. Its history and every decision are in [`PROGRESS.md`](PROGRESS.md) and [`decisions/`](decisions/).
 
 **In one sentence:** the product is complete and tested offline. Its figures have been checked live only for a few large companies, and the planned financial-correctness pilot (S3) collected its reference data but was **not scored**. There is no measured accuracy result.
 
@@ -102,6 +102,7 @@ One wording issue the checker cannot catch: example 01 says Apple's revenue "rea
 - **Attribution is not checked automatically.** A correct number attributed to the wrong company or year would pass the checker; years, small counts and written-out numbers are not checked; comparative words ("highest", "low point") are not checked.
 - **Signs are not checked.** The checker compares absolute values, so a loss described in the text as a profit of the same size would pass. The data tables, rendered by code, show the correct sign.
 - **Not all model-written text is checked.** Only the title, summary and findings go through the number check, and a number is accepted within the rounding the text itself uses. The "Not covered by this version" lines under Data limitations and the page title of a run that writes no report are model text shown without a number check.
+- **Failed checks are reported below the text.** If problems remain after the correction attempt, the summary and findings still appear first; the list of problems comes after the data tables, and `fra ask` exits with code 2.
 - **Narrow live evidence.** Live data was retrieved for seven large companies only. Banks, insurers, REITs, utilities and small companies were collected for S3 but not scored; some metrics (gross profit, current assets) do not apply to them.
 - **One model on a free tier.** Outages and retries are frequent; samples are small.
 - **Data conventions.** Values are "as most recently reported"; different XBRL tags may be joined across years for one metric.
@@ -119,5 +120,32 @@ One wording issue the checker cannot catch: example 01 says Apple's revenue "rea
 | Live validation | **Partial**: seven large companies |
 | S3 financial-correctness pilot | **Incomplete**: ground truth collected, not scored |
 | Milestone V | **Not complete** while S3 is unscored |
+| Final audit (at `b3b8c52`) | **Done**: ready for portfolio with documented limitations (section 9) |
+| Planned development | **Closed** (2026-12-13); no further phase |
+| Public release | **Pending**: a separate review, not started |
 
 The repository is private. Its development rules are in [`CLAUDE.md`](../CLAUDE.md), and what the owner learned is in [`LEARNING_NOTES.md`](LEARNING_NOTES.md).
+
+## 9. Final audit and closure
+
+A final read-only audit of `master` at `b3b8c52` (2026-12-11/12) covered security, financial reliability, code quality, tests and CI, documentation and licensing. The owner accepted its verdict and closed the project on 2026-12-13.
+
+- **Verdict:** ready for portfolio with documented limitations. No Critical, High or Medium finding; no blocking issue.
+- **Security:** no credential in the code or its history; `.env` is git-ignored; the agent has only read-only data tools with closed vocabularies; network access is limited to two SEC hosts; CI has read-only permissions and pinned actions. **Not verified:** current vulnerability advisories for the locked dependencies (no network access during the audit) and GitHub's repository security settings.
+- **Financial reliability:** figures come from SEC data and a fixed formula registry, never from the model; missing data and invalid denominators are reported, not estimated. The limits are in section 7.
+- **Code quality:** clear module boundaries, typed errors and validated data at module boundaries; only minor findings, none affecting results.
+- **Tests:** CI run `48849512058` on `b3b8c52`: 1,088 passed, 0 failed. The audit did not re-run the suite locally.
+- **Accepted limitations** (from the 2026-12-11 audit, documented in section 7 and the README, not fixed):
+  - **F1**, signs are not checked in the prose;
+  - **F2**, historical fiscal-year labels can clash;
+  - **F3**, a report whose check failed lists the problems after the tables, not at the top.
+- **S3** remains collected and not scored; there is no measured accuracy result.
+- **License:** MIT, copyright (c) 2026 Gabriel Galhano ([`LICENSE`](../LICENSE)).
+- **Deferred to a separate public-release review:**
+  - personal email addresses in the metadata of early commits;
+  - local paths and key-location references in the docs;
+  - the provider's terms for publishing recorded model outputs;
+  - GitHub repository security settings;
+  - a final secret-scanning and publication review.
+
+  The repository is **not** declared ready for public distribution.

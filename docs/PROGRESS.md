@@ -476,7 +476,41 @@ The owner restated the project's objective: a working, reproducible, presentable
 - **Documentation refresh:** README (status, test count, S3 status, roadmap row, ADR range, link to the status document); CLAUDE.md "Current" line; `docs/LEARNING_NOTES.md` §31 corrected (a header without a recognised multiplier word is read as multiplier 1, not rejected; the factual correction recorded as open in the 2026-11-29 status below).
 - **Unchanged:** `src/`, tests, examples, frozen artifacts, tags, the D12 commit `170cc91`, and the two untracked ground-truth CSVs (`ground_truth.csv` `F3C79FC3…8952`, `fy0.csv` `B6A44F88…9714`, hashes checked before and after).
 
+### Final audit and project closure (owner-authorised 2026-12-11/13)
+- **Audit 1 (read-only, at `a0b508f`):** security, reliability, privacy, legal, cost and usability. No Critical or High finding.
+  - Its findings F1–F7 are numbered separately from the S0 publication findings.
+  - F1 (signs), F2 (historical fiscal-year labels), F4 (unchecked model text) and F5 (README privacy statement) were documented in `b3b8c52` (`docs: clarify validation and data limitations`; README and PROJECT-STATUS only). CI run `48849512058`: 1,088 passed, 0 failed.
+  - F7: the ground-truth folder was added to the local `.git/info/exclude` only, which is not tracked.
+- **Audit 2 (final, read-only, at `b3b8c52`):** **verdict: ready for portfolio with documented limitations.** Summary in `docs/PROJECT-STATUS.md` §9.
+  - No Critical, High or Medium finding.
+  - **Accepted by the owner and not fixed:** F1, F2 and F3. F3 (a failed check is listed after the tables, not at the top) is now also documented.
+  - **Not verified:** dependency advisories (no network) and GitHub settings.
+  - **Not run:** the test suite. It briefly creates a folder under `tests/fixtures/trace/`, which the read-only rule excluded, so the evidence is CI.
+  - Correction to audit 1: `golden record --name` is validated (`golden.py`), contrary to what audit 1 said.
+- **Closure (this commit):**
+  - `LICENSE` copyright holder changed from the git handle to Gabriel Galhano (MIT text unchanged); the README license line names him.
+  - The F3 limitation was added to the README and PROJECT-STATUS §7.
+  - PROJECT-STATUS: §8 rows and §9.
+  - CLAUDE.md "Current" line.
+  - No source, test, configuration, dependency or workflow changed.
+- **Owner decisions:**
+  - MIT, with Gabriel Galhano as copyright holder;
+  - F1–F3 and the other low-severity limitations accepted for this release;
+  - S3 stays collected and not scored, with no accuracy claim;
+  - no new features, metrics or phases;
+  - planned development is finished.
+
 ### Next
+- **Status at 2026-12-13 (supersedes the status bullets below, which are kept unchanged as history):**
+  - **Development is closed.** Ready for portfolio presentation with documented limitations. S3 is collected and not scored, and Milestone V is recorded as not complete for that reason. `cf1adfe` (sealed evidence) and `170cc91` (D12 record) are on `master`.
+  - **Only remaining activity, separately authorised:** a public-release review. It covers:
+    - personal email in the early commits' metadata;
+    - local paths and key-location references in the docs;
+    - the provider's terms for publishing recorded model outputs;
+    - GitHub security settings;
+    - a final secret scan and publication review.
+
+    The repository stays private until then.
 - **Status at 2026-12-10 (supersedes the status bullets below, which are kept unchanged as history):**
   - **Product:** complete (Phases 1, 2, 2.5); 1088 offline tests passing. **Milestone V:** not complete.
   - **Done:** S0, S1, S2; S3 WS1, WS2, WS4a, D7a and D12 collection; S4 (reduced) and S5 (`docs/PROJECT-STATUS.md`), pending the owner's review of this branch.
