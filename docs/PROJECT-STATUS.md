@@ -122,7 +122,7 @@ One wording issue the checker cannot catch: example 01 says Apple's revenue "rea
 | Milestone V | **Not complete** while S3 is unscored |
 | Final audit (at `b3b8c52`) | **Done**: ready for portfolio with documented limitations (section 9) |
 | Planned development | **Closed** (2026-12-13); no further phase |
-| Public release | **Pending**: a separate review, not started |
+| Public release | **In progress**: the review has started; the local history rewrite (Stage 1) and its read-only review are done; GitHub migration and public release are pending |
 
 The repository is private. Its development rules are in [`CLAUDE.md`](../CLAUDE.md), and what the owner learned is in [`LEARNING_NOTES.md`](LEARNING_NOTES.md).
 
@@ -143,8 +143,6 @@ A final read-only audit of `master` at `b3b8c52` (2026-12-11/12) covered securit
 - **License:** MIT, copyright (c) 2026 Gabriel Galhano ([`LICENSE`](../LICENSE)).
 - **History rewrite (2026-12-14):** the Git history was rewritten to remove a personal email address from commit metadata and an accidentally committed bundle file; every commit hash changed. The old-to-new map is in [`reviews/HISTORY-REWRITE-2026-12.md`](reviews/HISTORY-REWRITE-2026-12.md); commit hashes, CI run IDs and branch names cited elsewhere in these documents refer to the original history.
 - **Deferred to a separate public-release review:**
-  - personal email addresses in the metadata of early commits;
-  - local paths and key-location references in the docs;
   - the provider's terms for publishing recorded model outputs;
   - GitHub repository security settings;
   - a final secret-scanning and publication review.
