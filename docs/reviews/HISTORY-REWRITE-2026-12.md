@@ -20,7 +20,7 @@ Nothing else changed: author and committer names, timestamps and time zones, com
 ## Effects
 
 - **Every commit hash changed.** Commit hashes cited in the documentation, the evaluation results (including file names such as `…-d08766d-…json`), the S3 manifest and code comments refer to the original history; use the table below. Frozen evidence was not edited.
-- **CI run IDs and branch names** cited in the documentation (for example run `48849512058`) belong to the original repository. The plan is to keep that repository private as an archive; at the time of writing it has not been renamed or archived. The rewritten repository contains `master` and the three tags only.
+- **CI run IDs and branch names** cited in the documentation (for example run `48849512058`) belong to the original repository, which was renamed to `financial-research-agent-archive` on GitHub and remains private (it was not set to GitHub's archived, read-only state). The rewritten repository contains `master` and the three tags only.
 - **Signatures:** these 9 commits were SSH-signed; rewriting removes signatures, so their rewritten versions are unsigned: `7c3baec` → `5ede8b1`, `c77d1c7` → `5554381`, `fcc5c46` → `8ba5021`, `0b28913` → `0ef60b8`, `70dd9a1` → `8166600`, `c7a9601` → `0894ff9`, `8acd4ef` → `0b5930f`, `a218264` → `43e4ac5`, `8455136` → `9ae6b8d`.
 - **Test reference:** `tests/integration/test_evaluator_v3.py` reads `evals/cases` at `83e0332`, now `855f50f`.
 

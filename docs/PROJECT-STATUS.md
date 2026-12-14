@@ -122,9 +122,9 @@ One wording issue the checker cannot catch: example 01 says Apple's revenue "rea
 | Milestone V | **Not complete** while S3 is unscored |
 | Final audit (at `b3b8c52`) | **Done**: ready for portfolio with documented limitations (section 9) |
 | Planned development | **Closed** (2026-12-13); no further phase |
-| Public release | **In progress**: the review has started; the local history rewrite (Stage 1) and its read-only review are done; GitHub migration and public release are pending |
+| Public release | **Pending owner decision**: the history rewrite, the GitHub migration and the public-release readiness audit are complete (2026-12-14); the repository is still private |
 
-The repository is private. Its development rules are in [`CLAUDE.md`](../CLAUDE.md), and what the owner learned is in [`LEARNING_NOTES.md`](LEARNING_NOTES.md).
+The repository is currently private; making it public requires a separate, explicit owner decision. Its development rules are in [`CLAUDE.md`](../CLAUDE.md), and what the owner learned is in [`LEARNING_NOTES.md`](LEARNING_NOTES.md).
 
 ## 9. Final audit and closure
 
@@ -147,4 +147,4 @@ A final read-only audit of `master` at `b3b8c52` (2026-12-11/12) covered securit
   - GitHub repository security settings;
   - a final secret-scanning and publication review.
 
-  The repository is **not** declared ready for public distribution.
+  A public-release readiness audit was completed on 2026-12-14. Completing the audit does not publish the repository: it remains private, and publication requires a separate, explicit owner decision.
