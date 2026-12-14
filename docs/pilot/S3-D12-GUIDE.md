@@ -88,11 +88,11 @@ You read nine companies' annual reports, find up to 16 numbers in each, and copy
 - [ ] You have read §2, §7 and §8 once.
 
 ### 3.2 Create the two files
-Paste this whole block into PowerShell. It stops if either file exists, so it can never overwrite your work. It writes UTF-8 without BOM and LF line endings, with the 144 cell names filled in and everything else empty. It contains no financial data and uses no network.
+Paste this whole block into PowerShell. It stops if either file exists, so it can never overwrite your work. It writes UTF-8 without BOM and LF line endings, with the 144 cell names filled in and everything else empty. It contains no financial data and uses no network. In this guide, `[REPO]` stands for the path of your local clone of this repository and `[LOCAL PATH]` for a folder of yours outside the repository; replace both before running a block.
 
 ```powershell
 & {
-  $dir = 'D:\galha\Claude\Financial AI Agent\financial-research-agent\evals\pilot\s3\ground_truth'
+  $dir = '[REPO]\evals\pilot\s3\ground_truth'
   $gt = Join-Path $dir 'ground_truth.csv'; $fy = Join-Path $dir 'fy0.csv'
   if ((Test-Path -LiteralPath $gt) -or (Test-Path -LiteralPath $fy)) { 'STOP: a file already exists; nothing was written.'; return }
   $companies = @(@('boeing','12927'),@('rivian','1874178'),@('target','27419'),@('chevron','93410'),@('realty_income','726728'),@('duke_energy','1326160'),@('general_electric','40545'),@('progressive','80661'),@('jpmorgan','19617'))
@@ -321,14 +321,14 @@ If something is empty, leave nothing between the commas, or `""` where quotes ar
 ### 7.5 See one row as a list (read-only)
 Save, then change the cell name in the last line. Every value must be beside its own column.
 ```powershell
-Import-Csv -LiteralPath 'D:\galha\Claude\Financial AI Agent\financial-research-agent\evals\pilot\s3\ground_truth\ground_truth.csv' -Encoding UTF8 |
+Import-Csv -LiteralPath '[REPO]\evals\pilot\s3\ground_truth\ground_truth.csv' -Encoding UTF8 |
   Where-Object { $_.cell_id -eq 'boeing:revenue:FY0' } | Format-List
 ```
 
 ### 7.6 Check UTF-8 and LF (read-only)
 ```powershell
 foreach ($name in 'ground_truth.csv','fy0.csv') {
-  $b = [System.IO.File]::ReadAllBytes("D:\galha\Claude\Financial AI Agent\financial-research-agent\evals\pilot\s3\ground_truth\$name")
+  $b = [System.IO.File]::ReadAllBytes("[REPO]\evals\pilot\s3\ground_truth\$name")
   $cr = 0; foreach ($x in $b) { if ($x -eq 13) { $cr++ } }
   $bom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
   $ok = $true; try { [void](New-Object System.Text.UTF8Encoding($false,$true)).GetString($b) } catch { $ok = $false }
@@ -340,7 +340,7 @@ Expected for both: `CR=0  BOM=False  UTF8=True`. If CR is not 0: in VS Code clic
 ### 7.7 `check`
 From the repository folder:
 ```powershell
-Set-Location -LiteralPath 'D:\galha\Claude\Financial AI Agent\financial-research-agent'
+Set-Location -LiteralPath '[REPO]'
 uv run --offline python evals/pilot/s3/score.py check --ground-truth evals/pilot/s3/ground_truth/ground_truth.csv --fy0 evals/pilot/s3/ground_truth/fy0.csv
 ```
 It reads no sealed data and uses no network.
@@ -466,8 +466,8 @@ All of this is outside the repository and outside OneDrive. Nothing needs a comm
 
 **First time** (stops nothing, overwrites nothing):
 ```powershell
-New-Item -ItemType Directory -Force 'C:\Users\galha\FRA-S3-d12-notes' | Out-Null
-$t = 'C:\Users\galha\FRA-S3-d12-notes\progress.md'; if (-not (Test-Path -LiteralPath $t)) { New-Item -ItemType File $t | Out-Null }; $t
+New-Item -ItemType Directory -Force '[LOCAL PATH]\FRA-S3-d12-notes' | Out-Null
+$t = '[LOCAL PATH]\FRA-S3-d12-notes\progress.md'; if (-not (Test-Path -LiteralPath $t)) { New-Item -ItemType File $t | Out-Null }; $t
 ```
 **Tracker content** (no financial figures):
 ```
@@ -481,8 +481,8 @@ QUESTIONS TO CLAUDE (date | question | answer)
 **Backup after every session** (a new folder each time; confirms the copies are identical):
 ```powershell
 & {
-  $src = 'D:\galha\Claude\Financial AI Agent\financial-research-agent\evals\pilot\s3\ground_truth'
-  $dst = 'C:\Users\galha\FRA-S3-d12-notes\backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+  $src = '[REPO]\evals\pilot\s3\ground_truth'
+  $dst = '[LOCAL PATH]\FRA-S3-d12-notes\backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
   New-Item -ItemType Directory $dst | Out-Null
   foreach ($n in 'ground_truth.csv','fy0.csv') {
     Copy-Item -LiteralPath (Join-Path $src $n) -Destination $dst

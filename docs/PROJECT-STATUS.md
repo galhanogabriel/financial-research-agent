@@ -141,6 +141,7 @@ A final read-only audit of `master` at `b3b8c52` (2026-12-11/12) covered securit
   - **F3**, a report whose check failed lists the problems after the tables, not at the top.
 - **S3** remains collected and not scored; there is no measured accuracy result.
 - **License:** MIT, copyright (c) 2026 Gabriel Galhano ([`LICENSE`](../LICENSE)).
+- **History rewrite (2026-12-14):** the Git history was rewritten to remove a personal email address from commit metadata and an accidentally committed bundle file; every commit hash changed. The old-to-new map is in [`reviews/HISTORY-REWRITE-2026-12.md`](reviews/HISTORY-REWRITE-2026-12.md); commit hashes, CI run IDs and branch names cited elsewhere in these documents refer to the original history.
 - **Deferred to a separate public-release review:**
   - personal email addresses in the metadata of early commits;
   - local paths and key-location references in the docs;

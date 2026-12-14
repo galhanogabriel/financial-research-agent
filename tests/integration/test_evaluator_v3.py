@@ -1,7 +1,7 @@
 """Evaluator 3 (Phase 2, step 6): workflow scoring identical to evaluator 2; agent-mode checks added.
 
 Two kinds of evidence that the workflow side did not change:
-- `check_case_v2` below is a frozen copy of `fra.evaluation.check_case` as of `83e0332`
+- `check_case_v2` below is a frozen copy of `fra.evaluation.check_case` as of `855f50f`
   (evaluator 2). Evaluator 3 in workflow mode must give the same verdict, checks, failures
   and counts on every scenario here, including failing ones.
 - `rescore` re-scores saved run artifacts. Here on synthetic runs; `evals/rescore.py` does the
@@ -34,7 +34,7 @@ CASES = Path(__file__).parents[2] / "evals" / "cases"
 EXMP = "0001234567"
 
 
-# --- evaluator 2, frozen as of 83e0332 ------------------------------------------------------
+# --- evaluator 2, frozen as of 855f50f ------------------------------------------------------
 
 def check_case_v2(case, result) -> CaseResult:
     expect = case.get("expect", {})
@@ -175,14 +175,14 @@ def test_case_files_keep_their_workflow_expectations_and_add_agent_tables():
     assert by_id["ambiguous-johnson"]["gate"] is False
 
 
-def test_workflow_expect_tables_are_byte_identical_to_83e0332():
+def test_workflow_expect_tables_are_byte_identical_to_855f50f():
     """Only [expect.agent] tables and new case files were added; every other key is as it was."""
     import subprocess
 
     for path in sorted(CASES.glob("*.toml")):
         if path.stem == "ambiguous-johnson":
             continue
-        old = subprocess.run(["git", "show", f"83e0332:evals/cases/{path.name}"], capture_output=True, text=True,
+        old = subprocess.run(["git", "show", f"855f50f:evals/cases/{path.name}"], capture_output=True, text=True,
                              check=True, encoding="utf-8").stdout
         before, now = tomllib.loads(old), tomllib.loads(path.read_text(encoding="utf-8"))
         now["expect"].pop("agent", None)
